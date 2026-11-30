@@ -1,0 +1,12 @@
+target/
+data/
+frontend/node_modules/
+frontend/dist/
+src/main/resources/static/
+*.log
+.DS_Store
+docs/
+.idea/
+.opencode/
+AGENTS.md
+opencode.json

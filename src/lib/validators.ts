@@ -1,0 +1,42 @@
+export const AVAILABILITY_RISK_DAYS_KEY = "availability_risk_days";
+export const DEFAULT_AVAILABILITY_RISK_DAYS = 3;
+
+export const TEAM_MEMBER_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+export type TeamMemberStatusValue = (typeof TEAM_MEMBER_STATUSES)[number];
+
+export function isValidDateRange(startDate: string, endDate: string): boolean {
+  if (!isIsoDate(startDate) || !isIsoDate(endDate)) return false;
+  return startDate <= endDate;
+}
+
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return (
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m - 1 &&
+    date.getUTCDate() === d
+  );
+}
+
+export function parseAvailabilityRiskDays(value: unknown): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new Error("availability_risk_days must be an integer >= 0");
+  }
+  return value;
+}
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export function normalizeRequiredText(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value.trim().replace(/\s+/g, " ");
+}
+
+export function isTeamMemberStatus(value: unknown): value is TeamMemberStatusValue {
+  return typeof value === "string" && (TEAM_MEMBER_STATUSES as readonly string[]).includes(value);
+}
+

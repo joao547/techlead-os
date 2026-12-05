@@ -55,7 +55,7 @@
   - Testes de validação e persistência.
 
 ### BL-007 — Motor de validação de conflitos de agenda
-- **Status:** todo
+- **Status:** done (motor + testes implementados; integração na UI pendente em BL-008)
 - **Descrição:** Implementar regra de conflito direto e risco próximo (configurável), sem bloqueio.
 - **Critérios de aceite:**
   - Detecta sobreposição de períodos.

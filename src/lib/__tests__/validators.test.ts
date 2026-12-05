@@ -4,6 +4,7 @@ import {
   isValidDateRange,
   normalizeEmail,
   parseAvailabilityRiskDays,
+  parseAvailabilityRiskDaysInput,
 } from "@/lib/validators";
 
 describe("validators", () => {
@@ -20,6 +21,13 @@ describe("validators", () => {
     expect(() => parseAvailabilityRiskDays(-1)).toThrow();
     expect(() => parseAvailabilityRiskDays(1.5)).toThrow();
     expect(() => parseAvailabilityRiskDays("3")).toThrow();
+  });
+
+  it("parses risk days input from form values", () => {
+    expect(parseAvailabilityRiskDaysInput("0")).toBe(0);
+    expect(parseAvailabilityRiskDaysInput(" 4 ")).toBe(4);
+    expect(() => parseAvailabilityRiskDaysInput("")).toThrow();
+    expect(() => parseAvailabilityRiskDaysInput("-2")).toThrow();
   });
 
   it("validates date ranges (YYYY-MM-DD)", () => {

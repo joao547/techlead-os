@@ -2,8 +2,10 @@ import { redirect } from "next/navigation";
 import { SignOutButton } from "@/components/sign-out-button";
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
-import { prisma } from "@/lib/prisma";
-import { AVAILABILITY_RISK_DAYS_KEY, DEFAULT_AVAILABILITY_RISK_DAYS } from "@/lib/validators";
+import { getAvailabilityRiskDays } from "@/lib/availability-service";
+import { AVAILABILITY_RISK_DAYS_KEY } from "@/lib/validators";
+import { AvailabilityRiskDaysForm } from "./_components/AvailabilityRiskDaysForm";
+import { updateAvailabilityRiskDaysAction } from "./actions";
 
 export default async function AdminSettingsPage() {
   const session = await getServerAuthSession();
@@ -15,11 +17,7 @@ export default async function AdminSettingsPage() {
     redirect("/forbidden");
   }
 
-  const setting = await prisma.appSetting.findUnique({
-    where: { key: AVAILABILITY_RISK_DAYS_KEY },
-  });
-
-  const riskDays = setting?.valueInt ?? DEFAULT_AVAILABILITY_RISK_DAYS;
+  const riskDays = await getAvailabilityRiskDays();
 
   return (
     <>
@@ -39,13 +37,14 @@ export default async function AdminSettingsPage() {
       </header>
       <main className="stack">
         <section className="card stack">
-          <h1 style={{ margin: 0 }}>Configuração (placeholder)</h1>
+          <h1 style={{ margin: 0 }}>Configurações</h1>
           <p className="muted" style={{ margin: 0 }}>
-            Esta página valida a proteção por perfil (somente Tech Lead). A edição da configuração será implementada em tarefa futura.
+            Ajuste parâmetros do MVP. Apenas Tech Lead pode alterar.
           </p>
           <p style={{ margin: 0 }}>
-            <strong>{AVAILABILITY_RISK_DAYS_KEY}:</strong> {riskDays} dia(s)
+            <strong>Chave:</strong> <code>{AVAILABILITY_RISK_DAYS_KEY}</code>
           </p>
+          <AvailabilityRiskDaysForm action={updateAvailabilityRiskDaysAction} defaultValue={riskDays} />
         </section>
       </main>
     </>

@@ -72,7 +72,7 @@
   - Teste de integração/UI do fluxo.
 
 ### BL-009 — Configuração do limite de risco (N dias)
-- **Status:** todo
+- **Status:** done (MVP inicial implementado)
 - **Descrição:** Permitir configurar o número de dias para alerta de proximidade com férias/folgas.
 - **Critérios de aceite:**
   - Configuração persistida.

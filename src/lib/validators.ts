@@ -27,6 +27,15 @@ export function parseAvailabilityRiskDays(value: unknown): number {
   return value;
 }
 
+export function parseAvailabilityRiskDaysInput(value: unknown): number {
+  const normalized = typeof value === "string" ? value.trim() : value;
+  if (normalized === "") {
+    throw new Error("availability_risk_days must be an integer >= 0");
+  }
+  const parsed = typeof normalized === "number" ? normalized : Number(normalized);
+  return parseAvailabilityRiskDays(parsed);
+}
+
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }

@@ -8,6 +8,7 @@ import {
   AVAILABILITY_RISK_DAYS_KEY,
   DEFAULT_AVAILABILITY_RISK_DAYS,
   parseAvailabilityRiskDays,
+  parseAvailabilityRiskDaysInput,
 } from "@/lib/validators";
 
 export interface EvaluateActivityAssignmentConflictsInput {
@@ -28,6 +29,28 @@ export async function getAvailabilityRiskDays(): Promise<number> {
   }
 
   return parseAvailabilityRiskDays(setting.valueInt);
+}
+
+export async function updateAvailabilityRiskDays(
+  value: unknown,
+  updatedByUserId?: string | null,
+): Promise<number> {
+  const riskDays = parseAvailabilityRiskDaysInput(value);
+
+  await prisma.appSetting.upsert({
+    where: { key: AVAILABILITY_RISK_DAYS_KEY },
+    update: {
+      valueInt: riskDays,
+      updatedByUserId: updatedByUserId ?? null,
+    },
+    create: {
+      key: AVAILABILITY_RISK_DAYS_KEY,
+      valueInt: riskDays,
+      updatedByUserId: updatedByUserId ?? null,
+    },
+  });
+
+  return riskDays;
 }
 
 export async function evaluateActivityAssignmentConflicts(

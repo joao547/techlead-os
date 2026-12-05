@@ -15,7 +15,7 @@
   - Escopo aprovado refletido (perfis, aviso não bloqueante, 1 responsável, sem projetos).
 
 ### BL-002 — Modelagem de domínio e banco (PostgreSQL)
-- **Status:** todo
+- **Status:** done (fundação implementada)
 - **Descrição:** Definir modelo de dados para pessoas, indisponibilidades, atividades, usuários/perfis e configuração de alerta.
 - **Critérios de aceite:**
   - Esquema com relacionamentos e constraints (datas válidas, FK, enums/status).
@@ -23,7 +23,7 @@
   - Estratégia de migrations definida.
 
 ### BL-003 — Autenticação e perfis (Tech Lead / Desenvolvedor)
-- **Status:** todo
+- **Status:** done (fundação implementada)
 - **Descrição:** Implementar acesso com perfis e controle básico de permissões.
 - **Critérios de aceite:**
   - Perfis Tech Lead e Desenvolvedor.
@@ -31,7 +31,7 @@
   - Testes de autorização para cenários permitidos/negados.
 
 ### BL-004 — Cadastro de pessoas
-- **Status:** todo
+- **Status:** done (MVP inicial implementado)
 - **Descrição:** CRUD básico de pessoas do time (nome, função, status).
 - **Critérios de aceite:**
   - Criar, listar e editar pessoa.
@@ -39,7 +39,7 @@
   - Testes de validação e persistência.
 
 ### BL-005 — Cadastro de indisponibilidades
-- **Status:** todo
+- **Status:** done (MVP inicial implementado)
 - **Descrição:** CRUD de folgas/férias por pessoa (dias isolados/períodos).
 - **Critérios de aceite:**
   - Criar, listar e editar indisponibilidades.

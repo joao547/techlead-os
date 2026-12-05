@@ -19,7 +19,7 @@ export default async function DashboardPage() {
           <div>
             <strong>TechLead OS</strong>
             <div className="muted" style={{ fontSize: 13 }}>
-              Fundação do MVP (BL-002/BL-003)
+              MVP em construção
             </div>
           </div>
           <div className="row">
@@ -35,8 +35,23 @@ export default async function DashboardPage() {
             Olá, <strong>{session.user.name || session.user.email}</strong>.
           </p>
           <p className="muted" style={{ margin: 0 }}>
-            Autenticação ativa. Este dashboard é um placeholder da fundação técnica; os CRUDs do MVP serão implementados nas próximas tarefas.
+            Base autenticada pronta. Próximos módulos do MVP serão adicionados por tarefa.
           </p>
+        </section>
+
+        <section className="card stack">
+          <h2 style={{ margin: 0, fontSize: 18 }}>Módulos</h2>
+          <ul>
+            <li>
+              <Link href="/team-members">Pessoas do time</Link> (cadastro e status)
+            </li>
+            <li>
+              <Link href="/unavailabilities">Indisponibilidades</Link> (folgas e férias por pessoa)
+            </li>
+            <li>
+              <span className="muted">Atividades — próxima tarefa</span>
+            </li>
+          </ul>
         </section>
 
         <section className="card stack">
@@ -51,8 +66,7 @@ export default async function DashboardPage() {
           </ul>
           {isTechLead ? (
             <p style={{ margin: 0 }}>
-              Você está autenticado como Tech Lead. A área administrativa de exemplo está disponível em{" "}
-              <Link href="/admin/settings">/admin/settings</Link>.
+              Área administrativa de exemplo: <Link href="/admin/settings">/admin/settings</Link>.
             </p>
           ) : (
             <p className="muted" style={{ margin: 0 }}>

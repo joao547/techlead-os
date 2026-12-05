@@ -26,20 +26,55 @@ function SubmitButton({ label }: { label: string }) {
   return <button type="submit" disabled={pending}>{pending ? "Salvando..." : label}</button>;
 }
 
+function formatDateBrFromIso(isoDate: string) {
+  const [y, m, d] = isoDate.split("-");
+  if (!y || !m || !d) return isoDate;
+  return `${d}/${m}/${y}`;
+}
+
 export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }: Props) {
   const [state, formAction] = useFormState(action, initialState);
+  const values = state.submittedValues ?? defaultValues;
+  const hasWarnings = (state.warnings?.length ?? 0) > 0;
 
   return (
     <form action={formAction} className="stack">
+      {hasWarnings ? (
+        <div className="card stack" style={{ borderColor: "#f59e0b", background: "#fffbeb" }}>
+          <div className="stack" style={{ gap: 4 }}>
+            <strong>Alertas de indisponibilidade (não bloqueantes)</strong>
+            <p className="muted" style={{ margin: 0 }}>
+              Você pode ajustar os dados ou confirmar o salvamento mesmo assim.
+            </p>
+          </div>
+          <ul>
+            {state.warnings?.map((warning) => (
+              <li key={`${warning.unavailabilityId}-${warning.type}`}>
+                <strong>{warning.type === "DIRECT_CONFLICT" ? "Conflito direto" : "Risco próximo"}:</strong>{" "}
+                {warning.assigneeName} — {warning.message}{" "}
+                <span className="muted">
+                  ({warning.unavailabilityType === "VACATION" ? "Férias" : "Folga"}:{" "}
+                  {formatDateBrFromIso(warning.unavailabilityStartDate)} a {formatDateBrFromIso(warning.unavailabilityEndDate)})
+                </span>
+              </li>
+            ))}
+          </ul>
+          <label className="row" style={{ alignItems: "flex-start" }}>
+            <input type="checkbox" name="confirmWarnings" value="true" style={{ width: 16, height: 16, marginTop: 2 }} />
+            <span>Confirmo que quero salvar mesmo com os alertas acima.</span>
+          </label>
+        </div>
+      ) : null}
+
       <label>
         Título
-        <input name="title" defaultValue={defaultValues?.title ?? ""} required maxLength={160} />
+        <input name="title" defaultValue={values?.title ?? ""} required maxLength={160} />
       </label>
       {state.fieldErrors?.title ? <p className="error">{state.fieldErrors.title}</p> : null}
 
       <label>
         Responsável
-        <select name="assigneeMemberId" defaultValue={defaultValues?.assigneeMemberId ?? ""} required>
+        <select name="assigneeMemberId" defaultValue={values?.assigneeMemberId ?? ""} required>
           <option value="">Selecione...</option>
           {teamMembers.map((m) => (
             <option key={m.id} value={m.id}>
@@ -53,11 +88,11 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
       <div className="row">
         <label style={{ flex: 1, minWidth: 220 }}>
           Data de início
-          <input type="date" name="startDate" defaultValue={defaultValues?.startDate ?? ""} required />
+          <input type="date" name="startDate" defaultValue={values?.startDate ?? ""} required />
         </label>
         <label style={{ flex: 1, minWidth: 220 }}>
           Data de fim
-          <input type="date" name="endDate" defaultValue={defaultValues?.endDate ?? ""} required />
+          <input type="date" name="endDate" defaultValue={values?.endDate ?? ""} required />
         </label>
       </div>
       {state.fieldErrors?.startDate ? <p className="error">{state.fieldErrors.startDate}</p> : null}
@@ -65,7 +100,7 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
 
       <label>
         Status
-        <select name="status" defaultValue={defaultValues?.status ?? "PLANNED"} required>
+        <select name="status" defaultValue={values?.status ?? "PLANNED"} required>
           <option value="PLANNED">Planejada</option>
           <option value="IN_PROGRESS">Em andamento</option>
           <option value="BLOCKED">Bloqueada</option>
@@ -76,14 +111,14 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
 
       <label>
         Observações (opcional)
-        <textarea name="description" defaultValue={defaultValues?.description ?? ""} maxLength={2000} rows={4} />
+        <textarea name="description" defaultValue={values?.description ?? ""} maxLength={2000} rows={4} />
       </label>
       {state.fieldErrors?.description ? <p className="error">{state.fieldErrors.description}</p> : null}
 
       {!state.ok && state.message ? <p className="error">{state.message}</p> : null}
 
       <div className="row">
-        <SubmitButton label={submitLabel} />
+        <SubmitButton label={hasWarnings ? "Salvar mesmo assim" : submitLabel} />
       </div>
     </form>
   );

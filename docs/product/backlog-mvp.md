@@ -64,7 +64,7 @@
   - Testes unitários cobrindo cenários limite.
 
 ### BL-008 — UI de aviso no cadastro/edição de atividade
-- **Status:** todo
+- **Status:** done (MVP inicial implementado)
 - **Descrição:** Exibir alertas de conflito/risco no fluxo de atribuição de responsável.
 - **Critérios de aceite:**
   - Aviso não bloqueante com opção de salvar mesmo assim.

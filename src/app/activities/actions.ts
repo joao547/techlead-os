@@ -7,6 +7,9 @@ import { getServerAuthSession } from "@/lib/auth";
 import { AuthError, requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
+import { evaluateActivityAssignmentConflicts } from "@/lib/availability-service";
+import type { AvailabilityWarning } from "@/lib/availability-conflicts";
+import { shouldReturnAvailabilityWarnings } from "@/lib/activity-warning-flow";
 
 export type ActivityActionState = {
   ok: boolean;
@@ -14,6 +17,16 @@ export type ActivityActionState = {
   fieldErrors?: Partial<
     Record<"title" | "description" | "assigneeMemberId" | "startDate" | "endDate" | "status", string>
   >;
+  warnings?: AvailabilityWarning[];
+  riskDays?: number;
+  submittedValues?: {
+    title: string;
+    description: string;
+    assigneeMemberId: string;
+    startDate: string;
+    endDate: string;
+    status: "PLANNED" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+  };
 };
 
 function toActionError(error: unknown): ActivityActionState {
@@ -46,6 +59,43 @@ async function requireTechLead() {
   return session;
 }
 
+function getSubmittedValues(data: ReturnType<typeof parseActivityInput>) {
+  return {
+    title: data.title,
+    description: data.description ?? "",
+    assigneeMemberId: data.assigneeMemberId,
+    startDate: data.startDate,
+    endDate: data.endDate,
+    status: data.status,
+  };
+}
+
+async function maybeReturnConflictWarnings(
+  data: ReturnType<typeof parseActivityInput>,
+  formData: FormData,
+  activityId?: string,
+): Promise<ActivityActionState | null> {
+  const confirmed = formData.get("confirmWarnings") === "true";
+
+  const result = await evaluateActivityAssignmentConflicts({
+    assigneeMemberId: data.assigneeMemberId,
+    activityStartDate: data.startDate,
+    activityEndDate: data.endDate,
+    activityId,
+  });
+
+  if (!shouldReturnAvailabilityWarnings(result.hasWarnings, confirmed)) return null;
+
+  return {
+    ok: false,
+    message:
+      "Foram encontrados alertas de indisponibilidade. Revise os avisos ou confirme para salvar mesmo assim.",
+    warnings: result.warnings,
+    riskDays: result.riskDays,
+    submittedValues: getSubmittedValues(data),
+  };
+}
+
 export async function createActivityAction(
   _prevState: ActivityActionState,
   formData: FormData,
@@ -60,6 +110,9 @@ export async function createActivityAction(
       endDate: formData.get("endDate"),
       status: formData.get("status") ?? "PLANNED",
     });
+
+    const warningState = await maybeReturnConflictWarnings(data, formData);
+    if (warningState) return warningState;
 
     await prisma.activity.create({
       data: {
@@ -95,6 +148,9 @@ export async function updateActivityAction(
       endDate: formData.get("endDate"),
       status: formData.get("status") ?? "PLANNED",
     });
+
+    const warningState = await maybeReturnConflictWarnings(data, formData, activityId);
+    if (warningState) return warningState;
 
     await prisma.activity.update({
       where: { id: activityId },

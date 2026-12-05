@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { formatActivityStatus, parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
+
+const valid = {
+  title: "  Revisar   PR  ",
+  description: "  Verificar   testes  ",
+  assigneeMemberId: "11111111-1111-4111-8111-111111111111",
+  startDate: "2026-12-10",
+  endDate: "2026-12-12",
+  status: "PLANNED" as const,
+};
+
+describe("activity validation", () => {
+  it("parses valid input and normalizes text", () => {
+    const parsed = parseActivityInput(valid);
+    expect(parsed.title).toBe("Revisar PR");
+    expect(parsed.description).toBe("Verificar testes");
+  });
+
+  it("accepts empty description", () => {
+    const parsed = parseActivityInput({ ...valid, description: "   " });
+    expect(parsed.description).toBe("");
+  });
+
+  it("rejects missing title", () => {
+    expect(() => parseActivityInput({ ...valid, title: "  " })).toThrow();
+  });
+
+  it("rejects invalid assignee id", () => {
+    expect(() => parseActivityInput({ ...valid, assigneeMemberId: "abc" })).toThrow();
+  });
+
+  it("rejects invalid date range", () => {
+    expect(() => parseActivityInput({ ...valid, startDate: "2026-12-13", endDate: "2026-12-12" })).toThrow();
+  });
+
+  it("rejects invalid status", () => {
+    expect(() => parseActivityInput({ ...valid, status: "TODO" })).toThrow();
+  });
+
+  it("formats statuses and converts date-only to UTC Date", () => {
+    expect(formatActivityStatus("PLANNED")).toBe("Planejada");
+    expect(formatActivityStatus("IN_PROGRESS")).toBe("Em andamento");
+    expect(formatActivityStatus("BLOCKED")).toBe("Bloqueada");
+    expect(formatActivityStatus("DONE")).toBe("Concluída");
+    expect(toDateOnlyUtc("2026-12-10").toISOString()).toBe("2026-12-10T00:00:00.000Z");
+  });
+});

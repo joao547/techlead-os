@@ -49,7 +49,7 @@ export default async function DashboardPage() {
               <Link href="/unavailabilities">Indisponibilidades</Link> (folgas e férias por pessoa)
             </li>
             <li>
-              <span className="muted">Atividades — próxima tarefa</span>
+              <Link href="/activities">Atividades</Link> (cadastro, responsável e prazo)
             </li>
           </ul>
         </section>

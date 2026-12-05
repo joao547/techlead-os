@@ -47,7 +47,7 @@
   - Testes de regra de período.
 
 ### BL-006 — Cadastro de atividades
-- **Status:** todo
+- **Status:** done (MVP inicial implementado)
 - **Descrição:** CRUD de atividades com 1 responsável, datas, status e observações.
 - **Critérios de aceite:**
   - Criar, listar e editar atividade.

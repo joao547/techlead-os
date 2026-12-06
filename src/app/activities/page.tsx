@@ -1,91 +1,156 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/app-shell";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getServerAuthSession } from "@/lib/auth";
 import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
-import { formatActivityStatus, formatDateBr } from "@/lib/activities";
+import { ACTIVITY_STATUSES, formatActivityStatus, formatDateBr } from "@/lib/activities";
+import { buildActivityWhere, parseActivityFilters } from "@/lib/activity-filters";
 
-export default async function ActivitiesPage() {
+type Props = {
+  searchParams?: Promise<{
+    memberId?: string;
+    status?: string;
+    from?: string;
+    to?: string;
+  }>;
+};
+
+function statusVariant(status: "PLANNED" | "IN_PROGRESS" | "BLOCKED" | "DONE") {
+  switch (status) {
+    case "DONE":
+      return "success" as const;
+    case "IN_PROGRESS":
+      return "default" as const;
+    case "BLOCKED":
+      return "warning" as const;
+    default:
+      return "secondary" as const;
+  }
+}
+
+export default async function ActivitiesPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
 
   const canManage = hasRole(session, ["TECH_LEAD"]);
-  const activities = await prisma.activity.findMany({
-    include: { assignee: true },
-    orderBy: [{ startDate: "desc" }, { createdAt: "desc" }],
+  const resolvedSearchParams = (await searchParams) ?? {};
+  const filters = parseActivityFilters({
+    memberId: resolvedSearchParams.memberId,
+    status: resolvedSearchParams.status,
+    from: resolvedSearchParams.from,
+    to: resolvedSearchParams.to,
   });
 
+  const [members, activities] = await Promise.all([
+    prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
+    prisma.activity.findMany({
+      where: buildActivityWhere(filters),
+      include: { assignee: true },
+      orderBy: [{ startDate: "desc" }, { createdAt: "desc" }],
+    }),
+  ]);
+
   return (
-    <>
-      <header>
-        <div className="inner">
-          <div>
-            <strong>TechLead OS</strong>
-            <div className="muted" style={{ fontSize: 13 }}>Atividades</div>
-          </div>
-          <div className="row">
-            <Link href="/">Dashboard</Link>
-            <span className="badge">{session.user.role}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main className="stack">
-        <section className="card stack">
-          <div className="row" style={{ justifyContent: "space-between" }}>
+    <AppShell
+      title="Atividades"
+      description="Acompanhe entregas, responsáveis e prazos."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      actions={canManage ? <Button asChild><Link href="/activities/new">Nova atividade</Link></Button> : undefined}
+    >
+      <Card>
+        <CardHeader className="space-y-4">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 style={{ margin: 0 }}>Atividades</h1>
-              <p className="muted" style={{ margin: "4px 0 0" }}>
-                Cadastro de atividades com responsável único, prazo e observações.
-              </p>
+              <CardTitle>Lista de atividades</CardTitle>
+              <CardDescription>Filtre por responsável, status e período.</CardDescription>
             </div>
-            {canManage ? (
-              <Link href="/activities/new"><button>Nova atividade</button></Link>
-            ) : null}
+            {!canManage ? <Badge variant="warning">Somente leitura</Badge> : null}
           </div>
 
-          {!canManage ? <p className="muted" style={{ margin: 0 }}>Seu perfil é Desenvolvedor: acesso somente leitura.</p> : null}
-
-          {activities.length === 0 ? (
-            <p className="muted">Nenhuma atividade cadastrada.</p>
-          ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead>
-                  <tr>
-                    <th align="left">Título</th>
-                    <th align="left">Responsável</th>
-                    <th align="left">Início</th>
-                    <th align="left">Fim</th>
-                    <th align="left">Status</th>
-                    {canManage ? <th align="left">Ações</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {activities.map((activity) => (
-                    <tr key={activity.id} style={{ borderTop: "1px solid var(--border)" }}>
-                      <td style={{ padding: "10px 8px 10px 0" }}>
-                        <div>{activity.title}</div>
-                        {activity.description ? <div className="muted" style={{ fontSize: 12 }}>{activity.description}</div> : null}
-                      </td>
-                      <td style={{ padding: "10px 8px" }}>{activity.assignee.name}</td>
-                      <td style={{ padding: "10px 8px" }}>{formatDateBr(activity.startDate)}</td>
-                      <td style={{ padding: "10px 8px" }}>{formatDateBr(activity.endDate)}</td>
-                      <td style={{ padding: "10px 8px" }}>{formatActivityStatus(activity.status)}</td>
-                      {canManage ? (
-                        <td style={{ padding: "10px 0" }}>
-                          <Link href={`/activities/${activity.id}/edit`}>Editar</Link>
-                        </td>
-                      ) : null}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <form className="grid gap-3 rounded-xl border bg-slate-50/70 p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto] xl:items-end" method="get">
+            <div className="space-y-2">
+              <Label htmlFor="memberId">Responsável</Label>
+              <Select id="memberId" name="memberId" defaultValue={filters.assigneeMemberId ?? ""}>
+                <option value="">Todos</option>
+                {members.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name}{member.status === "INACTIVE" ? " (Inativo)" : ""}
+                  </option>
+                ))}
+              </Select>
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="status">Status</Label>
+              <Select id="status" name="status" defaultValue={filters.status ?? ""}>
+                <option value="">Todos</option>
+                {ACTIVITY_STATUSES.map((status) => (
+                  <option key={status} value={status}>{formatActivityStatus(status)}</option>
+                ))}
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="from">De</Label>
+              <Input id="from" type="date" name="from" defaultValue={filters.from ?? ""} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="to">Até</Label>
+              <Input id="to" type="date" name="to" defaultValue={filters.to ?? ""} />
+            </div>
+            <Button type="submit" variant="secondary">Filtrar</Button>
+            <Button asChild variant="ghost"><Link href="/activities">Limpar</Link></Button>
+          </form>
+        </CardHeader>
+        <CardContent>
+          {activities.length === 0 ? (
+            <div className="rounded-xl border border-dashed p-8 text-center">
+              <p className="text-sm font-medium text-slate-900">Nenhuma atividade encontrada.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Ajuste os filtros ou cadastre uma nova atividade.</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Título</TableHead>
+                  <TableHead>Responsável</TableHead>
+                  <TableHead>Início</TableHead>
+                  <TableHead>Fim</TableHead>
+                  <TableHead>Status</TableHead>
+                  {canManage ? <TableHead className="text-right">Ações</TableHead> : null}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {activities.map((activity) => (
+                  <TableRow key={activity.id}>
+                    <TableCell>
+                      <div className="font-medium text-slate-900">{activity.title}</div>
+                      {activity.description ? <div className="mt-1 max-w-[420px] truncate text-xs text-muted-foreground">{activity.description}</div> : null}
+                    </TableCell>
+                    <TableCell>{activity.assignee.name}</TableCell>
+                    <TableCell>{formatDateBr(activity.startDate)}</TableCell>
+                    <TableCell>{formatDateBr(activity.endDate)}</TableCell>
+                    <TableCell><Badge variant={statusVariant(activity.status)}>{formatActivityStatus(activity.status)}</Badge></TableCell>
+                    {canManage ? (
+                      <TableCell className="text-right">
+                        <Button asChild variant="outline" size="sm"><Link href={`/activities/${activity.id}/edit`}>Editar</Link></Button>
+                      </TableCell>
+                    ) : null}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
-        </section>
-      </main>
-    </>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

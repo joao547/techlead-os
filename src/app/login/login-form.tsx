@@ -1,8 +1,12 @@
-"use client";
+﻿"use client";
 
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function LoginForm() {
   const router = useRouter();
@@ -28,7 +32,7 @@ export function LoginForm() {
     setLoading(false);
 
     if (!result || result.error) {
-      setError("Credenciais inválidas.");
+      setError("Credenciais inválidas. Verifique e tente novamente.");
       return;
     }
 
@@ -37,33 +41,41 @@ export function LoginForm() {
   }
 
   return (
-    <form className="stack" onSubmit={onSubmit}>
-      <label>
-        E-mail
-        <input
+    <form className="space-y-4" onSubmit={onSubmit}>
+      <div className="space-y-2">
+        <Label htmlFor="email">E-mail</Label>
+        <Input
+          id="email"
           type="email"
           name="email"
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          placeholder="nome@empresa.com"
           required
         />
-      </label>
-      <label>
-        Senha
-        <input
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="password">Senha</Label>
+        <Input
+          id="password"
           type="password"
           name="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          placeholder="Sua senha"
           required
         />
-      </label>
-      {error ? <p className="error">{error}</p> : null}
-      <button type="submit" disabled={loading}>
+      </div>
+      {error ? (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button type="submit" className="w-full" disabled={loading}>
         {loading ? "Entrando..." : "Entrar"}
-      </button>
+      </Button>
     </form>
   );
 }

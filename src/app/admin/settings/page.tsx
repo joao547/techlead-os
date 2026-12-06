@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/app-shell";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { getAvailabilityRiskDays } from "@/lib/availability-service";
@@ -20,33 +21,28 @@ export default async function AdminSettingsPage() {
   const riskDays = await getAvailabilityRiskDays();
 
   return (
-    <>
-      <header>
-        <div className="inner">
-          <div>
-            <strong>TechLead OS</strong>
-            <div className="muted" style={{ fontSize: 13 }}>
-              Administração (Tech Lead)
-            </div>
+    <AppShell
+      title="Configurações"
+      description="Ajuste parâmetros do MVP. Apenas Tech Lead pode alterar."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+    >
+      <Card className="max-w-2xl">
+        <CardHeader>
+          <CardTitle>Alerta de indisponibilidade</CardTitle>
+          <CardDescription>
+            Configure quantos dias antes de uma folga/férias o sistema deve emitir aviso de risco.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="rounded-lg border bg-slate-50 px-4 py-3 text-sm">
+            <span className="font-medium text-slate-700">Chave:</span>{" "}
+            <code className="rounded bg-white px-1.5 py-0.5 text-slate-900">{AVAILABILITY_RISK_DAYS_KEY}</code>
           </div>
-          <div className="row">
-            <span className="badge">{session.user.role}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main className="stack">
-        <section className="card stack">
-          <h1 style={{ margin: 0 }}>Configurações</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            Ajuste parâmetros do MVP. Apenas Tech Lead pode alterar.
-          </p>
-          <p style={{ margin: 0 }}>
-            <strong>Chave:</strong> <code>{AVAILABILITY_RISK_DAYS_KEY}</code>
-          </p>
           <AvailabilityRiskDaysForm action={updateAvailabilityRiskDaysAction} defaultValue={riskDays} />
-        </section>
-      </main>
-    </>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

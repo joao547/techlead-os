@@ -1,17 +1,25 @@
 import Link from "next/link";
+import { ShieldX } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function ForbiddenPage() {
   return (
-    <main>
-      <div className="card stack" style={{ maxWidth: 640, margin: "48px auto" }}>
-        <h1 style={{ margin: 0 }}>Acesso não autorizado</h1>
-        <p className="muted" style={{ margin: 0 }}>
-          Seu perfil não possui permissão para acessar esta área.
-        </p>
-        <div>
-          <Link href="/">Voltar para o início</Link>
-        </div>
-      </div>
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+      <Card className="w-full max-w-lg">
+        <CardHeader>
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-600">
+            <ShieldX className="h-5 w-5" />
+          </div>
+          <CardTitle>Acesso não autorizado</CardTitle>
+          <CardDescription>Seu perfil não possui permissão para acessar esta área.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild>
+            <Link href="/">Voltar para o início</Link>
+          </Button>
+        </CardContent>
+      </Card>
     </main>
   );
 }

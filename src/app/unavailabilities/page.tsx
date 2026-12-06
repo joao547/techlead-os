@@ -1,19 +1,26 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/app-shell";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getServerAuthSession } from "@/lib/auth";
 import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { formatDateBr, formatUnavailabilityType } from "@/lib/unavailabilities";
 
-type Props = { searchParams: { memberId?: string } };
+type Props = { searchParams?: Promise<{ memberId?: string }> };
 
 export default async function UnavailabilitiesPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
 
   const canManage = hasRole(session, ["TECH_LEAD"]);
-  const memberId = typeof searchParams.memberId === "string" ? searchParams.memberId : undefined;
+  const resolvedSearchParams = (await searchParams) ?? {};
+  const memberId = typeof resolvedSearchParams.memberId === "string" ? resolvedSearchParams.memberId : undefined;
 
   const [members, unavailabilities] = await Promise.all([
     prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
@@ -25,86 +32,78 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
   ]);
 
   return (
-    <>
-      <header>
-        <div className="inner">
-          <div>
-            <strong>TechLead OS</strong>
-            <div className="muted" style={{ fontSize: 13 }}>Indisponibilidades</div>
-          </div>
-          <div className="row">
-            <Link href="/">Dashboard</Link>
-            <span className="badge">{session.user.role}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main className="stack">
-        <section className="card stack">
-          <div className="row" style={{ justifyContent: "space-between" }}>
+    <AppShell
+      title="Indisponibilidades"
+      description="Registre folgas e férias para evitar conflitos no planejamento."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      actions={canManage ? <Button asChild><Link href="/unavailabilities/new">Nova indisponibilidade</Link></Button> : undefined}
+    >
+      <Card>
+        <CardHeader className="space-y-4">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 style={{ margin: 0 }}>Folgas e férias</h1>
-              <p className="muted" style={{ margin: "4px 0 0" }}>
-                Cadastro manual de indisponibilidades por pessoa (sem recorrência).
-              </p>
+              <CardTitle>Folgas e férias</CardTitle>
+              <CardDescription>Períodos manuais por pessoa (sem recorrência no MVP).</CardDescription>
             </div>
-            {canManage ? (
-              <Link href="/unavailabilities/new"><button>Nova indisponibilidade</button></Link>
-            ) : null}
+            {!canManage ? <Badge variant="warning">Somente leitura</Badge> : null}
           </div>
 
-          <form className="row" method="get">
-            <label style={{ minWidth: 260 }}>
-              Filtrar por pessoa
-              <select name="memberId" defaultValue={memberId ?? ""}>
+          <form className="grid gap-3 rounded-xl border bg-slate-50/70 p-4 md:grid-cols-[minmax(0,320px)_auto_auto] md:items-end" method="get">
+            <div className="space-y-2">
+              <Label htmlFor="memberId">Filtrar por pessoa</Label>
+              <Select id="memberId" name="memberId" defaultValue={memberId ?? ""}>
                 <option value="">Todas</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>{m.name}{m.status === "INACTIVE" ? " (Inativo)" : ""}</option>
                 ))}
-              </select>
-            </label>
-            <button type="submit" className="secondary">Filtrar</button>
-            {memberId ? <Link href="/unavailabilities">Limpar</Link> : null}
-          </form>
-
-          {!canManage ? <p className="muted" style={{ margin: 0 }}>Seu perfil é Desenvolvedor: acesso somente leitura.</p> : null}
-
-          {unavailabilities.length === 0 ? (
-            <p className="muted">Nenhuma indisponibilidade cadastrada.</p>
-          ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead>
-                  <tr>
-                    <th align="left">Pessoa</th>
-                    <th align="left">Tipo</th>
-                    <th align="left">Início</th>
-                    <th align="left">Fim</th>
-                    <th align="left">Observação</th>
-                    {canManage ? <th align="left">Ações</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {unavailabilities.map((item) => (
-                    <tr key={item.id} style={{ borderTop: "1px solid var(--border)" }}>
-                      <td style={{ padding: "10px 8px 10px 0" }}>{item.teamMember.name}</td>
-                      <td style={{ padding: "10px 8px" }}>{formatUnavailabilityType(item.type)}</td>
-                      <td style={{ padding: "10px 8px" }}>{formatDateBr(item.startDate)}</td>
-                      <td style={{ padding: "10px 8px" }}>{formatDateBr(item.endDate)}</td>
-                      <td style={{ padding: "10px 8px" }}>{item.note || <span className="muted">-</span>}</td>
-                      {canManage ? (
-                        <td style={{ padding: "10px 0" }}>
-                          <Link href={`/unavailabilities/${item.id}/edit`}>Editar</Link>
-                        </td>
-                      ) : null}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              </Select>
             </div>
+            <Button type="submit" variant="secondary">Filtrar</Button>
+            {memberId ? <Button asChild variant="ghost"><Link href="/unavailabilities">Limpar</Link></Button> : <div />}
+          </form>
+        </CardHeader>
+        <CardContent>
+          {unavailabilities.length === 0 ? (
+            <div className="rounded-xl border border-dashed p-8 text-center">
+              <p className="text-sm font-medium text-slate-900">Nenhuma indisponibilidade cadastrada.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Cadastre folgas e férias para melhorar os alertas de agenda.</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Pessoa</TableHead>
+                  <TableHead>Tipo</TableHead>
+                  <TableHead>Início</TableHead>
+                  <TableHead>Fim</TableHead>
+                  <TableHead>Observação</TableHead>
+                  {canManage ? <TableHead className="text-right">Ações</TableHead> : null}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {unavailabilities.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium">{item.teamMember.name}</TableCell>
+                    <TableCell>
+                      <Badge variant={item.type === "VACATION" ? "default" : "secondary"}>{formatUnavailabilityType(item.type)}</Badge>
+                    </TableCell>
+                    <TableCell>{formatDateBr(item.startDate)}</TableCell>
+                    <TableCell>{formatDateBr(item.endDate)}</TableCell>
+                    <TableCell className="max-w-[280px] truncate text-slate-600">{item.note || "-"}</TableCell>
+                    {canManage ? (
+                      <TableCell className="text-right">
+                        <Button asChild variant="outline" size="sm"><Link href={`/unavailabilities/${item.id}/edit`}>Editar</Link></Button>
+                      </TableCell>
+                    ) : null}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
-        </section>
-      </main>
-    </>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

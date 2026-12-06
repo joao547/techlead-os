@@ -2,6 +2,10 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 import type { SettingsActionState } from "../actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type Props = {
   action: (state: SettingsActionState, formData: FormData) => Promise<SettingsActionState>;
@@ -12,7 +16,7 @@ const initialState: SettingsActionState = { ok: true };
 
 function SubmitButton() {
   const { pending } = useFormStatus();
-  return <button type="submit" disabled={pending}>{pending ? "Salvando..." : "Salvar configuração"}</button>;
+  return <Button type="submit" disabled={pending}>{pending ? "Salvando..." : "Salvar configuração"}</Button>;
 }
 
 export function AvailabilityRiskDaysForm({ action, defaultValue }: Props) {
@@ -20,10 +24,11 @@ export function AvailabilityRiskDaysForm({ action, defaultValue }: Props) {
   const value = state.riskDays ?? defaultValue;
 
   return (
-    <form action={formAction} className="stack" style={{ maxWidth: 420 }}>
-      <label>
-        Limite de risco próximo (dias)
-        <input
+    <form action={formAction} className="space-y-4 max-w-md">
+      <div className="space-y-2">
+        <Label htmlFor="availabilityRiskDays">Limite de risco próximo (dias)</Label>
+        <Input
+          id="availabilityRiskDays"
           type="number"
           name="availabilityRiskDays"
           min={0}
@@ -31,14 +36,18 @@ export function AvailabilityRiskDaysForm({ action, defaultValue }: Props) {
           defaultValue={value}
           required
         />
-      </label>
-      <p className="muted" style={{ margin: 0 }}>
-        O sistema avisará quando uma atividade terminar até esse número de dias antes do início de uma folga/férias.
-      </p>
-      {state.message ? <p className={state.ok ? "muted" : "error"}>{state.message}</p> : null}
-      <div className="row">
-        <SubmitButton />
+        <p className="text-sm text-muted-foreground">
+          O sistema avisará quando uma atividade terminar até esse número de dias antes do início de uma folga/férias.
+        </p>
       </div>
+
+      {state.message ? (
+        <Alert variant={state.ok ? "success" : "destructive"}>
+          <AlertDescription>{state.message}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <SubmitButton />
     </form>
   );
 }

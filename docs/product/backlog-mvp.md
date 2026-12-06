@@ -81,7 +81,7 @@
   - Teste de leitura/atualização da configuração.
 
 ### BL-010 — Lista/filtros de atividades
-- **Status:** todo
+- **Status:** done (MVP inicial implementado)
 - **Descrição:** Tela/listagem com filtros por pessoa, status e período.
 - **Critérios de aceite:**
   - Filtros funcionam de forma combinada.

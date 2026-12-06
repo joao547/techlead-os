@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
@@ -19,27 +21,23 @@ export default async function NewUnavailabilityPage() {
   const teamMembers = await prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] });
 
   return (
-    <>
-      <header>
-        <div className="inner">
-          <div>
-            <strong>TechLead OS</strong>
-            <div className="muted" style={{ fontSize: 13 }}>Nova indisponibilidade</div>
-          </div>
-          <div className="row">
-            <Link href="/unavailabilities">Voltar</Link>
-            <span className="badge">{session.user.role}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main>
-        <section className="card stack" style={{ maxWidth: 760 }}>
-          <h1 style={{ margin: 0 }}>Cadastrar folga/férias</h1>
-          <p className="muted" style={{ margin: 0 }}>Informe a pessoa, tipo e período da indisponibilidade.</p>
+    <AppShell
+      title="Nova indisponibilidade"
+      description="Cadastre uma folga ou férias para um membro do time."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      actions={<Button asChild variant="outline"><Link href="/unavailabilities">Voltar</Link></Button>}
+    >
+      <Card className="max-w-3xl">
+        <CardHeader>
+          <CardTitle>Dados da indisponibilidade</CardTitle>
+          <CardDescription>Informe pessoa, tipo e período.</CardDescription>
+        </CardHeader>
+        <CardContent>
           <UnavailabilityForm action={createUnavailabilityAction} submitLabel="Criar indisponibilidade" teamMembers={teamMembers} />
-        </section>
-      </main>
-    </>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

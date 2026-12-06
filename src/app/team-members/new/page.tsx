@@ -1,6 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { TeamMemberForm } from "../_components/TeamMemberForm";
@@ -16,29 +18,23 @@ export default async function NewTeamMemberPage() {
   }
 
   return (
-    <>
-      <header>
-        <div className="inner">
-          <div>
-            <strong>TechLead OS</strong>
-            <div className="muted" style={{ fontSize: 13 }}>Nova pessoa</div>
-          </div>
-          <div className="row">
-            <Link href="/team-members">Voltar</Link>
-            <span className="badge">{session.user.role}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main>
-        <section className="card stack" style={{ maxWidth: 720 }}>
-          <h1 style={{ margin: 0 }}>Cadastrar pessoa</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            Preencha os dados básicos do membro do time.
-          </p>
+    <AppShell
+      title="Nova pessoa"
+      description="Cadastre um membro do time."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      actions={<Button asChild variant="outline"><Link href="/team-members">Voltar</Link></Button>}
+    >
+      <Card className="max-w-3xl">
+        <CardHeader>
+          <CardTitle>Dados da pessoa</CardTitle>
+          <CardDescription>Preencha nome, função e status.</CardDescription>
+        </CardHeader>
+        <CardContent>
           <TeamMemberForm action={createTeamMemberAction} submitLabel="Criar pessoa" />
-        </section>
-      </main>
-    </>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

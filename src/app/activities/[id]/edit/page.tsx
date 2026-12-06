@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { updateActivityAction } from "../../actions";
 import { ActivityForm } from "../../_components/ActivityForm";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 function toDateInputValue(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -22,8 +24,9 @@ export default async function EditActivityPage({ params }: Props) {
     redirect("/forbidden");
   }
 
+  const { id } = await params;
   const [activity, teamMembers] = await Promise.all([
-    prisma.activity.findUnique({ where: { id: params.id } }),
+    prisma.activity.findUnique({ where: { id } }),
     prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
   ]);
   if (!activity) notFound();
@@ -31,24 +34,20 @@ export default async function EditActivityPage({ params }: Props) {
   const action = updateActivityAction.bind(null, activity.id);
 
   return (
-    <>
-      <header>
-        <div className="inner">
-          <div>
-            <strong>TechLead OS</strong>
-            <div className="muted" style={{ fontSize: 13 }}>Editar atividade</div>
-          </div>
-          <div className="row">
-            <Link href="/activities">Voltar</Link>
-            <span className="badge">{session.user.role}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main>
-        <section className="card stack" style={{ maxWidth: 760 }}>
-          <h1 style={{ margin: 0 }}>Editar atividade</h1>
-          <p className="muted" style={{ margin: 0 }}>Atualize responsável, prazo, status e observações.</p>
+    <AppShell
+      title="Editar atividade"
+      description="Atualize responsável, prazo, status e observações."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      actions={<Button asChild variant="outline"><Link href="/activities">Voltar</Link></Button>}
+    >
+      <Card className="max-w-4xl">
+        <CardHeader>
+          <CardTitle>{activity.title}</CardTitle>
+          <CardDescription>Se houver conflito de agenda, o sistema exibirá um aviso não bloqueante.</CardDescription>
+        </CardHeader>
+        <CardContent>
           <ActivityForm
             action={action}
             submitLabel="Salvar alterações"
@@ -62,8 +61,8 @@ export default async function EditActivityPage({ params }: Props) {
               status: activity.status,
             }}
           />
-        </section>
-      </main>
-    </>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

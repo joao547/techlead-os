@@ -1,6 +1,10 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/app-shell";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getServerAuthSession } from "@/lib/auth";
 import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
@@ -12,90 +16,70 @@ export default async function TeamMembersPage() {
   if (!session?.user) redirect("/login");
 
   const canManage = hasRole(session, ["TECH_LEAD"]);
-  const members = await prisma.teamMember.findMany({
-    orderBy: [{ status: "asc" }, { name: "asc" }],
-  });
+  const members = await prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] });
 
   return (
-    <>
-      <header>
-        <div className="inner">
+    <AppShell
+      title="Pessoas"
+      description="Cadastre membros do time e acompanhe status."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      actions={canManage ? <Button asChild><Link href="/team-members/new">Nova pessoa</Link></Button> : undefined}
+    >
+      <Card>
+        <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <strong>TechLead OS</strong>
-            <div className="muted" style={{ fontSize: 13 }}>
-              Pessoas do time
-            </div>
+            <CardTitle>Equipe</CardTitle>
+            <CardDescription>Nome, função e status de disponibilidade cadastral.</CardDescription>
           </div>
-          <div className="row">
-            <Link href="/">Dashboard</Link>
-            <span className="badge">{session.user.role}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main className="stack">
-        <section className="card stack">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <div>
-              <h1 style={{ margin: 0 }}>Pessoas</h1>
-              <p className="muted" style={{ margin: "4px 0 0" }}>
-                Cadastro de membros do time e função (MVP).
-              </p>
-            </div>
-            {canManage ? (
-              <Link href="/team-members/new">
-                <button>Nova pessoa</button>
-              </Link>
-            ) : null}
-          </div>
-
-          {!canManage ? (
-            <p className="muted" style={{ margin: 0 }}>
-              Seu perfil é Desenvolvedor: acesso somente leitura.
-            </p>
-          ) : null}
-
+          {!canManage ? <Badge variant="warning">Somente leitura</Badge> : null}
+        </CardHeader>
+        <CardContent>
           {members.length === 0 ? (
-            <p className="muted">Nenhuma pessoa cadastrada ainda.</p>
-          ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead>
-                  <tr>
-                    <th align="left">Nome</th>
-                    <th align="left">Função</th>
-                    <th align="left">Status</th>
-                    {canManage ? <th align="left">Ações</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.map((member) => (
-                    <tr key={member.id} style={{ borderTop: "1px solid var(--border)" }}>
-                      <td style={{ padding: "10px 8px 10px 0" }}>{member.name}</td>
-                      <td style={{ padding: "10px 8px" }}>{member.roleTitle}</td>
-                      <td style={{ padding: "10px 8px" }}>{formatTeamMemberStatus(member.status)}</td>
-                      {canManage ? (
-                        <td style={{ padding: "10px 0" }}>
-                          <div className="row">
-                            <Link href={`/team-members/${member.id}/edit`}>Editar</Link>
-                            <form action={toggleTeamMemberStatusAction}>
-                              <input type="hidden" name="id" value={member.id} />
-                              <input type="hidden" name="currentStatus" value={member.status} />
-                              <button type="submit" className="secondary">
-                                {member.status === "ACTIVE" ? "Inativar" : "Ativar"}
-                              </button>
-                            </form>
-                          </div>
-                        </td>
-                      ) : null}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="rounded-xl border border-dashed p-8 text-center">
+              <p className="text-sm font-medium text-slate-900">Nenhuma pessoa cadastrada ainda.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Comece cadastrando os membros do seu time.</p>
             </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>Função</TableHead>
+                  <TableHead>Status</TableHead>
+                  {canManage ? <TableHead className="text-right">Ações</TableHead> : null}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {members.map((member) => (
+                  <TableRow key={member.id}>
+                    <TableCell className="font-medium">{member.name}</TableCell>
+                    <TableCell>{member.roleTitle}</TableCell>
+                    <TableCell>
+                      <Badge variant={member.status === "ACTIVE" ? "success" : "muted"}>{formatTeamMemberStatus(member.status)}</Badge>
+                    </TableCell>
+                    {canManage ? (
+                      <TableCell>
+                        <div className="flex justify-end gap-2">
+                          <Button asChild variant="outline" size="sm"><Link href={`/team-members/${member.id}/edit`}>Editar</Link></Button>
+                          <form action={toggleTeamMemberStatusAction}>
+                            <input type="hidden" name="id" value={member.id} />
+                            <input type="hidden" name="currentStatus" value={member.status} />
+                            <Button type="submit" variant="secondary" size="sm">
+                              {member.status === "ACTIVE" ? "Inativar" : "Ativar"}
+                            </Button>
+                          </form>
+                        </div>
+                      </TableCell>
+                    ) : null}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
-        </section>
-      </main>
-    </>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

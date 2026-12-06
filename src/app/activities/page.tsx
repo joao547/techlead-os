@@ -1,6 +1,5 @@
 ﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, Pencil } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,8 +10,9 @@ import { Select } from "@/components/ui/select";
 import { getServerAuthSession } from "@/lib/auth";
 import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
-import { ACTIVITY_STATUSES, formatActivityStatus, formatDateBr } from "@/lib/activities";
+import { ACTIVITY_STATUSES, formatActivityStatus } from "@/lib/activities";
 import { buildActivityWhere, parseActivityFilters } from "@/lib/activity-filters";
+import { ActivitiesBoard, type BoardActivity } from "./_components/ActivitiesBoard";
 
 type Props = {
   searchParams?: Promise<{
@@ -22,26 +22,6 @@ type Props = {
     to?: string;
   }>;
 };
-
-const COLUMNS: Array<{ status: "PLANNED" | "IN_PROGRESS" | "BLOCKED" | "DONE"; title: string; tint: string }> = [
-  { status: "PLANNED", title: "A fazer", tint: "bg-surface-container-low" },
-  { status: "IN_PROGRESS", title: "Em progresso", tint: "bg-surface-container-low" },
-  { status: "BLOCKED", title: "Em revisão", tint: "bg-surface-container-low" },
-  { status: "DONE", title: "Concluído", tint: "bg-surface-container-low" },
-];
-
-function statusBadgeVariant(status: "PLANNED" | "IN_PROGRESS" | "BLOCKED" | "DONE") {
-  switch (status) {
-    case "DONE":
-      return "success" as const;
-    case "IN_PROGRESS":
-      return "default" as const;
-    case "BLOCKED":
-      return "warning" as const;
-    default:
-      return "secondary" as const;
-  }
-}
 
 export default async function ActivitiesPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
@@ -65,12 +45,15 @@ export default async function ActivitiesPage({ searchParams }: Props) {
     }),
   ]);
 
-  const grouped = {
-    PLANNED: activities.filter((a) => a.status === "PLANNED"),
-    IN_PROGRESS: activities.filter((a) => a.status === "IN_PROGRESS"),
-    BLOCKED: activities.filter((a) => a.status === "BLOCKED"),
-    DONE: activities.filter((a) => a.status === "DONE"),
-  } as const;
+  const boardItems: BoardActivity[] = activities.map((activity) => ({
+    id: activity.id,
+    title: activity.title,
+    description: activity.description,
+    status: activity.status,
+    startDate: activity.startDate.toISOString(),
+    endDate: activity.endDate.toISOString(),
+    assigneeName: activity.assignee.name,
+  }));
 
   return (
     <AppShell
@@ -124,61 +107,10 @@ export default async function ActivitiesPage({ searchParams }: Props) {
             <Button asChild variant="ghost"><Link href="/activities">Limpar</Link></Button>
           </form>
         </CardHeader>
+        <CardContent className="pt-0">
+          <ActivitiesBoard activities={boardItems} canManage={canManage} />
+        </CardContent>
       </Card>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {COLUMNS.map((column) => {
-          const items = grouped[column.status];
-          return (
-            <section key={column.status} className={`rounded-lg border border-outline-variant ${column.tint} p-3 md:p-4`}>
-              <header className="mb-4 flex items-center justify-between gap-3 px-1">
-                <div className="flex items-center gap-2">
-                  <h2 className="font-display text-[16px] font-semibold leading-6 tracking-[-0.1px] text-on-surface">{column.title}</h2>
-                </div>
-                <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-surface-container-high px-2 py-0.5 text-[11px] font-semibold text-on-surface-variant tabular-nums">
-                  {items.length}
-                </span>
-              </header>
-
-              <div className="flex flex-col gap-3">
-                {items.length === 0 ? (
-                  <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-lowest/60 px-4 py-6 text-center text-[13px] text-on-surface-variant">
-                    Nenhuma atividade.
-                  </div>
-                ) : (
-                  items.map((activity) => (
-                    <article key={activity.id} className="rounded-md border border-outline-variant bg-surface-container-lowest p-4 shadow-none">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-[14px] font-semibold leading-5 text-on-surface">{activity.title}</p>
-                          {activity.description ? (
-                            <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-on-surface-variant">{activity.description}</p>
-                          ) : null}
-                        </div>
-                        {canManage ? (
-                          <Link href={`/activities/${activity.id}/edit`} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label={`Editar ${activity.title}`}>
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Link>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <Badge variant={statusBadgeVariant(activity.status)}>{formatActivityStatus(activity.status)}</Badge>
-                        <span className="text-[12px] text-on-surface-variant">{activity.assignee.name}</span>
-                      </div>
-
-                      <div className="mt-3 flex items-center gap-2 border-t border-outline-variant pt-3 text-[12px] text-on-surface-variant">
-                        <CalendarDays className="h-3.5 w-3.5" />
-                        <span className="font-mono text-[11px]">{formatDateBr(activity.startDate)} - {formatDateBr(activity.endDate)}</span>
-                      </div>
-                    </article>
-                  ))
-                )}
-              </div>
-            </section>
-          );
-        })}
-      </div>
     </AppShell>
   );
 }

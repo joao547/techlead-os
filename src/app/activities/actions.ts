@@ -6,7 +6,7 @@ import { ZodError } from "zod";
 import { getServerAuthSession } from "@/lib/auth";
 import { AuthError, requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
-import { parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
+import { parseActivityInput, toDateOnlyUtc, ACTIVITY_STATUSES, type ActivityStatusValue } from "@/lib/activities";
 import { evaluateActivityAssignmentConflicts } from "@/lib/availability-service";
 import type { AvailabilityWarning } from "@/lib/availability-conflicts";
 import { shouldReturnAvailabilityWarnings } from "@/lib/activity-warning-flow";
@@ -50,7 +50,7 @@ function toActionError(error: unknown): ActivityActionState {
   if (error instanceof AuthError) {
     return { ok: false, message: error.message };
   }
-  return { ok: false, message: "NÃ£o foi possÃ­vel salvar a atividade." };
+  return { ok: false, message: "Não foi possível salvar a atividade." };
 }
 
 async function requireTechLead() {
@@ -171,4 +171,24 @@ export async function updateActivityAction(
   redirect("/activities");
 }
 
-
+export async function updateActivityStatusAction(input: {
+  activityId: string;
+  status: ActivityStatusValue;
+}): Promise<{ ok: boolean; message?: string }> {
+  try {
+    await requireTechLead();
+    if (!ACTIVITY_STATUSES.includes(input.status)) {
+      return { ok: false, message: "Status inválido." };
+    }
+    await prisma.activity.update({
+      where: { id: input.activityId },
+      data: { status: input.status },
+    });
+    revalidatePath("/activities");
+    revalidatePath("/");
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof AuthError) return { ok: false, message: error.message };
+    return { ok: false, message: "Não foi possível mover a atividade." };
+  }
+}

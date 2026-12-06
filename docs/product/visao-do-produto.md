@@ -1,54 +1,58 @@
 # Visão do Produto — TechLead OS (MVP)
 
 ## Contexto
-O TechLead OS é um sistema pessoal de apoio à liderança técnica para organizar pessoas do time, disponibilidade e atividades em um único lugar.
+O **TechLead OS** é um sistema de apoio à liderança técnica para organizar o time, indisponibilidades (folgas/férias) e atividades em um único lugar, com experiência visual e de produto alinhada ao design system da pasta `design/`.
 
 Esta visão define o **MVP aprovado** para documentação. A versão aprovada neste repositório prevalece sobre exemplos ou ideias não registradas.
 
 ## Problema
-Hoje o acompanhamento de atividades, responsáveis e indisponibilidades (folgas/férias) pode ficar disperso, o que dificulta:
+O acompanhamento de atividades, responsáveis e indisponibilidades pode ficar disperso, o que dificulta:
 - saber quem está responsável por cada atividade;
 - registrar observações importantes de execução;
 - evitar alocação de alguém em atividade que conflita com férias/folga;
-- antecipar riscos quando uma atividade termina muito perto das férias de uma pessoa.
+- antecipar riscos quando uma atividade termina muito perto de uma indisponibilidade.
 
 ## Objetivo do MVP
-Permitir que um líder técnico (e usuários autorizados) cadastre pessoas, indisponibilidades e atividades, com alerta preventivo de conflito de agenda no momento da atribuição.
+Permitir que um líder técnico (e usuários autorizados) cadastre membros do time, indisponibilidades e atividades, com alerta preventivo de conflito de agenda no momento da atribuição.
 
 ## Usuários e perfis
 O sistema terá acesso por mais de uma pessoa, com perfis:
 
-- **Tech Lead**: acesso de gestão. Pode cadastrar/editar pessoas, folgas/férias, atividades e configurações do sistema.
-- **Desenvolvedor**: acesso de consulta e acompanhamento. Pode visualizar pessoas, indisponibilidades e atividades; permissões de edição serão limitadas (detalhamento fino na implementação, mantendo o princípio de menor privilégio).
+- **Tech Lead**: acesso de gestão. Pode cadastrar/editar membros, folgas/férias, atividades e configurações do sistema.
+- **Desenvolvedor**: acesso de consulta e acompanhamento. Pode visualizar time, indisponibilidades e atividades; permissões de edição são limitadas (princípio de menor privilégio).
 
-> Observação: autenticação e controle de acesso fazem parte do MVP porque há múltiplos perfis. A implementação deve ser simples e segura.
-
-## Escopo do MVP (aprovado)
-1. **Cadastro de pessoas**
-   - Nome, função/cargo e status (ativo/inativo).
-2. **Cadastro de indisponibilidades**
+## Escopo do MVP (aprovado, alinhado ao design)
+1. **Time e férias (membros)**
+   - Cadastro de membros com nome, função/cargo e status (ativo/inativo).
+   - Visualização dos membros do time.
+2. **Time e férias (indisponibilidades)**
    - Folgas e férias por pessoa.
-   - Apenas **dias isolados/períodos cadastrados manualmente** (sem recorrência).
-3. **Cadastro de atividades**
+   - Apenas dias isolados/períodos cadastrados manualmente (sem recorrência).
+   - Visualização em lista e visão de calendário mensal de férias (padrão do design).
+3. **Quadro de atividades**
    - Título, descrição/observações, responsável, data de início, data de fim e status.
    - **Apenas 1 responsável por atividade** no MVP.
-4. **Visualização e acompanhamento**
-   - Lista de atividades com filtros básicos (pessoa, status, prazo/período).
-   - Visualização de pessoas e suas indisponibilidades.
-5. **Alerta de conflito ao atribuir atividade**
+   - Acompanhamento visual em quadro por status (padrão do design) com filtros básicos (pessoa, status, período).
+4. **Alerta de conflito ao atribuir atividade**
    - Ao cadastrar/editar atividade e vincular responsável, o sistema verifica conflitos com férias/folgas.
    - O alerta é **apenas informativo (não bloqueia o cadastro)**.
    - Tipos de alerta:
      - **Conflito direto**: atividade cruza período de folga/férias.
      - **Risco próximo**: atividade termina perto do início da folga/férias.
-   - O limite de “perto” é **configurável** (padrão inicial sugerido: 3 dias).
-6. **Configuração simples**
+   - O limite de proximidade é **configurável** (padrão inicial: 3 dias).
+5. **Configuração simples**
    - Parâmetro configurável para o limite de dias do alerta de risco próximo.
+
+## Padrão de produto/UI (design)
+- Nome do produto: **TechLead OS**.
+- Navegação principal: **Início**, **Quadro de atividades**, **Time e férias**.
+- Linguagem visual: design system da pasta `design/` (tokens, tipografia Sora/Manrope/JetBrains Mono, paleta teal/warning/success, componentes soft tactile).
+- Rótulos de status de atividade no padrão do design: **A fazer**, **Em progresso**, **Em revisão**, **Concluído**.
 
 ## Fora do escopo do MVP (futuras melhorias)
 - Múltiplos responsáveis por atividade.
 - Cadastro de projetos/épicos para agrupar atividades.
-- Subtarefas/checklists dentro da atividade.
+- Subtarefas/checklists persistidas no backend (além de evolução de UX).
 - Folgas recorrentes (ex.: toda sexta).
 - Notificações por e-mail/Slack/Teams.
 - Planejamento de capacidade, sprints, velocity ou métricas avançadas.
@@ -63,8 +67,9 @@ O sistema terá acesso por mais de uma pessoa, com perfis:
 - Idioma: documentação em português brasileiro; código e commits em inglês.
 
 ## Critérios de sucesso do MVP
-- É possível cadastrar pessoas, indisponibilidades e atividades.
+- É possível cadastrar membros, indisponibilidades e atividades.
 - É possível identificar rapidamente quem está alocado e quando estará indisponível.
 - O sistema alerta conflitos de agenda no momento da atribuição, sem bloquear o usuário.
 - O limite de alerta próximo às férias é configurável.
 - O fluxo principal funciona com testes cobrindo as regras de conflito.
+- A UI segue o padrão visual definido na pasta `design/`.

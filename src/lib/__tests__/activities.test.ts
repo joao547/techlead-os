@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { formatActivityStatus, parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
 
 const valid = {
@@ -35,14 +35,14 @@ describe("activity validation", () => {
   });
 
   it("rejects invalid status", () => {
-    expect(() => parseActivityInput({ ...valid, status: "TODO" })).toThrow();
+    expect(() => parseActivityInput({ ...valid, status: "TODO" as any })).toThrow();
   });
 
   it("formats statuses and converts date-only to UTC Date", () => {
-    expect(formatActivityStatus("PLANNED")).toBe("Planejada");
-    expect(formatActivityStatus("IN_PROGRESS")).toBe("Em andamento");
-    expect(formatActivityStatus("BLOCKED")).toBe("Bloqueada");
-    expect(formatActivityStatus("DONE")).toBe("Concluída");
+    expect(formatActivityStatus("PLANNED")).toBe("A fazer");
+    expect(formatActivityStatus("IN_PROGRESS")).toBe("Em progresso");
+    expect(formatActivityStatus("BLOCKED")).toBe("Em revisão");
+    expect(formatActivityStatus("DONE")).toBe("Concluído");
     expect(toDateOnlyUtc("2026-12-10").toISOString()).toBe("2026-12-10T00:00:00.000Z");
   });
 });

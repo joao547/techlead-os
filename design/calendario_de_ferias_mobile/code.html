@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario de Ferias (Mobile) — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col bg-surface pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header (matches QuadroDeAtividadesMobile verbatim) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-lg h-14 flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+        </span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+      </div>
+
+      <a href="./CadastroDeMembros.html" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded bg-surface-container-low border border-outline-variant text-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Lista</span>
+      </a>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="flex-1 px-lg py-lg flex flex-col gap-md pb-2xl">
+
+      <!-- Title & Month Controls -->
+      <section class="flex items-center justify-between gap-sm">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ferias · Dez 2026</h1>
+        <button id="btn-toggle-conflicts" type="button" class="px-sm py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface">
+          <span id="toggle-label" data-design-text-token="label-sm" class="font-label text-label-sm">Conflitos</span>
+        </button>
+      </section>
+
+      <!-- Legend -->
+      <div class="flex items-center gap-lg">
+        <div class="flex items-center gap-xs">
+          <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ferias</span>
+        </div>
+        <div class="flex items-center gap-xs">
+          <span class="w-2.5 h-2.5 rounded-full bg-warning inline-block"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Conflito com atividade</span>
+        </div>
+      </div>
+
+      <!-- Compact 7-Column Calendar -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+        <div class="grid grid-cols-7 bg-surface-container-low border-b border-outline-variant">
+          <div class="py-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">D</span></div>
+          <div class="py-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">S</span></div>
+          <div class="py-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">T</span></div>
+          <div class="py-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Q</span></div>
+          <div class="py-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Q</span></div>
+          <div class="py-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">S</span></div>
+          <div class="py-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">S</span></div>
+        </div>
+
+        <div id="mobile-calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-outline-variant"></div>
+      </section>
+
+      <!-- Selected Day Details -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-sm">
+        <header class="flex items-center justify-between pb-xs border-b border-outline-variant">
+          <h2 id="mobile-inspector-date" data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">15 de Dezembro</h2>
+          <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">calendar_today</span>
+        </header>
+        <div id="mobile-inspector-body" class="flex flex-col gap-sm"></div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Navegacao mobile" class="fixed bottom-0 left-0 right-0 z-20 bg-surface-container-lowest border-t border-outline-variant grid grid-cols-4 h-14">
+      <a href="../dashboard/DashboardMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a href="../kanban-board/QuadroDeAtividadesMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_kanban</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Quadro</span>
+      </a>
+      <a href="./CadastroDeMembrosMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Time</span>
+      </a>
+      <a href="#calendario" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Calendario</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const vacations = [
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', vacStart: 10, vacEnd: 14, conflictTask: 'TL-106 · Pipeline de staging', taskStart: 12, taskEnd: 15 },
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', vacStart: 15, vacEnd: 22, conflictTask: 'TL-108 · Fila de webhooks', taskStart: 14, taskEnd: 20 },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', vacStart: 23, vacEnd: 30, conflictTask: null, taskStart: null, taskEnd: null }
+    ];
+
+    let selectedDay = 15;
+    let onlyConflicts = false;
+
+    function renderGrid() {
+      const grid = document.getElementById('mobile-calendar-grid');
+      grid.innerHTML = '';
+
+      // Dec 2026 starts on Tuesday (2 leading cells)
+      for (let i = 0; i < 2; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'h-12 bg-surface-container-low/50';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= 31; day++) {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        const isSelected = day === selectedDay;
+        cell.className = isSelected
+          ? 'h-12 flex flex-col items-center justify-center gap-xs bg-surface-variant/50 ring-2 ring-inset ring-primary'
+          : 'h-12 flex flex-col items-center justify-center gap-xs bg-surface-container-lowest hover:bg-surface-container-low';
+
+        const active = vacations.filter(v => day >= v.vacStart && day <= v.vacEnd);
+        const hasConflict = active.some(v => v.conflictTask && day >= v.taskStart && day <= v.taskEnd);
+        const hasVac = active.length > 0 && (!onlyConflicts || hasConflict);
+
+        const dot = hasConflict
+          ? '<span class="w-2 h-2 rounded-full bg-warning inline-block"></span>'
+          : hasVac
+            ? '<span class="w-2 h-2 rounded-full bg-primary inline-block"></span>'
+            : '<span class="w-2 h-2 inline-block"></span>';
+
+        cell.innerHTML = `
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">${day}</span>
+          ${dot}
+        `;
+        cell.addEventListener('click', () => { selectedDay = day; renderGrid(); renderDetails(); });
+        grid.appendChild(cell);
+      }
+
+      // 2 trailing cells to complete 35 cells
+      for (let i = 0; i < 2; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'h-12 bg-surface-container-low/50';
+        grid.appendChild(empty);
+      }
+    }
+
+    function renderDetails() {
+      document.getElementById('mobile-inspector-date').textContent = `${selectedDay} de Dezembro`;
+      const body = document.getElementById('mobile-inspector-body');
+      body.innerHTML = '';
+
+      const active = vacations.filter(v => selectedDay >= v.vacStart && selectedDay <= v.vacEnd);
+      if (active.length === 0) {
+        body.innerHTML = `
+          <div class="flex items-center gap-sm p-sm rounded bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Time 100% disponivel neste dia.</span>
+          </div>
+        `;
+        return;
+      }
+
+      active.forEach(v => {
+        const isConflict = v.conflictTask && selectedDay >= v.taskStart && selectedDay <= v.taskEnd;
+        const card = document.createElement('div');
+        card.className = isConflict
+          ? 'p-md rounded-md bg-warning-container text-on-warning-container border border-warning flex flex-col gap-xs'
+          : 'p-md rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md">${v.name}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">${v.vacStart}–${v.vacEnd} Dez</span>
+          </div>
+          ${isConflict
+            ? `<div class="flex items-center gap-xs">
+                 <span class="material-symbols-outlined text-label-sm" aria-hidden="true">warning</span>
+                 <span data-design-text-token="label-sm" class="font-label text-label-sm">${v.conflictTask}</span>
+               </div>`
+            : `<span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${v.role} · Sem conflitos</span>`
+          }
+        `;
+        body.appendChild(card);
+      });
+    }
+
+    document.getElementById('btn-toggle-conflicts').addEventListener('click', () => {
+      onlyConflicts = !onlyConflicts;
+      document.getElementById('toggle-label').textContent = onlyConflicts ? 'Todos' : 'Conflitos';
+      renderGrid();
+    });
+
+    renderGrid();
+    renderDetails();
+  </script>
+
+
+</body></html>

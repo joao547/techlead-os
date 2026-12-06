@@ -1,5 +1,6 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, CalendarClock } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +27,7 @@ export default async function EditUnavailabilityPage({ params }: Props) {
 
   const { id } = await params;
   const [item, teamMembers] = await Promise.all([
-    prisma.memberUnavailability.findUnique({ where: { id } }),
+    prisma.memberUnavailability.findUnique({ where: { id }, include: { teamMember: true } }),
     prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
   ]);
   if (!item) notFound();
@@ -40,28 +41,38 @@ export default async function EditUnavailabilityPage({ params }: Props) {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild variant="outline"><Link href="/unavailabilities">Voltar</Link></Button>}
+      actions={<Button asChild variant="outline"><Link href="/unavailabilities"><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
     >
-      <Card className="max-w-3xl">
-        <CardHeader>
-          <CardTitle>Dados da indisponibilidade</CardTitle>
-          <CardDescription>Ajuste pessoa, tipo, período ou observação.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <UnavailabilityForm
-            action={action}
-            submitLabel="Salvar alterações"
-            teamMembers={teamMembers}
-            defaultValues={{
-              teamMemberId: item.teamMemberId,
-              type: item.type,
-              startDate: toDateInputValue(item.startDate),
-              endDate: toDateInputValue(item.endDate),
-              note: item.note ?? "",
-            }}
-          />
-        </CardContent>
-      </Card>
+      <div className="mx-auto w-full max-w-3xl">
+        <Card className="border-outline-variant bg-surface-container-lowest">
+          <CardHeader className="border-b border-outline-variant">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-md bg-surface-container-low border border-outline-variant text-primary">
+                <CalendarClock className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="font-mono text-[12px] font-medium leading-4 text-on-surface-variant">Time e férias</p>
+                <CardTitle className="font-display text-[24px] leading-8 tracking-[-0.25px]">Dados da indisponibilidade</CardTitle>
+                <CardDescription className="mt-1 text-[14px] leading-5">Ajuste pessoa, tipo, período ou observação de {item.teamMember.name}.</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6">
+            <UnavailabilityForm
+              action={action}
+              submitLabel="Salvar alterações"
+              teamMembers={teamMembers}
+              defaultValues={{
+                teamMemberId: item.teamMemberId,
+                type: item.type,
+                startDate: toDateInputValue(item.startDate),
+                endDate: toDateInputValue(item.endDate),
+                note: item.note ?? "",
+              }}
+            />
+          </CardContent>
+        </Card>
+      </div>
     </AppShell>
   );
 }

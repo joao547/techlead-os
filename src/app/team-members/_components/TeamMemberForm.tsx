@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useFormState, useFormStatus } from "react-dom";
+import Link from "next/link";
 import type { TeamMemberActionState } from "@/app/team-members/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -25,34 +26,37 @@ export function TeamMemberForm({ action, submitLabel, defaultValues }: Props) {
   const [state, formAction] = useFormState(action, initialState);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} className="flex flex-col gap-5">
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="name">Nome</Label>
-          <Input id="name" name="name" defaultValue={defaultValues?.name ?? ""} required maxLength={120} placeholder="Nome da pessoa" />
-          {state.fieldErrors?.name ? <p className="text-sm text-red-600">{state.fieldErrors.name}</p> : null}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="name">Nome completo</Label>
+          <Input id="name" name="name" defaultValue={defaultValues?.name ?? ""} required maxLength={120} placeholder="Ex.: Fernanda Lima" />
+          {state.fieldErrors?.name ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.name}</p> : null}
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="roleTitle">Função</Label>
-          <Input id="roleTitle" name="roleTitle" defaultValue={defaultValues?.roleTitle ?? ""} required maxLength={120} placeholder="Ex.: Desenvolvedor, QA, Designer" />
-          {state.fieldErrors?.roleTitle ? <p className="text-sm text-red-600">{state.fieldErrors.roleTitle}</p> : null}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="roleTitle">Cargo ou função</Label>
+          <Input id="roleTitle" name="roleTitle" defaultValue={defaultValues?.roleTitle ?? ""} required maxLength={120} placeholder="Ex.: Backend Pleno" />
+          {state.fieldErrors?.roleTitle ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.roleTitle}</p> : null}
         </div>
       </div>
 
-      <div className="max-w-xs space-y-2">
+      <div className="max-w-xs flex flex-col gap-1.5">
         <Label htmlFor="status">Status</Label>
         <Select id="status" name="status" defaultValue={defaultValues?.status ?? "ACTIVE"}>
           <option value="ACTIVE">Ativo</option>
           <option value="INACTIVE">Inativo</option>
         </Select>
-        {state.fieldErrors?.status ? <p className="text-sm text-red-600">{state.fieldErrors.status}</p> : null}
+        {state.fieldErrors?.status ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.status}</p> : null}
       </div>
 
       {!state.ok && state.message ? (
         <Alert variant="destructive"><AlertDescription>{state.message}</AlertDescription></Alert>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-end gap-3 border-t border-outline-variant pt-5">
+        <Button asChild variant="outline" type="button">
+          <Link href="/team-members">Cancelar</Link>
+        </Button>
         <SubmitButton label={submitLabel} />
       </div>
     </form>

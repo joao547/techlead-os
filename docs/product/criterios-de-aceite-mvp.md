@@ -1,13 +1,13 @@
 # Critérios de Aceite — MVP
 
-## CA-01 — Cadastro de pessoas
-- [ ] É possível criar uma pessoa informando nome e função.
-- [ ] É possível marcar a pessoa como ativa/inativa.
-- [ ] É possível listar pessoas cadastradas.
+## CA-01 — Cadastro de membros do time
+- [ ] É possível criar um membro informando nome e função.
+- [ ] É possível marcar o membro como ativo/inativo.
+- [ ] É possível listar membros cadastrados.
 - [ ] A UI/fluxo impede cadastro sem nome ou sem função.
 
 ## CA-02 — Cadastro de indisponibilidades (folgas/férias)
-- [ ] É possível cadastrar uma indisponibilidade para uma pessoa com tipo (folga ou férias), data de início e data de fim.
+- [ ] É possível cadastrar uma indisponibilidade para um membro com tipo (folga ou férias), data de início e data de fim.
 - [ ] O sistema rejeita período inválido (início maior que fim).
 - [ ] É possível listar indisponibilidades por pessoa.
 
@@ -17,8 +17,8 @@
 - [ ] O sistema rejeita período inválido (início maior que fim).
 - [ ] O MVP permite apenas **um responsável** por atividade.
 
-## CA-04 — Visualização e filtros
-- [ ] É possível listar atividades.
+## CA-04 — Quadro e filtros de atividades
+- [ ] É possível visualizar atividades no quadro (A fazer / Em progresso / Em revisão / Concluído).
 - [ ] É possível filtrar atividades por responsável.
 - [ ] É possível filtrar atividades por status.
 - [ ] É possível filtrar/visualizar por período (prazo).
@@ -42,7 +42,7 @@
 
 ## CA-08 — Perfis de acesso (MVP)
 - [ ] Existem perfis `Tech Lead` e `Desenvolvedor`.
-- [ ] Usuário Tech Lead consegue acessar fluxos de gestão (pessoas, indisponibilidades, atividades e configuração).
+- [ ] Usuário Tech Lead consegue acessar fluxos de gestão (time, indisponibilidades, atividades e configuração).
 - [ ] Usuário Desenvolvedor consegue acessar visualização das informações do time/atividades.
 - [ ] Acesso não autorizado é negado com mensagem adequada.
 
@@ -50,3 +50,4 @@
 - [ ] Regras de conflito e risco possuem testes automatizados (casos positivos e negativos).
 - [ ] Testes de UI/integração cobrem o fluxo de aviso não bloqueante.
 - [ ] Não há segredos expostos no repositório.
+- [ ] A UI segue o padrão visual da pasta `design/` (TechLead OS).

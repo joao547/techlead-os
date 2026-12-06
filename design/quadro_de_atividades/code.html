@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quadro de Atividades — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+          </div>
+
+          <nav aria-label="Navegacao principal" class="flex items-center gap-sm">
+            <a href="../dashboard/Dashboard.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Inicio</span>
+            </a>
+            <a href="#quadro" aria-current="page" class="px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quadro de atividades</span>
+            </a>
+            <a href="../team-members/CadastroDeMembros.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Time e ferias</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <button id="btn-new-task" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova atividade</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-xl flex flex-col gap-lg">
+
+      <!-- Page Header & Quick Filters -->
+      <section class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Sprint de Dezembro — Engenharia</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Clique em qualquer atividade para trocar o responsavel e checar conflitos com ferias programadas.</p>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button id="btn-filter-conflicts" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">beach_access</span>
+            <span id="filter-conflicts-label" data-design-text-token="label-lg" class="font-label text-label-lg">Mostrar apenas conflitos</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Contextual Vacation Conflict Strip -->
+      <div id="conflict-strip" role="alert" data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="flex flex-wrap items-center justify-between gap-md p-md rounded-md bg-warning-container text-on-warning-container border border-warning">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">warning</span>
+          <span id="conflict-strip-text" data-design-text-token="body-md" class="font-body text-body-md">2 atividades estao atribuidas a pessoas com ferias programadas no mesmo periodo.</span>
+        </div>
+        <button id="btn-dismiss-strip" type="button" aria-label="Dispensar alerta de conflitos" class="inline-flex items-center justify-center w-7 h-7 rounded hover:bg-surface-container-lowest transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- 4-Column Kanban Board -->
+      <section aria-label="Quadro Kanban de atividades" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg items-start">
+
+        <!-- Column: A fazer -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-md flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm px-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">A fazer</h2>
+            <span id="count-todo" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-surface-container-high text-on-surface-variant tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">0</span>
+            </span>
+          </header>
+          <div id="col-todo" class="flex flex-col gap-md"></div>
+        </div>
+
+        <!-- Column: Em progresso -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-md flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm px-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Em progresso</h2>
+            <span id="count-doing" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-surface-container-high text-on-surface-variant tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">0</span>
+            </span>
+          </header>
+          <div id="col-doing" class="flex flex-col gap-md"></div>
+        </div>
+
+        <!-- Column: Em revisao -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-md flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm px-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Em revisao</h2>
+            <span id="count-review" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-surface-container-high text-on-surface-variant tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">0</span>
+            </span>
+          </header>
+          <div id="col-review" class="flex flex-col gap-md"></div>
+        </div>
+
+        <!-- Column: Concluido -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-md flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm px-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Concluido</h2>
+            <span id="count-done" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-surface-container-high text-on-surface-variant tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">0</span>
+            </span>
+          </header>
+          <div id="col-done" class="flex flex-col gap-md"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Assign Team Member & Vacation Conflict Check -->
+  <dialog id="assign-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="assign-modal-title" aria-describedby="assign-modal-desc" class="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg p-xl w-full max-w-lg backdrop:bg-inverse-surface/40">
+    <header class="flex items-start justify-between gap-md mb-lg">
+      <div class="flex flex-col gap-xs">
+        <span id="assign-task-key" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">TL-108</span>
+        <h2 id="assign-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Atribuir responsavel</h2>
+        <p id="assign-modal-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Atividade: 14–20 Dez</p>
+      </div>
+      <button id="btn-close-assign" type="button" aria-label="Fechar janela" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-md mb-xl">
+      <div id="assign-member-list" class="flex flex-col gap-sm"></div>
+
+      <!-- Dynamic Vacation Conflict Warning inside Modal -->
+      <div id="assign-conflict-alert" role="alert" data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="hidden items-start gap-sm p-md rounded-md bg-warning-container text-on-warning-container border border-warning">
+        <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Alerta de ferias programadas</span>
+          <span id="assign-conflict-message" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-end gap-sm">
+      <button id="btn-cancel-assign" type="button" class="px-lg py-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancelar</span>
+      </button>
+      <button id="btn-confirm-assign" type="button" class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change">
+        <span id="btn-confirm-assign-label" data-design-text-token="label-lg" class="font-label text-label-lg">Confirmar atribuicao</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Modal: New Activity -->
+  <dialog id="new-task-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="new-task-title" class="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg p-xl w-full max-w-lg backdrop:bg-inverse-surface/40">
+    <header class="flex items-start justify-between gap-md mb-lg">
+      <div>
+        <h2 id="new-task-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Nova atividade</h2>
+      </div>
+      <button id="btn-close-new" type="button" aria-label="Fechar janela" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="new-task-form" class="flex flex-col gap-md">
+      <div class="flex flex-col gap-xs">
+        <label for="input-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Titulo da atividade</label>
+        <input id="input-title" type="text" required placeholder="Ex: Integrar gateway de pagamento" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+      </div>
+
+      <div class="grid grid-cols-2 gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="input-start" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Inicio (Dez)</label>
+          <input id="input-start" type="number" min="1" max="31" value="16" required class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="input-end" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Fim (Dez)</label>
+          <input id="input-end" type="number" min="1" max="31" value="21" required class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="input-assignee" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Responsavel</label>
+        <select id="input-assignee" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary"></select>
+      </div>
+
+      <div id="new-task-conflict" role="alert" class="hidden items-start gap-sm p-md rounded-md bg-warning-container text-on-warning-container border border-warning">
+        <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">warning</span>
+        <span id="new-task-conflict-msg" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+      </div>
+
+      <footer class="flex items-center justify-end gap-sm pt-sm">
+        <button id="btn-cancel-new" type="button" class="px-lg py-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancelar</span>
+        </button>
+        <button type="submit" class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Criar atividade</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const members = [
+      { id: 'rc', name: 'Rafael Costa', role: 'Backend Senior', initials: 'RC', vacStart: null, vacEnd: null },
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', initials: 'MS', vacStart: 15, vacEnd: 22 },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', initials: 'LA', vacStart: 23, vacEnd: 30 },
+      { id: 'cf', name: 'Camila Ferreira', role: 'Fullstack', initials: 'CF', vacStart: null, vacEnd: null },
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', initials: 'BM', vacStart: 10, vacEnd: 14 }
+    ];
+
+    let tasks = [
+      { id: 'TL-104', title: 'Migrar OAuth2 do portal', col: 'todo', startDay: 12, endDay: 18, assigneeId: 'rc' },
+      { id: 'TL-105', title: 'Indices no PostgreSQL', col: 'todo', startDay: 19, endDay: 24, assigneeId: 'cf' },
+      { id: 'TL-106', title: 'Pipeline de staging', col: 'todo', startDay: 12, endDay: 15, assigneeId: 'bm' },
+      { id: 'TL-108', title: 'Fila de webhooks', col: 'doing', startDay: 14, endDay: 20, assigneeId: 'ms' },
+      { id: 'TL-109', title: 'Filtros no painel', col: 'doing', startDay: 16, endDay: 21, assigneeId: 'la' },
+      { id: 'TL-101', title: 'Contrato API de faturas', col: 'review', startDay: 10, endDay: 14, assigneeId: 'rc' },
+      { id: 'TL-102', title: 'Testes de carga checkout', col: 'review', startDay: 11, endDay: 15, assigneeId: 'cf' },
+      { id: 'TL-098', title: 'Endpoints de ferias', col: 'done', startDay: 4, endDay: 8, assigneeId: 'ms' },
+      { id: 'TL-099', title: 'Atualizar SDK de push', col: 'done', startDay: 5, endDay: 9, assigneeId: 'la' }
+    ];
+
+    let filterConflictsOnly = false;
+    let stripDismissed = false;
+    let activeTaskId = null;
+    let selectedMemberId = null;
+
+    function getMember(id) {
+      return members.find(m => m.id === id);
+    }
+
+    function hasVacationConflict(task, member) {
+      if (!member || member.vacStart === null) return false;
+      return task.startDay <= member.vacEnd && task.endDay >= member.vacStart;
+    }
+
+    function formatRange(start, end) {
+      return `${start}–${end} Dez`;
+    }
+
+    function renderBoard() {
+      const cols = { todo: document.getElementById('col-todo'), doing: document.getElementById('col-doing'), review: document.getElementById('col-review'), done: document.getElementById('col-done') };
+      const counts = { todo: 0, doing: 0, review: 0, done: 0 };
+      Object.values(cols).forEach(el => { el.innerHTML = ''; });
+
+      let totalConflicts = 0;
+
+      tasks.forEach(task => {
+        const member = getMember(task.assigneeId);
+        const conflict = hasVacationConflict(task, member);
+        if (conflict) totalConflicts++;
+        if (filterConflictsOnly && !conflict) return;
+
+        counts[task.col]++;
+        const card = document.createElement('article');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.dataset.componentId = conflict ? 'card-action' : 'card-outlined';
+        card.dataset.componentType = 'card';
+        card.dataset.componentVariant = conflict ? 'action' : 'outlined';
+        card.className = conflict
+          ? 'bg-surface-container-lowest border border-warning rounded-md p-lg flex flex-col gap-md cursor-pointer hover:bg-surface-bright transition-colors duration-state-change'
+          : 'bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-md cursor-pointer hover:border-primary transition-colors duration-state-change';
+
+        const topBadge = conflict
+          ? `<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-warning-container text-on-warning-container">
+               <span class="material-symbols-outlined text-label-sm" aria-hidden="true">beach_access</span>
+               <span data-design-text-token="label-sm" class="font-label text-label-sm">Ferias ${member.vacStart}–${member.vacEnd} Dez</span>
+             </span>`
+          : `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${formatRange(task.startDay, task.endDay)}</span>`;
+
+        const avatarClasses = conflict
+          ? 'bg-warning-container text-on-warning-container'
+          : 'bg-surface-variant text-on-surface-variant';
+
+        const footerDate = conflict
+          ? `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${formatRange(task.startDay, task.endDay)}</span>`
+          : '';
+
+        card.innerHTML = `
+          <header class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${task.id}</span>
+            ${topBadge}
+          </header>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">${task.title}</h3>
+          </div>
+          <footer class="flex items-center justify-between gap-sm pt-xs">
+            <div class="flex items-center gap-sm">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full ${avatarClasses} font-label text-label-sm">${member ? member.initials : '?'}</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${member ? member.name : 'Sem responsavel'}</span>
+            </div>
+            ${footerDate}
+          </footer>
+        `;
+
+        card.addEventListener('click', () => openAssignModal(task.id));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openAssignModal(task.id);
+          }
+        });
+        cols[task.col].appendChild(card);
+      });
+
+      document.querySelector('#count-todo span').textContent = counts.todo;
+      document.querySelector('#count-doing span').textContent = counts.doing;
+      document.querySelector('#count-review span').textContent = counts.review;
+      document.querySelector('#count-done span').textContent = counts.done;
+
+      const strip = document.getElementById('conflict-strip');
+      const stripText = document.getElementById('conflict-strip-text');
+      if (totalConflicts > 0 && !stripDismissed) {
+        strip.classList.remove('hidden');
+        strip.classList.add('flex');
+        stripText.textContent = totalConflicts === 1
+          ? '1 atividade esta atribuida a uma pessoa com ferias programadas no mesmo periodo.'
+          : `${totalConflicts} atividades estao atribuidas a pessoas com ferias programadas no mesmo periodo.`;
+      } else {
+        strip.classList.add('hidden');
+        strip.classList.remove('flex');
+      }
+    }
+
+    const assignModal = document.getElementById('assign-modal');
+    function openAssignModal(taskId) {
+      activeTaskId = taskId;
+      const task = tasks.find(t => t.id === taskId);
+      selectedMemberId = task.assigneeId;
+      document.getElementById('assign-task-key').textContent = `${task.id} · ${task.title}`;
+      document.getElementById('assign-modal-desc').textContent = `Periodo da atividade: ${formatRange(task.startDay, task.endDay)}`;
+      renderMemberPicker(task);
+      assignModal.showModal();
+    }
+
+    function renderMemberPicker(task) {
+      const list = document.getElementById('assign-member-list');
+      list.innerHTML = '';
+
+      members.forEach(member => {
+        const conflict = hasVacationConflict(task, member);
+        const isSelected = member.id === selectedMemberId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSelected
+          ? 'w-full flex items-center justify-between gap-md p-md rounded-md border border-primary bg-surface-container-low text-left transition-colors duration-state-change'
+          : 'w-full flex items-center justify-between gap-md p-md rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-left transition-colors duration-state-change';
+
+        const statusBadge = conflict
+          ? `<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-warning-container text-on-warning-container">
+               <span class="material-symbols-outlined text-label-sm" aria-hidden="true">beach_access</span>
+               <span data-design-text-token="label-sm" class="font-label text-label-sm">Ferias ${member.vacStart}–${member.vacEnd} Dez</span>
+             </span>`
+          : member.vacStart
+            ? `<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-container text-on-success-container">
+                 <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
+                 <span data-design-text-token="label-sm" class="font-label text-label-sm">Disponivel (ferias ${member.vacStart}–${member.vacEnd})</span>
+               </span>`
+            : `<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-container text-on-success-container">
+                 <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
+                 <span data-design-text-token="label-sm" class="font-label text-label-sm">Disponivel</span>
+               </span>`;
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-md">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-sm">${member.initials}</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${member.name}</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${member.role}</span>
+            </div>
+          </div>
+          ${statusBadge}
+        `;
+
+        btn.addEventListener('click', () => {
+          selectedMemberId = member.id;
+          renderMemberPicker(task);
+        });
+        list.appendChild(btn);
+      });
+
+      const selectedMember = getMember(selectedMemberId);
+      const conflict = hasVacationConflict(task, selectedMember);
+      const alertBox = document.getElementById('assign-conflict-alert');
+      const alertMsg = document.getElementById('assign-conflict-message');
+      const confirmBtn = document.getElementById('btn-confirm-assign');
+      const confirmLabel = document.getElementById('btn-confirm-assign-label');
+
+      if (conflict) {
+        alertBox.classList.remove('hidden');
+        alertBox.classList.add('flex');
+        alertMsg.textContent = `${selectedMember.name} tem ferias programadas de ${selectedMember.vacStart} a ${selectedMember.vacEnd} Dez, sobrepondo esta atividade (${formatRange(task.startDay, task.endDay)}).`;
+        confirmBtn.className = 'px-lg py-sm rounded bg-warning text-on-warning hover:opacity-90 transition-opacity duration-state-change';
+        confirmLabel.textContent = 'Atribuir mesmo assim';
+      } else {
+        alertBox.classList.add('hidden');
+        alertBox.classList.remove('flex');
+        confirmBtn.className = 'px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change';
+        confirmLabel.textContent = 'Confirmar atribuicao';
+      }
+    }
+
+    document.getElementById('btn-close-assign').addEventListener('click', () => assignModal.close());
+    document.getElementById('btn-cancel-assign').addEventListener('click', () => assignModal.close());
+    document.getElementById('btn-confirm-assign').addEventListener('click', () => {
+      const task = tasks.find(t => t.id === activeTaskId);
+      if (task && selectedMemberId) {
+        task.assigneeId = selectedMemberId;
+        stripDismissed = false;
+        renderBoard();
+      }
+      assignModal.close();
+    });
+
+    document.getElementById('btn-filter-conflicts').addEventListener('click', () => {
+      filterConflictsOnly = !filterConflictsOnly;
+      document.getElementById('filter-conflicts-label').textContent = filterConflictsOnly
+        ? 'Mostrar todas as atividades'
+        : 'Mostrar apenas conflitos';
+      renderBoard();
+    });
+
+    document.getElementById('btn-dismiss-strip').addEventListener('click', () => {
+      stripDismissed = true;
+      renderBoard();
+    });
+
+    // New Activity Modal
+    const newTaskModal = document.getElementById('new-task-modal');
+    const assigneeSelect = document.getElementById('input-assignee');
+    members.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.vacStart ? `${m.name} (ferias ${m.vacStart}–${m.vacEnd} Dez)` : `${m.name} (disponivel)`;
+      assigneeSelect.appendChild(opt);
+    });
+
+    function checkNewTaskConflict() {
+      const start = parseInt(document.getElementById('input-start').value, 10) || 1;
+      const end = parseInt(document.getElementById('input-end').value, 10) || 1;
+      const member = getMember(assigneeSelect.value);
+      const conflictBox = document.getElementById('new-task-conflict');
+      const conflictMsg = document.getElementById('new-task-conflict-msg');
+      if (hasVacationConflict({ startDay: start, endDay: end }, member)) {
+        conflictBox.classList.remove('hidden');
+        conflictBox.classList.add('flex');
+        conflictMsg.textContent = `Atencao: ${member.name} estara de ferias de ${member.vacStart} a ${member.vacEnd} Dez.`;
+      } else {
+        conflictBox.classList.add('hidden');
+        conflictBox.classList.remove('flex');
+      }
+    }
+
+    document.getElementById('btn-new-task').addEventListener('click', () => {
+      checkNewTaskConflict();
+      newTaskModal.showModal();
+    });
+    document.getElementById('btn-close-new').addEventListener('click', () => newTaskModal.close());
+    document.getElementById('btn-cancel-new').addEventListener('click', () => newTaskModal.close());
+    document.getElementById('input-start').addEventListener('input', checkNewTaskConflict);
+    document.getElementById('input-end').addEventListener('input', checkNewTaskConflict);
+    assigneeSelect.addEventListener('change', checkNewTaskConflict);
+
+    document.getElementById('new-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('input-title').value.trim();
+      const startDay = parseInt(document.getElementById('input-start').value, 10);
+      const endDay = parseInt(document.getElementById('input-end').value, 10);
+      const assigneeId = assigneeSelect.value;
+      if (!title) return;
+      const nextNum = 110 + tasks.length;
+      tasks.unshift({ id: `TL-${nextNum}`, title, col: 'todo', startDay, endDay, assigneeId });
+      document.getElementById('input-title').value = '';
+      stripDismissed = false;
+      renderBoard();
+      newTaskModal.close();
+    });
+
+    renderBoard();
+  </script>
+
+
+</body></html>

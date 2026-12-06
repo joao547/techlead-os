@@ -1,5 +1,5 @@
 ﻿import { redirect } from "next/navigation";
-import { CalendarClock, ShieldCheck, Users } from "lucide-react";
+import { CalendarClock, KanbanSquare, ShieldCheck, Users } from "lucide-react";
 import { getServerAuthSession } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
@@ -8,33 +8,40 @@ export default async function LoginPage() {
   if (session?.user) redirect("/");
 
   return (
-    <main className="min-h-screen px-4 py-8 md:px-6 md:py-12">
-      <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl border bg-white/90 shadow-sm backdrop-blur lg:grid-cols-[1.1fr_0.9fr]">
-        <section className="border-b bg-gradient-to-br from-blue-50 via-white to-slate-50 p-8 md:p-10 lg:border-b-0 lg:border-r">
+    <main className="min-h-screen bg-surface px-4 py-8 md:px-6 md:py-12">
+      <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="border-b border-outline-variant bg-surface-container-low p-8 md:p-10 lg:border-b-0 lg:border-r">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">TechLead OS</p>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
-              Gestão do time com visão clara de agenda e entregas.
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-primary text-on-primary">
+                <KanbanSquare className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="font-display text-[18px] font-semibold tracking-[-0.1px] text-on-surface">TechLead OS</p>
+            </div>
+
+            <p className="mt-8 text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Gestão de equipe</p>
+            <h1 className="mt-2 font-display text-[28px] font-bold leading-9 tracking-[-0.25px] text-on-surface md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+              Visão clara de agenda, time e entregas.
             </h1>
-            <p className="mt-4 text-base leading-7 text-slate-600">
-              Cadastre pessoas, acompanhe atividades e evite conflitos com folgas e férias antes que virem problema.
+            <p className="mt-4 max-w-lg text-sm leading-6 text-on-surface-variant">
+              Cadastre membros, acompanhe o quadro de atividades e identifique conflitos com folgas e férias antes que virem problema.
             </p>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border bg-white p-4">
+            <div className="mt-10 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
                 <Users className="h-5 w-5 text-primary" />
-                <p className="mt-3 text-sm font-semibold text-slate-900">Pessoas</p>
-                <p className="mt-1 text-sm text-slate-600">Funções e status do time.</p>
+                <p className="mt-3 text-sm font-semibold text-on-surface">Time</p>
+                <p className="mt-1 text-[13px] leading-5 text-on-surface-variant">Membros, funções e status.</p>
               </div>
-              <div className="rounded-2xl border bg-white p-4">
+              <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
                 <CalendarClock className="h-5 w-5 text-primary" />
-                <p className="mt-3 text-sm font-semibold text-slate-900">Disponibilidade</p>
-                <p className="mt-1 text-sm text-slate-600">Folgas e férias centralizadas.</p>
+                <p className="mt-3 text-sm font-semibold text-on-surface">Férias e folgas</p>
+                <p className="mt-1 text-[13px] leading-5 text-on-surface-variant">Indisponibilidades centralizadas.</p>
               </div>
-              <div className="rounded-2xl border bg-white p-4">
+              <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
                 <ShieldCheck className="h-5 w-5 text-primary" />
-                <p className="mt-3 text-sm font-semibold text-slate-900">Alertas</p>
-                <p className="mt-1 text-sm text-slate-600">Aviso de conflito antes de salvar.</p>
+                <p className="mt-3 text-sm font-semibold text-on-surface">Alertas</p>
+                <p className="mt-1 text-[13px] leading-5 text-on-surface-variant">Conflitos sinalizados antes de salvar.</p>
               </div>
             </div>
           </div>
@@ -43,10 +50,13 @@ export default async function LoginPage() {
         <section className="flex items-center p-8 md:p-10">
           <div className="w-full max-w-md">
             <div className="mb-6">
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Entrar</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Use sua conta para acessar o painel.</p>
+              <h2 className="font-display text-[24px] font-semibold leading-8 tracking-[-0.25px] text-on-surface">Entrar</h2>
+              <p className="mt-1 text-sm text-on-surface-variant">Use sua conta para acessar o painel.</p>
             </div>
             <LoginForm />
+            <p className="mt-6 text-[12px] leading-5 text-on-surface-variant">
+              Acesso interno para Tech Leads e desenvolvedores.
+            </p>
           </div>
         </section>
       </div>

@@ -108,3 +108,5 @@ model AppSetting {
 
   @@map("app_settings")
 }
+
+

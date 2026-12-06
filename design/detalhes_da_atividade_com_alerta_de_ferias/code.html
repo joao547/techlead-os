@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalhes da Atividade — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell (matches QuadroDeAtividades verbatim) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+          </div>
+
+          <nav aria-label="Navegacao principal" class="flex items-center gap-sm">
+            <a href="../dashboard/Dashboard.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Inicio</span>
+            </a>
+            <a href="../kanban-board/QuadroDeAtividades.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quadro de atividades</span>
+            </a>
+            <a href="../team-members/CadastroDeMembros.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Time e ferias</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <a href="../kanban-board/QuadroDeAtividades.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova atividade</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-xl flex flex-col gap-lg">
+
+      <!-- Contextual Back Link & Title -->
+      <section class="flex flex-col gap-sm">
+        <div>
+          <a href="../kanban-board/QuadroDeAtividades.html" class="inline-flex items-center gap-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Voltar ao quadro</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-surface-container-high text-on-surface-variant tabular-nums">TL-108</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Fila de webhooks</h1>
+          </div>
+          <span id="header-status-badge" class="inline-flex items-center gap-xs px-md py-xs rounded bg-surface-variant text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Em progresso</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Vacation Conflict Alert Banner -->
+      <div id="detail-conflict-alert" role="alert" data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="flex flex-wrap items-center justify-between gap-md p-lg rounded-md bg-warning-container text-on-warning-container border border-warning">
+        <div class="flex items-start gap-md">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">warning</span>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Conflito de ferias programadas</span>
+            <span id="detail-conflict-msg" data-design-text-token="body-md" class="font-body text-body-md">Marina Silva tem ferias programadas de 15 a 22 Dez, sobrepondo esta atividade (14–20 Dez).</span>
+          </div>
+        </div>
+        <button id="btn-quick-swap" type="button" class="px-md py-sm rounded bg-surface-container-lowest text-on-surface border border-warning hover:bg-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sugerir disponivel</span>
+        </button>
+      </div>
+
+      <!-- Two-Column Detail Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-xl items-start">
+
+        <!-- Left: Description & Subtasks -->
+        <div class="lg:col-span-2 flex flex-col gap-lg">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Escopo da atividade</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+              Separar o processamento de webhooks de pagamento em uma fila dedicada com backoff exponencial e dead-letter queue para evitar perda de eventos durante picos do checkout.
+            </p>
+          </article>
+
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Checklist de entrega</h2>
+              <span id="checklist-progress" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1 / 3 concluidos</span>
+            </div>
+
+            <div class="flex flex-col gap-sm" id="checklist-items">
+              <label class="flex items-center gap-md p-sm rounded hover:bg-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Criar fila de retry com limite de 5 tentativas</span>
+              </label>
+              <label class="flex items-center gap-md p-sm rounded hover:bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Configurar alerta de falha na dead-letter queue</span>
+              </label>
+              <label class="flex items-center gap-md p-sm rounded hover:bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Validar idempotencia no ambiente de staging</span>
+              </label>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right: Assignee, Dates & Status Sidebar -->
+        <aside class="flex flex-col gap-lg">
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-lg">
+
+            <!-- Responsavel -->
+            <div class="flex flex-col gap-sm">
+              <label for="select-assignee" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Responsavel</label>
+              <select id="select-assignee" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary"></select>
+
+              <div id="sidebar-availability" class="flex items-center gap-sm pt-xs"></div>
+            </div>
+
+            <!-- Periodo -->
+            <div class="flex flex-col gap-sm pt-md border-t border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Periodo da atividade (Dez)</span>
+              <div class="grid grid-cols-2 gap-sm">
+                <div class="flex flex-col gap-xs">
+                  <label for="detail-start-day" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Inicio</label>
+                  <input id="detail-start-day" type="number" min="1" max="31" value="14" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary tabular-nums">
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <label for="detail-end-day" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Fim</label>
+                  <input id="detail-end-day" type="number" min="1" max="31" value="20" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary tabular-nums">
+                </div>
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div class="flex flex-col gap-sm pt-md border-t border-outline-variant">
+              <label for="select-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Coluna no quadro</label>
+              <select id="select-status" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+                <option value="A fazer">A fazer</option>
+                <option value="Em progresso" selected>Em progresso</option>
+                <option value="Em revisao">Em revisao</option>
+                <option value="Concluido">Concluido</option>
+              </select>
+            </div>
+
+          </div>
+        </aside>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const members = [
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', initials: 'MS', vacStart: 15, vacEnd: 22 },
+      { id: 'rc', name: 'Rafael Costa', role: 'Backend Senior', initials: 'RC', vacStart: null, vacEnd: null },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', initials: 'LA', vacStart: 23, vacEnd: 30 },
+      { id: 'cf', name: 'Camila Ferreira', role: 'Fullstack', initials: 'CF', vacStart: null, vacEnd: null },
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', initials: 'BM', vacStart: 10, vacEnd: 14 }
+    ];
+
+    const selectAssignee = document.getElementById('select-assignee');
+    const startInput = document.getElementById('detail-start-day');
+    const endInput = document.getElementById('detail-end-day');
+    const alertBanner = document.getElementById('detail-conflict-alert');
+    const alertMsg = document.getElementById('detail-conflict-msg');
+    const sidebarAvail = document.getElementById('sidebar-availability');
+
+    members.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.vacStart ? `${m.name} (ferias ${m.vacStart}–${m.vacEnd} Dez)` : `${m.name} (disponivel)`;
+      selectAssignee.appendChild(opt);
+    });
+
+    function evaluateConflict() {
+      const member = members.find(m => m.id === selectAssignee.value);
+      const startDay = parseInt(startInput.value, 10) || 1;
+      const endDay = parseInt(endInput.value, 10) || 1;
+      const conflict = member && member.vacStart !== null && startDay <= member.vacEnd && endDay >= member.vacStart;
+
+      if (conflict) {
+        alertBanner.classList.remove('hidden');
+        alertBanner.classList.add('flex');
+        alertMsg.textContent = `${member.name} tem ferias programadas de ${member.vacStart} a ${member.vacEnd} Dez, sobrepondo esta atividade (${startDay}–${endDay} Dez).`;
+        sidebarAvail.innerHTML = `
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-warning-container text-on-warning-container">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">beach_access</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Conflito: ferias ${member.vacStart}–${member.vacEnd} Dez</span>
+          </span>
+        `;
+      } else {
+        alertBanner.classList.add('hidden');
+        alertBanner.classList.remove('flex');
+        sidebarAvail.innerHTML = `
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Disponivel no periodo</span>
+          </span>
+        `;
+      }
+    }
+
+    document.getElementById('btn-quick-swap').addEventListener('click', () => {
+      const startDay = parseInt(startInput.value, 10) || 1;
+      const endDay = parseInt(endInput.value, 10) || 1;
+      const available = members.find(m => m.vacStart === null || !(startDay <= m.vacEnd && endDay >= m.vacStart));
+      if (available) {
+        selectAssignee.value = available.id;
+        evaluateConflict();
+      }
+    });
+
+    selectAssignee.addEventListener('change', evaluateConflict);
+    startInput.addEventListener('input', evaluateConflict);
+    endInput.addEventListener('input', evaluateConflict);
+
+    document.getElementById('select-status').addEventListener('change', (e) => {
+      document.querySelector('#header-status-badge span').textContent = e.target.value;
+    });
+
+    document.getElementById('checklist-items').addEventListener('change', () => {
+      const boxes = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+      const checked = Array.from(boxes).filter(b => b.checked).length;
+      document.getElementById('checklist-progress').textContent = `${checked} / ${boxes.length} concluidos`;
+    });
+
+    evaluateConflict();
+  </script>
+
+
+</body></html>

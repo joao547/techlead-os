@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useFormState, useFormStatus } from "react-dom";
+import Link from "next/link";
 import type { UnavailabilityActionState } from "@/app/unavailabilities/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -35,9 +36,9 @@ export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVa
   const [state, formAction] = useFormState(action, initialState);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} className="flex flex-col gap-5">
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="teamMemberId">Pessoa</Label>
           <Select id="teamMemberId" name="teamMemberId" defaultValue={defaultValues?.teamMemberId ?? ""} required>
             <option value="">Selecione...</option>
@@ -47,43 +48,46 @@ export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVa
               </option>
             ))}
           </Select>
-          {state.fieldErrors?.teamMemberId ? <p className="text-sm text-red-600">{state.fieldErrors.teamMemberId}</p> : null}
+          {state.fieldErrors?.teamMemberId ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.teamMemberId}</p> : null}
         </div>
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="type">Tipo</Label>
           <Select id="type" name="type" defaultValue={defaultValues?.type ?? "VACATION"} required>
             <option value="VACATION">Férias</option>
             <option value="DAY_OFF">Folga</option>
           </Select>
-          {state.fieldErrors?.type ? <p className="text-sm text-red-600">{state.fieldErrors.type}</p> : null}
+          {state.fieldErrors?.type ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.type}</p> : null}
         </div>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="startDate">Data de início</Label>
-          <Input id="startDate" type="date" name="startDate" defaultValue={defaultValues?.startDate ?? ""} required />
-          {state.fieldErrors?.startDate ? <p className="text-sm text-red-600">{state.fieldErrors.startDate}</p> : null}
+          <Input id="startDate" type="date" name="startDate" defaultValue={defaultValues?.startDate ?? ""} required className="font-mono text-[13px]" />
+          {state.fieldErrors?.startDate ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.startDate}</p> : null}
         </div>
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="endDate">Data de fim</Label>
-          <Input id="endDate" type="date" name="endDate" defaultValue={defaultValues?.endDate ?? ""} required />
-          {state.fieldErrors?.endDate ? <p className="text-sm text-red-600">{state.fieldErrors.endDate}</p> : null}
+          <Input id="endDate" type="date" name="endDate" defaultValue={defaultValues?.endDate ?? ""} required className="font-mono text-[13px]" />
+          {state.fieldErrors?.endDate ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.endDate}</p> : null}
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="note">Observação (opcional)</Label>
         <Textarea id="note" name="note" defaultValue={defaultValues?.note ?? ""} maxLength={500} rows={3} placeholder="Ex.: Férias programadas, folga médica..." />
-        {state.fieldErrors?.note ? <p className="text-sm text-red-600">{state.fieldErrors.note}</p> : null}
+        {state.fieldErrors?.note ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.note}</p> : null}
       </div>
 
       {!state.ok && state.message ? (
         <Alert variant="destructive"><AlertDescription>{state.message}</AlertDescription></Alert>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-end gap-3 border-t border-outline-variant pt-5">
+        <Button asChild variant="outline" type="button">
+          <Link href="/unavailabilities">Cancelar</Link>
+        </Button>
         <SubmitButton label={submitLabel} />
       </div>
     </form>

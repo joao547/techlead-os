@@ -1,5 +1,6 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, UserRoundPen } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,26 +29,35 @@ export default async function EditTeamMemberPage({ params }: Props) {
 
   return (
     <AppShell
-      title="Editar pessoa"
+      title="Editar membro"
       description="Atualize os dados do membro do time."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild variant="outline"><Link href="/team-members">Voltar</Link></Button>}
+      actions={<Button asChild variant="outline"><Link href="/team-members"><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
     >
-      <Card className="max-w-3xl">
-        <CardHeader>
-          <CardTitle>{member.name}</CardTitle>
-          <CardDescription>Altere nome, função ou status.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <TeamMemberForm
-            action={action}
-            submitLabel="Salvar alterações"
-            defaultValues={{ name: member.name, roleTitle: member.roleTitle, status: member.status }}
-          />
-        </CardContent>
-      </Card>
+      <div className="mx-auto w-full max-w-3xl">
+        <Card className="border-outline-variant bg-surface-container-lowest">
+          <CardHeader className="border-b border-outline-variant">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-md bg-surface-container-low border border-outline-variant text-primary">
+                <UserRoundPen className="h-4 w-4" />
+              </span>
+              <div>
+                <CardTitle className="font-display text-[24px] leading-8 tracking-[-0.25px]">{member.name}</CardTitle>
+                <CardDescription className="mt-1 text-[14px] leading-5">Altere nome, função ou status.</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6">
+            <TeamMemberForm
+              action={action}
+              submitLabel="Salvar alterações"
+              defaultValues={{ name: member.name, roleTitle: member.roleTitle, status: member.status }}
+            />
+          </CardContent>
+        </Card>
+      </div>
     </AppShell>
   );
 }

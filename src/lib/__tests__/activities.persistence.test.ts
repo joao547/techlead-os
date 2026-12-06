@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+﻿import { afterAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
 
@@ -64,3 +64,5 @@ describe.runIf(shouldRun)("activity persistence (integration)", () => {
 describe.runIf(!shouldRun)("activity persistence (integration)", () => {
   it.skip("requires DATABASE_URL to run persistence integration test", () => {});
 });
+
+

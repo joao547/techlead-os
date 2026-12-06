@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -50,7 +50,7 @@ function toActionError(error: unknown): ActivityActionState {
   if (error instanceof AuthError) {
     return { ok: false, message: error.message };
   }
-  return { ok: false, message: "Não foi possível salvar a atividade." };
+  return { ok: false, message: "NÃ£o foi possÃ­vel salvar a atividade." };
 }
 
 async function requireTechLead() {
@@ -170,3 +170,5 @@ export async function updateActivityAction(
   revalidatePath("/activities");
   redirect("/activities");
 }
+
+

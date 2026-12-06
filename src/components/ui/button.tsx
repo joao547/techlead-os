@@ -4,19 +4,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:pointer-events-none disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:pointer-events-none disabled:opacity-60",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-[#1a53df]",
-        secondary: "bg-secondary text-secondary-foreground border border-border hover:bg-[#e7edf5]",
-        outline: "border border-border bg-white hover:bg-muted text-foreground",
-        ghost: "hover:bg-muted text-foreground",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-red-700",
+        default: "bg-primary text-on-primary hover:bg-primary-container",
+        secondary: "bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest",
+        outline: "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low",
+        ghost: "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
+        destructive: "bg-error text-on-error hover:bg-[#a31515]",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-9 px-3",
+        sm: "h-9 px-3 text-[13px]",
         lg: "h-11 px-5",
         icon: "h-10 w-10",
       },

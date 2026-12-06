@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import { isValidDateRange, normalizeRequiredText } from "@/lib/validators";
 
 export const ACTIVITY_STATUSES = ["PLANNED", "IN_PROGRESS", "BLOCKED", "DONE"] as const;
@@ -46,13 +46,13 @@ export function parseActivityInput(input: unknown): ActivityInput {
 export function formatActivityStatus(status: ActivityStatusValue): string {
   switch (status) {
     case "PLANNED":
-      return "Planejada";
+      return "A fazer";
     case "IN_PROGRESS":
-      return "Em andamento";
+      return "Em progresso";
     case "BLOCKED":
-      return "Bloqueada";
+      return "Em revisão";
     case "DONE":
-      return "Concluída";
+      return "Concluído";
   }
 }
 

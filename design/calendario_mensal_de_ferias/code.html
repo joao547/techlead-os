@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario Mensal de Ferias — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell (matches QuadroDeAtividades & CadastroDeMembros verbatim) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+          </div>
+
+          <nav aria-label="Navegacao principal" class="flex items-center gap-sm">
+            <a href="../dashboard/Dashboard.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Inicio</span>
+            </a>
+            <a href="../kanban-board/QuadroDeAtividades.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quadro de atividades</span>
+            </a>
+            <a href="./CadastroDeMembros.html" aria-current="page" class="px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Time e ferias</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <a href="../kanban-board/QuadroDeAtividades.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova atividade</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-xl flex flex-col gap-lg">
+
+      <!-- Page Header & View Switcher -->
+      <section class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Calendario mensal de ferias</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Visao consolidada da disponibilidade do time e conflitos com atividades da sprint.</p>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <a href="./CadastroDeMembros.html" class="px-md py-sm rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Lista do time</span>
+          </a>
+          <span class="px-md py-sm rounded bg-surface-variant text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Calendario mensal</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Month Controls & Legend -->
+      <section class="flex flex-wrap items-center justify-between gap-md bg-surface-container-lowest border border-outline-variant rounded-md p-md">
+        <div class="flex items-center gap-sm">
+          <button id="btn-prev-month" type="button" aria-label="Mes anterior" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          </button>
+          <span id="current-month-label" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface px-sm">Dezembro 2026</span>
+          <button id="btn-next-month" type="button" aria-label="Proximo mes" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-md">
+          <div class="flex items-center gap-xs">
+            <span class="inline-flex items-center justify-center w-3 h-3 rounded-sm bg-surface-variant border border-outline-variant"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ferias programadas</span>
+          </div>
+          <div class="flex items-center gap-xs">
+            <span class="inline-flex items-center justify-center w-3 h-3 rounded-sm bg-warning-container border border-warning"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Conflito com atividade</span>
+          </div>
+          <button id="btn-toggle-conflicts" type="button" class="px-md py-xs rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span id="toggle-conflicts-label" data-design-text-token="label-sm" class="font-label text-label-sm">Filtrar conflitos</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Calendar + Day Inspector Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-4 gap-lg items-start">
+
+        <!-- 7-Column Monthly Grid -->
+        <div class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+          <div class="grid grid-cols-7 bg-surface-container-low border-b border-outline-variant">
+            <div class="px-sm py-sm text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Dom</span></div>
+            <div class="px-sm py-sm text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Seg</span></div>
+            <div class="px-sm py-sm text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ter</span></div>
+            <div class="px-sm py-sm text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Qua</span></div>
+            <div class="px-sm py-sm text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Qui</span></div>
+            <div class="px-sm py-sm text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sex</span></div>
+            <div class="px-sm py-sm text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sab</span></div>
+          </div>
+
+          <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-outline-variant"></div>
+        </div>
+
+        <!-- Right: Selected Day Inspector & Summary -->
+        <aside class="flex flex-col gap-md">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Detalhes do dia</span>
+                <h2 id="inspector-date" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">15 de Dezembro</h2>
+              </div>
+              <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">calendar_today</span>
+            </header>
+
+            <div id="inspector-body" class="flex flex-col gap-sm"></div>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant rounded-md p-lg flex flex-col gap-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Resumo do mes</h3>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Membros com ferias</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">3 de 5</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Conflitos ativos</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-warning-container bg-warning-container px-sm py-xs rounded tabular-nums">2 alertas</span>
+            </div>
+          </article>
+        </aside>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const vacations = [
+      { id: 'bm', name: 'Bruno Mendes', initials: 'BM', role: 'DevOps / SRE', vacStart: 10, vacEnd: 14, conflictTask: 'TL-106 · Pipeline de staging', taskStart: 12, taskEnd: 15 },
+      { id: 'ms', name: 'Marina Silva', initials: 'MS', role: 'Tech Lead', initialsBg: 'warning', vacStart: 15, vacEnd: 22, conflictTask: 'TL-108 · Fila de webhooks', taskStart: 14, taskEnd: 20 },
+      { id: 'la', name: 'Lucas Andrade', initials: 'LA', role: 'Frontend Pleno', vacStart: 23, vacEnd: 30, conflictTask: null, taskStart: null, taskEnd: null }
+    ];
+
+    let selectedDay = 15;
+    let onlyConflicts = false;
+    let monthOffset = 0; // 0 = Dezembro 2026
+
+    const months = [
+      { name: 'Novembro 2026', short: 'Novembro', days: 30, startDow: 0, hasData: false },
+      { name: 'Dezembro 2026', short: 'Dezembro', days: 31, startDow: 2, hasData: true },
+      { name: 'Janeiro 2027', short: 'Janeiro', days: 31, startDow: 5, hasData: false }
+    ];
+
+    function getCurrentMonth() {
+      return months[1 + monthOffset];
+    }
+
+    function renderCalendar() {
+      const m = getCurrentMonth();
+      document.getElementById('current-month-label').textContent = m.name;
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      // Leading empty cells
+      for (let i = 0; i < m.startDow; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'min-h-24 p-xs bg-surface-container-low/50';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= m.days; day++) {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        const isSelected = day === selectedDay && m.hasData;
+        const isToday = day === 6 && m.hasData;
+
+        cell.className = isSelected
+          ? 'min-h-24 p-xs flex flex-col items-stretch gap-xs text-left bg-surface-variant/40 ring-2 ring-inset ring-primary transition-colors duration-state-change'
+          : 'min-h-24 p-xs flex flex-col items-stretch gap-xs text-left bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-state-change';
+
+        const dayHeader = document.createElement('div');
+        dayHeader.className = 'flex items-center justify-between px-xs';
+        dayHeader.innerHTML = isToday
+          ? `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs rounded bg-primary text-on-primary tabular-nums">${day}</span>`
+          : `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${day}</span>`;
+        cell.appendChild(dayHeader);
+
+        if (m.hasData) {
+          vacations.forEach(v => {
+            if (day >= v.vacStart && day <= v.vacEnd) {
+              const isConflictDay = v.conflictTask && day >= v.taskStart && day <= v.taskEnd;
+              if (onlyConflicts && !isConflictDay) return;
+
+              const pill = document.createElement('span');
+              pill.className = isConflictDay
+                ? 'inline-flex items-center gap-xs px-xs py-xs rounded-sm bg-warning-container text-on-warning-container border border-warning'
+                : 'inline-flex items-center gap-xs px-xs py-xs rounded-sm bg-surface-variant text-on-surface';
+
+              pill.innerHTML = `
+                <span class="material-symbols-outlined text-label-sm" aria-hidden="true">${isConflictDay ? 'warning' : 'beach_access'}</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">${v.initials}</span>
+              `;
+              cell.appendChild(pill);
+            }
+          });
+        }
+
+        cell.addEventListener('click', () => {
+          selectedDay = day;
+          renderCalendar();
+          renderInspector();
+        });
+
+        grid.appendChild(cell);
+      }
+
+      // Trailing empty cells to complete 7-col grid
+      const totalCells = m.startDow + m.days;
+      const remainder = totalCells % 7;
+      if (remainder !== 0) {
+        for (let i = 0; i < 7 - remainder; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'min-h-24 p-xs bg-surface-container-low/50';
+          grid.appendChild(empty);
+        }
+      }
+    }
+
+    function renderInspector() {
+      const m = getCurrentMonth();
+      document.getElementById('inspector-date').textContent = `${selectedDay} de ${m.short}`;
+      const body = document.getElementById('inspector-body');
+      body.innerHTML = '';
+
+      if (!m.hasData) {
+        body.innerHTML = `<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Nenhuma feria programada neste mes.</p>`;
+        return;
+      }
+
+      const active = vacations.filter(v => selectedDay >= v.vacStart && selectedDay <= v.vacEnd);
+      if (active.length === 0) {
+        body.innerHTML = `
+          <div class="flex items-center gap-sm p-sm rounded bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Time 100% disponivel neste dia.</span>
+          </div>
+        `;
+        return;
+      }
+
+      active.forEach(v => {
+        const isConflictDay = v.conflictTask && selectedDay >= v.taskStart && selectedDay <= v.taskEnd;
+        const item = document.createElement('div');
+        item.className = isConflictDay
+          ? 'p-md rounded-md bg-warning-container text-on-warning-container border border-warning flex flex-col gap-xs'
+          : 'p-md rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-xs';
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="title-md" class="font-title text-title-md">${v.name}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">${v.vacStart}–${v.vacEnd} Dez</span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">${v.role}</span>
+          ${isConflictDay
+            ? `<div class="flex items-center gap-xs pt-xs">
+                 <span class="material-symbols-outlined text-label-sm" aria-hidden="true">warning</span>
+                 <span data-design-text-token="label-sm" class="font-label text-label-sm">Conflito: ${v.conflictTask}</span>
+               </div>`
+            : `<span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sem atividades conflitantes</span>`
+          }
+        `;
+        body.appendChild(item);
+      });
+    }
+
+    document.getElementById('btn-prev-month').addEventListener('click', () => {
+      if (monthOffset > -1) {
+        monthOffset--;
+        selectedDay = 1;
+        renderCalendar();
+        renderInspector();
+      }
+    });
+
+    document.getElementById('btn-next-month').addEventListener('click', () => {
+      if (monthOffset < 1) {
+        monthOffset++;
+        selectedDay = 1;
+        renderCalendar();
+        renderInspector();
+      }
+    });
+
+    document.getElementById('btn-toggle-conflicts').addEventListener('click', () => {
+      onlyConflicts = !onlyConflicts;
+      document.getElementById('toggle-conflicts-label').textContent = onlyConflicts ? 'Mostrar todas' : 'Filtrar conflitos';
+      renderCalendar();
+    });
+
+    renderCalendar();
+    renderInspector();
+  </script>
+
+
+</body></html>

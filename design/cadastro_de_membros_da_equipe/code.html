@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Membros da Equipe — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell (matches QuadroDeAtividades verbatim) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+          </div>
+
+          <nav aria-label="Navegacao principal" class="flex items-center gap-sm">
+            <a href="../dashboard/Dashboard.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Inicio</span>
+            </a>
+            <a href="../kanban-board/QuadroDeAtividades.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quadro de atividades</span>
+            </a>
+            <a href="#time" aria-current="page" class="px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Time e ferias</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <a href="../kanban-board/QuadroDeAtividades.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova atividade</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-xl flex flex-col gap-lg">
+
+      <!-- Page Header & Action -->
+      <section class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Cadastro de membros e ferias</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Cadastre as pessoas do time e programe ferias para gerar alertas automaticos no quadro.</p>
+        </div>
+
+        <button id="btn-new-member" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cadastrar membro</span>
+        </button>
+      </section>
+
+      <!-- Filter Tabs -->
+      <section aria-label="Filtrar membros do time" class="flex flex-wrap items-center gap-sm">
+        <button id="filter-all" type="button" class="px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Todos (<span id="count-all" class="tabular-nums">5</span>)</span>
+        </button>
+        <button id="filter-vacation" type="button" class="px-md py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Com ferias programadas (<span id="count-vacation" class="tabular-nums">3</span>)</span>
+        </button>
+        <button id="filter-available" type="button" class="px-md py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Disponiveis (<span id="count-available" class="tabular-nums">2</span>)</span>
+        </button>
+      </section>
+
+      <!-- Team Members Table -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low border-b border-outline-variant">
+                <th scope="col" class="px-lg py-md">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Membro</span>
+                </th>
+                <th scope="col" class="px-lg py-md">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Cargo</span>
+                </th>
+                <th scope="col" class="px-lg py-md">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ferias programadas</span>
+                </th>
+                <th scope="col" class="px-lg py-md">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atividades na sprint</span>
+                </th>
+                <th scope="col" class="px-lg py-md text-right">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Acoes</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="members-tbody" class="divide-y divide-outline-variant"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal: Cadastrar Novo Membro -->
+  <dialog id="new-member-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="new-member-title" class="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg p-xl w-full max-w-lg backdrop:bg-inverse-surface/40">
+    <header class="flex items-start justify-between gap-md mb-lg">
+      <div>
+        <h2 id="new-member-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Cadastrar membro</h2>
+      </div>
+      <button id="btn-close-new-member" type="button" aria-label="Fechar janela" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="new-member-form" class="flex flex-col gap-md">
+      <div class="flex flex-col gap-xs">
+        <label for="member-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nome completo</label>
+        <input id="member-name" type="text" required placeholder="Ex: Fernanda Lima" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="member-role" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Cargo ou especialidade</label>
+        <input id="member-role" type="text" required placeholder="Ex: Backend Pleno" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+      </div>
+
+      <div class="grid grid-cols-2 gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="member-vac-start" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Inicio ferias (Dez)</label>
+          <input id="member-vac-start" type="number" min="1" max="31" placeholder="Opcional" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="member-vac-end" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Fim ferias (Dez)</label>
+          <input id="member-vac-end" type="number" min="1" max="31" placeholder="Opcional" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-sm pt-sm">
+        <button id="btn-cancel-new-member" type="button" class="px-lg py-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancelar</span>
+        </button>
+        <button type="submit" class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Salvar membro</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Modal: Editar Ferias -->
+  <dialog id="edit-vacation-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="edit-vacation-title" class="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg p-xl w-full max-w-md backdrop:bg-inverse-surface/40">
+    <header class="flex items-start justify-between gap-md mb-lg">
+      <div>
+        <h2 id="edit-vacation-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Programar ferias</h2>
+        <p id="edit-vacation-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"></p>
+      </div>
+      <button id="btn-close-edit-vac" type="button" aria-label="Fechar janela" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="edit-vacation-form" class="flex flex-col gap-md">
+      <div class="grid grid-cols-2 gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="edit-vac-start" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Inicio (Dez)</label>
+          <input id="edit-vac-start" type="number" min="1" max="31" placeholder="Sem ferias" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="edit-vac-end" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Fim (Dez)</label>
+          <input id="edit-vac-end" type="number" min="1" max="31" placeholder="Sem ferias" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-between gap-sm pt-sm">
+        <button id="btn-clear-vac" type="button" class="px-md py-sm rounded text-on-surface-variant hover:bg-surface-container-low">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Limpar ferias</span>
+        </button>
+        <div class="flex items-center gap-sm">
+          <button id="btn-cancel-edit-vac" type="button" class="px-lg py-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancelar</span>
+          </button>
+          <button type="submit" class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Salvar periodo</span>
+          </button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const members = [
+      { id: 'rc', name: 'Rafael Costa', role: 'Backend Senior', initials: 'RC', vacStart: null, vacEnd: null, tasks: ['TL-104', 'TL-101'], conflicts: 0 },
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', initials: 'MS', vacStart: 15, vacEnd: 22, tasks: ['TL-108', 'TL-098'], conflicts: 1 },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', initials: 'LA', vacStart: 23, vacEnd: 30, tasks: ['TL-109', 'TL-099'], conflicts: 0 },
+      { id: 'cf', name: 'Camila Ferreira', role: 'Fullstack', initials: 'CF', vacStart: null, vacEnd: null, tasks: ['TL-105', 'TL-102'], conflicts: 0 },
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', initials: 'BM', vacStart: 10, vacEnd: 14, tasks: ['TL-106'], conflicts: 1 }
+    ];
+
+    let activeFilter = 'all';
+    let editingMemberId = null;
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function updateFilterButtons() {
+      const btns = {
+        all: document.getElementById('filter-all'),
+        vacation: document.getElementById('filter-vacation'),
+        available: document.getElementById('filter-available')
+      };
+      Object.entries(btns).forEach(([key, el]) => {
+        if (key === activeFilter) {
+          el.className = 'px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change';
+        } else {
+          el.className = 'px-md py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors duration-state-change';
+        }
+      });
+    }
+
+    function renderMembers() {
+      const tbody = document.getElementById('members-tbody');
+      tbody.innerHTML = '';
+
+      const withVac = members.filter(m => m.vacStart !== null).length;
+      const available = members.length - withVac;
+      document.getElementById('count-all').textContent = members.length;
+      document.getElementById('count-vacation').textContent = withVac;
+      document.getElementById('count-available').textContent = available;
+
+      const filtered = members.filter(m => {
+        if (activeFilter === 'vacation') return m.vacStart !== null;
+        if (activeFilter === 'available') return m.vacStart === null;
+        return true;
+      });
+
+      filtered.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-low transition-colors duration-state-change';
+
+        const vacBadge = m.vacStart !== null
+          ? `<span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-warning-container text-on-warning-container">
+               <span class="material-symbols-outlined text-label-sm" aria-hidden="true">beach_access</span>
+               <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">${m.vacStart}–${m.vacEnd} Dez</span>
+             </span>`
+          : `<span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-container text-on-success-container">
+               <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
+               <span data-design-text-token="label-sm" class="font-label text-label-sm">Disponivel</span>
+             </span>`;
+
+        const taskSummary = m.conflicts > 0
+          ? `<span data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container">${m.tasks.length} atividades (${m.conflicts} conflito)</span>`
+          : `<span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${m.tasks.length} atividades</span>`;
+
+        tr.innerHTML = `
+          <td class="px-lg py-md">
+            <div class="flex items-center gap-md">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-sm">${m.initials}</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${m.name}</span>
+            </div>
+          </td>
+          <td class="px-lg py-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">${m.role}</span>
+          </td>
+          <td class="px-lg py-md">
+            ${vacBadge}
+          </td>
+          <td class="px-lg py-md">
+            ${taskSummary}
+          </td>
+          <td class="px-lg py-md text-right">
+            <button type="button" class="btn-edit-vac px-md py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">${m.vacStart !== null ? 'Editar ferias' : 'Programar ferias'}</span>
+            </button>
+          </td>
+        `;
+
+        tr.querySelector('.btn-edit-vac').addEventListener('click', () => openEditVacation(m.id));
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('filter-all').addEventListener('click', () => { activeFilter = 'all'; updateFilterButtons(); renderMembers(); });
+    document.getElementById('filter-vacation').addEventListener('click', () => { activeFilter = 'vacation'; updateFilterButtons(); renderMembers(); });
+    document.getElementById('filter-available').addEventListener('click', () => { activeFilter = 'available'; updateFilterButtons(); renderMembers(); });
+
+    // New Member Modal
+    const newMemberModal = document.getElementById('new-member-modal');
+    document.getElementById('btn-new-member').addEventListener('click', () => newMemberModal.showModal());
+    document.getElementById('btn-close-new-member').addEventListener('click', () => newMemberModal.close());
+    document.getElementById('btn-cancel-new-member').addEventListener('click', () => newMemberModal.close());
+
+    document.getElementById('new-member-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('member-name').value.trim();
+      const role = document.getElementById('member-role').value.trim();
+      const vacStartVal = document.getElementById('member-vac-start').value;
+      const vacEndVal = document.getElementById('member-vac-end').value;
+      if (!name || !role) return;
+
+      const vacStart = vacStartVal ? parseInt(vacStartVal, 10) : null;
+      const vacEnd = vacEndVal ? parseInt(vacEndVal, 10) : (vacStart ? vacStart : null);
+
+      members.unshift({
+        id: 'm-' + Date.now(),
+        name,
+        role,
+        initials: getInitials(name),
+        vacStart,
+        vacEnd,
+        tasks: [],
+        conflicts: 0
+      });
+
+      document.getElementById('new-member-form').reset();
+      renderMembers();
+      newMemberModal.close();
+    });
+
+    // Edit Vacation Modal
+    const editVacModal = document.getElementById('edit-vacation-modal');
+    function openEditVacation(memberId) {
+      editingMemberId = memberId;
+      const m = members.find(x => x.id === memberId);
+      document.getElementById('edit-vacation-subtitle').textContent = `${m.name} · ${m.role}`;
+      document.getElementById('edit-vac-start').value = m.vacStart || '';
+      document.getElementById('edit-vac-end').value = m.vacEnd || '';
+      editVacModal.showModal();
+    }
+
+    document.getElementById('btn-close-edit-vac').addEventListener('click', () => editVacModal.close());
+    document.getElementById('btn-cancel-edit-vac').addEventListener('click', () => editVacModal.close());
+    document.getElementById('btn-clear-vac').addEventListener('click', () => {
+      const m = members.find(x => x.id === editingMemberId);
+      if (m) {
+        m.vacStart = null;
+        m.vacEnd = null;
+        m.conflicts = 0;
+        renderMembers();
+      }
+      editVacModal.close();
+    });
+
+    document.getElementById('edit-vacation-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const m = members.find(x => x.id === editingMemberId);
+      const startVal = document.getElementById('edit-vac-start').value;
+      const endVal = document.getElementById('edit-vac-end').value;
+      if (m) {
+        m.vacStart = startVal ? parseInt(startVal, 10) : null;
+        m.vacEnd = endVal ? parseInt(endVal, 10) : (m.vacStart || null);
+        renderMembers();
+      }
+      editVacModal.close();
+    });
+
+    renderMembers();
+  </script>
+
+
+</body></html>

@@ -1,5 +1,6 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowLeft, CalendarPlus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,22 +23,32 @@ export default async function NewUnavailabilityPage() {
 
   return (
     <AppShell
-      title="Nova indisponibilidade"
+      title="Registrar indisponibilidade"
       description="Cadastre uma folga ou férias para um membro do time."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild variant="outline"><Link href="/unavailabilities">Voltar</Link></Button>}
+      actions={<Button asChild variant="outline"><Link href="/unavailabilities"><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
     >
-      <Card className="max-w-3xl">
-        <CardHeader>
-          <CardTitle>Dados da indisponibilidade</CardTitle>
-          <CardDescription>Informe pessoa, tipo e período.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <UnavailabilityForm action={createUnavailabilityAction} submitLabel="Criar indisponibilidade" teamMembers={teamMembers} />
-        </CardContent>
-      </Card>
+      <div className="mx-auto w-full max-w-3xl">
+        <Card className="border-outline-variant bg-surface-container-lowest">
+          <CardHeader className="border-b border-outline-variant">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-md bg-surface-container-low border border-outline-variant text-primary">
+                <CalendarPlus className="h-4 w-4" />
+              </span>
+              <div>
+                <CardTitle className="font-display text-[24px] leading-8 tracking-[-0.25px]">Dados da indisponibilidade</CardTitle>
+                <CardDescription className="mt-1 text-[14px] leading-5">Informe pessoa, tipo e período.</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6">
+            <UnavailabilityForm action={createUnavailabilityAction} submitLabel="Criar indisponibilidade" teamMembers={teamMembers} />
+          </CardContent>
+        </Card>
+      </div>
     </AppShell>
   );
 }
+

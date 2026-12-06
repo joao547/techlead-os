@@ -1,29 +1,71 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @source "../**/*.{js,ts,jsx,tsx,mdx}";
 
 @theme {
-  --font-sans: "Aptos", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --color-background: #f4f7fb;
-  --color-foreground: #172033;
+  --font-display: var(--font-sora), "Segoe UI", sans-serif;
+  --font-sans: var(--font-manrope), "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-primary: #005c55;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0f766e;
+  --color-on-primary-container: #ffffff;
+  --color-secondary: #ba0035;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ffdada;
+  --color-on-secondary-container: #68001a;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-background: #f7faf8;
+  --color-on-background: #181c1c;
+  --color-surface: #f7faf8;
+  --color-surface-dim: #d7dbd9;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f1f4f3;
+  --color-surface-container: #ebefed;
+  --color-surface-container-high: #e5e9e7;
+  --color-surface-container-highest: #e0e3e1;
+  --color-on-surface: #181c1c;
+  --color-surface-variant: #d9e5e2;
+  --color-on-surface-variant: #3e4947;
+  --color-outline: #6e7977;
+  --color-outline-variant: #bdc9c6;
+  --color-inverse-surface: #2d3130;
+  --color-inverse-on-surface: #eef1f0;
+
+  /* compatibility aliases used by existing components */
+  --color-foreground: #181c1c;
   --color-card: #ffffff;
-  --color-card-foreground: #172033;
-  --color-muted: #eef3f8;
-  --color-muted-foreground: #5f6f85;
-  --color-border: #d8e2ef;
-  --color-input: #d4deea;
-  --color-primary: #1f5eff;
+  --color-card-foreground: #181c1c;
+  --color-muted: #f1f4f3;
+  --color-muted-foreground: #3e4947;
+  --color-border: #bdc9c6;
+  --color-input: #bdc9c6;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #edf2f8;
-  --color-secondary-foreground: #1f2a3a;
-  --color-accent: #e8f0ff;
-  --color-accent-foreground: #173a8f;
-  --color-destructive: #dc2626;
+  --color-secondary-foreground: #181c1c;
+  --color-accent: #d9e5e2;
+  --color-accent-foreground: #005c55;
+  --color-destructive: #ba1a1a;
   --color-destructive-foreground: #ffffff;
-  --color-warning: #d97706;
-  --color-warning-soft: #fff8e8;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --color-warning-soft: #fef3c7;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 }
 
 :root {
@@ -31,21 +73,21 @@
 }
 
 * {
-  border-color: var(--color-border);
+  border-color: var(--color-outline-variant);
 }
 
-html, body {
+html,
+body {
   min-height: 100%;
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background:
-    radial-gradient(1200px 500px at 10% -10%, #dbeafe 0%, transparent 60%),
-    radial-gradient(900px 400px at 100% 0%, #e0ecff 0%, transparent 55%),
-    var(--color-background);
-  color: var(--color-foreground);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
@@ -53,10 +95,18 @@ a {
   text-decoration: none;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
 ::selection {
-  background: #cfe0ff;
+  background: #d9e5e2;
+  color: #005c55;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }

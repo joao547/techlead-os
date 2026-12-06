@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="w-full overflow-auto rounded-lg border bg-white">
+    <div className="w-full overflow-auto rounded-lg border border-outline-variant bg-surface-container-lowest">
       <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
     </div>
   ),
@@ -11,7 +11,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  ({ className, ...props }, ref) => <thead ref={ref} className={cn("bg-slate-50/80", className)} {...props} />,
+  ({ className, ...props }, ref) => <thead ref={ref} className={cn("bg-surface-container-low", className)} {...props} />,
 );
 TableHeader.displayName = "TableHeader";
 
@@ -22,20 +22,20 @@ TableBody.displayName = "TableBody";
 
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
   ({ className, ...props }, ref) => (
-    <tr ref={ref} className={cn("border-b transition-colors hover:bg-slate-50/70", className)} {...props} />
+    <tr ref={ref} className={cn("border-b border-outline-variant/70 transition-colors hover:bg-surface-container-low/60", className)} {...props} />
   ),
 );
 TableRow.displayName = "TableRow";
 
 const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
   ({ className, ...props }, ref) => (
-    <th ref={ref} className={cn("h-11 px-4 text-left align-middle font-semibold text-slate-600", className)} {...props} />
+    <th ref={ref} className={cn("h-11 px-4 text-left align-middle text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant", className)} {...props} />
   ),
 );
 TableHead.displayName = "TableHead";
 
 const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<HTMLTableCellElement>>(
-  ({ className, ...props }, ref) => <td ref={ref} className={cn("px-4 py-3 align-middle", className)} {...props} />,
+  ({ className, ...props }, ref) => <td ref={ref} className={cn("px-4 py-3 align-middle text-on-surface", className)} {...props} />,
 );
 TableCell.displayName = "TableCell";
 

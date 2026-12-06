@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowLeft, UserRoundPlus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,22 +20,32 @@ export default async function NewTeamMemberPage() {
 
   return (
     <AppShell
-      title="Nova pessoa"
-      description="Cadastre um membro do time."
+      title="Cadastrar membro"
+      description="Adicione uma pessoa ao time para planejar atividades e férias."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild variant="outline"><Link href="/team-members">Voltar</Link></Button>}
+      actions={<Button asChild variant="outline"><Link href="/team-members"><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
     >
-      <Card className="max-w-3xl">
-        <CardHeader>
-          <CardTitle>Dados da pessoa</CardTitle>
-          <CardDescription>Preencha nome, função e status.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <TeamMemberForm action={createTeamMemberAction} submitLabel="Criar pessoa" />
-        </CardContent>
-      </Card>
+      <div className="mx-auto w-full max-w-3xl">
+        <Card className="border-outline-variant bg-surface-container-lowest">
+          <CardHeader className="border-b border-outline-variant">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-md bg-surface-container-low border border-outline-variant text-primary">
+                <UserRoundPlus className="h-4 w-4" />
+              </span>
+              <div>
+                <CardTitle className="font-display text-[24px] leading-8 tracking-[-0.25px]">Dados do membro</CardTitle>
+                <CardDescription className="mt-1 text-[14px] leading-5">Preencha nome, função e status para cadastrar no time.</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6">
+            <TeamMemberForm action={createTeamMemberAction} submitLabel="Salvar membro" />
+          </CardContent>
+        </Card>
+      </div>
     </AppShell>
   );
 }
+

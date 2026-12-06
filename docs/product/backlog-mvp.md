@@ -16,7 +16,7 @@
 
 ### BL-002 — Modelagem de domínio e banco (PostgreSQL)
 - **Status:** done (fundação implementada)
-- **Descrição:** Definir modelo de dados para pessoas, indisponibilidades, atividades, usuários/perfis e configuração de alerta.
+- **Descrição:** Definir modelo de dados para membros do time, indisponibilidades, atividades, usuários/perfis e configuração de alerta.
 - **Critérios de aceite:**
   - Esquema com relacionamentos e constraints (datas válidas, FK, enums/status).
   - Suporte a 1 responsável por atividade no MVP.
@@ -30,23 +30,23 @@
   - Rotas/ações protegidas conforme perfil.
   - Testes de autorização para cenários permitidos/negados.
 
-### BL-004 — Cadastro de pessoas
+### BL-004 — Cadastro de membros do time (Time e férias)
 - **Status:** done (MVP inicial implementado)
-- **Descrição:** CRUD básico de pessoas do time (nome, função, status).
+- **Descrição:** CRUD básico de membros (nome, função, status) no padrão "Time e férias".
 - **Critérios de aceite:**
-  - Criar, listar e editar pessoa.
+  - Criar, listar e editar membro.
   - Validação de campos obrigatórios.
   - Testes de validação e persistência.
 
-### BL-005 — Cadastro de indisponibilidades
+### BL-005 — Cadastro de indisponibilidades (Time e férias)
 - **Status:** done (MVP inicial implementado)
-- **Descrição:** CRUD de folgas/férias por pessoa (dias isolados/períodos).
+- **Descrição:** CRUD de folgas/férias por membro (dias isolados/períodos).
 - **Critérios de aceite:**
   - Criar, listar e editar indisponibilidades.
   - Validação de período (início <= fim).
   - Testes de regra de período.
 
-### BL-006 — Cadastro de atividades
+### BL-006 — Cadastro de atividades (Quadro de atividades)
 - **Status:** done (MVP inicial implementado)
 - **Descrição:** CRUD de atividades com 1 responsável, datas, status e observações.
 - **Critérios de aceite:**
@@ -55,7 +55,7 @@
   - Testes de validação e persistência.
 
 ### BL-007 — Motor de validação de conflitos de agenda
-- **Status:** done (motor + testes implementados; integração na UI pendente em BL-008)
+- **Status:** done (motor + testes implementados; integrado na UI)
 - **Descrição:** Implementar regra de conflito direto e risco próximo (configurável), sem bloqueio.
 - **Critérios de aceite:**
   - Detecta sobreposição de períodos.
@@ -80,9 +80,9 @@
   - Validação de inteiro >= 0.
   - Teste de leitura/atualização da configuração.
 
-### BL-010 — Lista/filtros de atividades
+### BL-010 — Quadro/filtros de atividades
 - **Status:** done (MVP inicial implementado)
-- **Descrição:** Tela/listagem com filtros por pessoa, status e período.
+- **Descrição:** Tela de quadro de atividades (padrão design) com filtros por pessoa, status e período.
 - **Critérios de aceite:**
   - Filtros funcionam de forma combinada.
   - Exibição clara de responsável e prazo.
@@ -104,5 +104,5 @@
 - BL-201 — Subtarefas/checklists em atividades.
 - BL-202 — Folgas recorrentes.
 - BL-203 — Notificações (e-mail/Slack/Teams).
-- BL-204 — Visão de calendário/linha do tempo.
+- BL-204 — Visão de calendário/linha do tempo avançada.
 - BL-205 — Métricas simples (carga por pessoa, atrasos).

@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Membros (Mobile) — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col bg-surface pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-lg h-14 flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+        </span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+      </div>
+
+      <button id="btn-new-member" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Novo</span>
+      </button>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="flex-1 px-lg py-lg flex flex-col gap-md pb-2xl">
+
+      <section class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Time e ferias</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cadastre pessoas e programe ferias.</p>
+      </section>
+
+      <!-- Filter Chips -->
+      <section aria-label="Filtrar membros" class="grid grid-cols-3 gap-xs">
+        <button id="filter-all" type="button" class="px-sm py-xs rounded bg-surface-variant text-on-surface text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Todos (<span id="count-all" class="tabular-nums">5</span>)</span>
+        </button>
+        <button id="filter-vacation" type="button" class="px-sm py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Ferias (<span id="count-vacation" class="tabular-nums">3</span>)</span>
+        </button>
+        <button id="filter-available" type="button" class="px-sm py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Livres (<span id="count-available" class="tabular-nums">2</span>)</span>
+        </button>
+      </section>
+
+      <!-- Stacked Member Cards -->
+      <section id="mobile-members-list" class="flex flex-col gap-md"></section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Navegacao mobile" class="fixed bottom-0 left-0 right-0 z-20 bg-surface-container-lowest border-t border-outline-variant grid grid-cols-4 h-14">
+      <a href="../dashboard/DashboardMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a href="../kanban-board/QuadroDeAtividadesMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_kanban</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Quadro</span>
+      </a>
+      <a href="#time" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Time</span>
+      </a>
+      <a href="./CalendarioDeFeriasMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Calendario</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Modal: Cadastrar Novo Membro -->
+  <dialog id="new-member-modal" class="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg p-lg w-full max-w-sm backdrop:bg-inverse-surface/40">
+    <header class="flex items-start justify-between gap-sm mb-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Cadastrar membro</h2>
+      <button id="btn-close-new-member" type="button" aria-label="Fechar janela" class="w-8 h-8 rounded text-on-surface-variant flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="new-member-form" class="flex flex-col gap-md">
+      <div class="flex flex-col gap-xs">
+        <label for="member-name" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Nome completo</label>
+        <input id="member-name" type="text" required placeholder="Ex: Fernanda Lima" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+      </div>
+      <div class="flex flex-col gap-xs">
+        <label for="member-role" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Cargo</label>
+        <input id="member-role" type="text" required placeholder="Ex: Backend Pleno" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+      </div>
+      <div class="grid grid-cols-2 gap-sm">
+        <div class="flex flex-col gap-xs">
+          <label for="member-vac-start" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Inicio (Dez)</label>
+          <input id="member-vac-start" type="number" min="1" max="31" placeholder="Opcional" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="member-vac-end" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Fim (Dez)</label>
+          <input id="member-vac-end" type="number" min="1" max="31" placeholder="Opcional" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm">
+        </div>
+      </div>
+      <footer class="flex items-center justify-end gap-sm pt-xs">
+        <button id="btn-cancel-new-member" type="button" class="px-md py-sm rounded border border-outline-variant text-on-surface">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Cancelar</span>
+        </button>
+        <button type="submit" class="px-md py-sm rounded bg-primary text-on-primary">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Salvar</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Modal: Editar Ferias -->
+  <dialog id="edit-vacation-modal" class="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg p-lg w-full max-w-sm backdrop:bg-inverse-surface/40">
+    <header class="flex items-start justify-between gap-sm mb-md">
+      <div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Programar ferias</h2>
+        <p id="edit-vacation-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"></p>
+      </div>
+      <button id="btn-close-edit-vac" type="button" aria-label="Fechar janela" class="w-8 h-8 rounded text-on-surface-variant flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="edit-vacation-form" class="flex flex-col gap-md">
+      <div class="grid grid-cols-2 gap-sm">
+        <div class="flex flex-col gap-xs">
+          <label for="edit-vac-start" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Inicio (Dez)</label>
+          <input id="edit-vac-start" type="number" min="1" max="31" placeholder="Sem ferias" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="edit-vac-end" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Fim (Dez)</label>
+          <input id="edit-vac-end" type="number" min="1" max="31" placeholder="Sem ferias" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm">
+        </div>
+      </div>
+      <footer class="flex items-center justify-between gap-sm pt-xs">
+        <button id="btn-clear-vac" type="button" class="px-sm py-sm rounded text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Limpar</span>
+        </button>
+        <div class="flex items-center gap-sm">
+          <button id="btn-cancel-edit-vac" type="button" class="px-md py-sm rounded border border-outline-variant text-on-surface">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Cancelar</span>
+          </button>
+          <button type="submit" class="px-md py-sm rounded bg-primary text-on-primary">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Salvar</span>
+          </button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const members = [
+      { id: 'rc', name: 'Rafael Costa', role: 'Backend Senior', initials: 'RC', vacStart: null, vacEnd: null, tasks: 2, conflicts: 0 },
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', initials: 'MS', vacStart: 15, vacEnd: 22, tasks: 2, conflicts: 1 },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', initials: 'LA', vacStart: 23, vacEnd: 30, tasks: 2, conflicts: 0 },
+      { id: 'cf', name: 'Camila Ferreira', role: 'Fullstack', initials: 'CF', vacStart: null, vacEnd: null, tasks: 2, conflicts: 0 },
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', initials: 'BM', vacStart: 10, vacEnd: 14, tasks: 1, conflicts: 1 }
+    ];
+
+    let activeFilter = 'all';
+    let editingMemberId = null;
+
+    function getInitials(name) {
+      const p = name.trim().split(/\s+/);
+      return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
+    }
+
+    function updateFilterUI() {
+      ['all', 'vacation', 'available'].forEach(k => {
+        const el = document.getElementById(`filter-${k}`);
+        el.className = k === activeFilter
+          ? 'px-sm py-xs rounded bg-surface-variant text-on-surface text-center'
+          : 'px-sm py-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant text-center';
+      });
+    }
+
+    function renderMembers() {
+      const list = document.getElementById('mobile-members-list');
+      list.innerHTML = '';
+
+      const withVac = members.filter(m => m.vacStart !== null).length;
+      document.getElementById('count-all').textContent = members.length;
+      document.getElementById('count-vacation').textContent = withVac;
+      document.getElementById('count-available').textContent = members.length - withVac;
+
+      const filtered = members.filter(m => {
+        if (activeFilter === 'vacation') return m.vacStart !== null;
+        if (activeFilter === 'available') return m.vacStart === null;
+        return true;
+      });
+
+      filtered.forEach(m => {
+        const card = document.createElement('article');
+        card.className = m.conflicts > 0
+          ? 'bg-surface-container-lowest border border-warning rounded-md p-lg flex flex-col gap-sm'
+          : 'bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-sm';
+
+        const vacBadge = m.vacStart !== null
+          ? `<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-warning-container text-on-warning-container">
+               <span class="material-symbols-outlined text-label-sm" aria-hidden="true">beach_access</span>
+               <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">${m.vacStart}–${m.vacEnd} Dez</span>
+             </span>`
+          : `<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-container text-on-success-container">
+               <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
+               <span data-design-text-token="label-sm" class="font-label text-label-sm">Disponivel</span>
+             </span>`;
+
+        card.innerHTML = `
+          <header class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-sm">${m.initials}</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${m.name}</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${m.role}</span>
+              </div>
+            </div>
+            ${vacBadge}
+          </header>
+          <footer class="flex items-center justify-between pt-xs border-t border-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm ${m.conflicts > 0 ? 'text-on-warning-container' : 'text-on-surface-variant'}">
+              ${m.conflicts > 0 ? `${m.tasks} ativ. (${m.conflicts} conflito)` : `${m.tasks} atividades`}
+            </span>
+            <button type="button" class="btn-edit-vac px-sm py-xs rounded bg-surface-container-low border border-outline-variant text-on-surface">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">${m.vacStart !== null ? 'Editar ferias' : 'Programar'}</span>
+            </button>
+          </footer>
+        `;
+        card.querySelector('.btn-edit-vac').addEventListener('click', () => openEditVac(m.id));
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById('filter-all').addEventListener('click', () => { activeFilter = 'all'; updateFilterUI(); renderMembers(); });
+    document.getElementById('filter-vacation').addEventListener('click', () => { activeFilter = 'vacation'; updateFilterUI(); renderMembers(); });
+    document.getElementById('filter-available').addEventListener('click', () => { activeFilter = 'available'; updateFilterUI(); renderMembers(); });
+
+    const newMemberModal = document.getElementById('new-member-modal');
+    document.getElementById('btn-new-member').addEventListener('click', () => newMemberModal.showModal());
+    document.getElementById('btn-close-new-member').addEventListener('click', () => newMemberModal.close());
+    document.getElementById('btn-cancel-new-member').addEventListener('click', () => newMemberModal.close());
+    document.getElementById('new-member-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('member-name').value.trim();
+      const role = document.getElementById('member-role').value.trim();
+      const vs = document.getElementById('member-vac-start').value;
+      const ve = document.getElementById('member-vac-end').value;
+      if (!name || !role) return;
+      const vacStart = vs ? parseInt(vs, 10) : null;
+      const vacEnd = ve ? parseInt(ve, 10) : (vacStart || null);
+      members.unshift({ id: 'm-' + Date.now(), name, role, initials: getInitials(name), vacStart, vacEnd, tasks: 0, conflicts: 0 });
+      document.getElementById('new-member-form').reset();
+      renderMembers();
+      newMemberModal.close();
+    });
+
+    const editVacModal = document.getElementById('edit-vacation-modal');
+    function openEditVac(id) {
+      editingMemberId = id;
+      const m = members.find(x => x.id === id);
+      document.getElementById('edit-vacation-subtitle').textContent = `${m.name} · ${m.role}`;
+      document.getElementById('edit-vac-start').value = m.vacStart || '';
+      document.getElementById('edit-vac-end').value = m.vacEnd || '';
+      editVacModal.showModal();
+    }
+    document.getElementById('btn-close-edit-vac').addEventListener('click', () => editVacModal.close());
+    document.getElementById('btn-cancel-edit-vac').addEventListener('click', () => editVacModal.close());
+    document.getElementById('btn-clear-vac').addEventListener('click', () => {
+      const m = members.find(x => x.id === editingMemberId);
+      if (m) { m.vacStart = null; m.vacEnd = null; m.conflicts = 0; renderMembers(); }
+      editVacModal.close();
+    });
+    document.getElementById('edit-vacation-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const m = members.find(x => x.id === editingMemberId);
+      const vs = document.getElementById('edit-vac-start').value;
+      const ve = document.getElementById('edit-vac-end').value;
+      if (m) { m.vacStart = vs ? parseInt(vs, 10) : null; m.vacEnd = ve ? parseInt(ve, 10) : (m.vacStart || null); renderMembers(); }
+      editVacModal.close();
+    });
+
+    renderMembers();
+  </script>
+
+
+</body></html>

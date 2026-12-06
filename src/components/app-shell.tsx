@@ -1,8 +1,12 @@
-﻿import Link from "next/link";
+﻿"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { CalendarDays, ClipboardList, LayoutDashboard, Settings, Users } from "lucide-react";
+import { CalendarDays, KanbanSquare, LayoutDashboard, Settings, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SignOutButton } from "@/components/sign-out-button";
+import { cn } from "@/lib/utils";
 
 type Props = {
   title: string;
@@ -15,36 +19,55 @@ type Props = {
 };
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/team-members", label: "Pessoas", icon: Users },
-  { href: "/unavailabilities", label: "Indisponibilidades", icon: CalendarDays },
-  { href: "/activities", label: "Atividades", icon: ClipboardList },
+  { href: "/", label: "Início", icon: LayoutDashboard },
+  { href: "/activities", label: "Quadro de atividades", icon: KanbanSquare },
+  { href: "/team-members", label: "Time e férias", icon: Users },
 ];
 
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function AppShell({ title, description, role, userName, userEmail, actions, children }: Props) {
+  const pathname = usePathname();
   const roleLabel = role === "TECH_LEAD" ? "Tech Lead" : "Desenvolvedor";
+  const initials = (userName || userEmail || "U")
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
 
   return (
-    <div className="min-h-screen">
-      <div className="mx-auto flex w-full max-w-7xl gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-6 rounded-2xl border bg-white/90 p-5 shadow-sm backdrop-blur">
-            <Link href="/" className="block">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">TechLead OS</div>
-              <div className="mt-2 text-lg font-semibold text-slate-900">Gestão do time</div>
-              <p className="mt-1 text-sm text-muted-foreground">Pessoas, agenda e entregas em um só lugar.</p>
+    <div className="min-h-screen bg-surface text-on-surface">
+      <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+          <div className="flex items-center gap-6 min-w-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-on-primary">
+                <KanbanSquare className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="font-display text-[18px] font-semibold tracking-[-0.1px] text-on-surface">TechLead OS</span>
             </Link>
 
-            <nav className="mt-6 space-y-1">
+            <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
+                const active = isActive(pathname, item.href) || (item.href === "/team-members" && (pathname.startsWith("/unavailabilities")));
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150",
+                      active
+                        ? "bg-surface-variant text-on-surface"
+                        : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
+                    )}
                   >
-                    <Icon className="h-4 w-4 text-slate-500" />
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                     {item.label}
                   </Link>
                 );
@@ -52,60 +75,87 @@ export function AppShell({ title, description, role, userName, userEmail, action
               {role === "TECH_LEAD" ? (
                 <Link
                   href="/admin/settings"
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
+                  aria-current={isActive(pathname, "/admin/settings") ? "page" : undefined}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150",
+                    isActive(pathname, "/admin/settings")
+                      ? "bg-surface-variant text-on-surface"
+                      : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
+                  )}
                 >
-                  <Settings className="h-4 w-4 text-slate-500" />
+                  <Settings className="h-4 w-4" aria-hidden="true" />
                   Configurações
                 </Link>
               ) : null}
             </nav>
-
-            <div className="mt-6 rounded-xl border bg-slate-50 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Sessão</p>
-              <p className="mt-2 text-sm font-semibold text-slate-900">{userName || "Usuário"}</p>
-              <p className="text-xs text-muted-foreground break-all">{userEmail}</p>
-              <div className="mt-3">
-                <Badge variant={role === "TECH_LEAD" ? "default" : "secondary"}>{roleLabel}</Badge>
-              </div>
-            </div>
           </div>
-        </aside>
 
-        <div className="min-w-0 flex-1">
-          <header className="mb-6 rounded-2xl border bg-white/90 p-5 shadow-sm backdrop-blur">
-            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 lg:hidden">
-                  <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">TechLead OS</span>
-                </div>
-                <div>
-                  <h1 className="text-2xl font-semibold tracking-tight text-slate-950 md:text-3xl">{title}</h1>
-                  {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
-                </div>
-                <div className="flex flex-wrap gap-2 lg:hidden">
-                  {navItems.map((item) => (
-                    <Link key={item.href} href={item.href} className="rounded-full border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                      {item.label}
-                    </Link>
-                  ))}
-                  {role === "TECH_LEAD" ? (
-                    <Link href="/admin/settings" className="rounded-full border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Configurações</Link>
-                  ) : null}
-                </div>
+          <div className="flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-3 pr-3 border-r border-outline-variant">
+              <div className="text-right">
+                <p className="text-sm font-semibold text-on-surface leading-5">{userName || userEmail}</p>
+                <p className="text-[11px] text-on-surface-variant leading-4">{roleLabel}</p>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="hidden text-right md:block">
-                  <p className="text-sm font-medium text-slate-900">{userName || userEmail}</p>
-                  <p className="text-xs text-muted-foreground">{roleLabel}</p>
-                </div>
-                {actions}
-                <SignOutButton />
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-high border border-outline-variant text-[11px] font-semibold text-on-surface-variant">
+                {initials || "U"}
               </div>
             </div>
-          </header>
-          <main className="space-y-6">{children}</main>
+            <div className="lg:hidden">
+              <Badge variant={role === "TECH_LEAD" ? "default" : "secondary"}>{roleLabel}</Badge>
+            </div>
+            {actions}
+            <SignOutButton />
+          </div>
         </div>
-      </div>
+
+        <div className="border-t border-outline-variant md:hidden">
+          <nav aria-label="Navegação principal mobile" className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2">
+            {navItems.map((item) => {
+              const active = isActive(pathname, item.href) || (item.href === "/team-members" && pathname.startsWith("/unavailabilities"));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors",
+                    active ? "bg-surface-variant text-on-surface" : "text-on-surface-variant hover:bg-surface-container-low",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            {role === "TECH_LEAD" ? (
+              <Link
+                href="/admin/settings"
+                aria-current={isActive(pathname, "/admin/settings") ? "page" : undefined}
+                className={cn(
+                  "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors",
+                  isActive(pathname, "/admin/settings") ? "bg-surface-variant text-on-surface" : "text-on-surface-variant hover:bg-surface-container-low",
+                )}
+              >
+                Configurações
+              </Link>
+            ) : null}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8">
+        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1">
+            <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">TechLead OS</p>
+            <h1 className="font-display text-[28px] font-bold leading-9 tracking-[-0.25px] text-on-surface md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+              {title}
+            </h1>
+            {description ? <p className="max-w-3xl text-sm leading-5 text-on-surface-variant">{description}</p> : null}
+          </div>
+          {actions ? <div className="flex items-center gap-3">{actions}</div> : null}
+        </div>
+
+        <div className="space-y-6">{children}</div>
+      </main>
     </div>
   );
 }

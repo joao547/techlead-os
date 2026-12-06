@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, ClipboardPenLine } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
@@ -40,29 +40,33 @@ export default async function EditActivityPage({ params }: Props) {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild variant="outline"><Link href="/activities">Voltar</Link></Button>}
+      actions={<Button asChild variant="outline"><Link href="/activities"><ArrowLeft className="h-4 w-4" />Voltar ao quadro</Link></Button>}
     >
-      <Card className="max-w-4xl">
-        <CardHeader>
-          <CardTitle>{activity.title}</CardTitle>
-          <CardDescription>Se houver conflito de agenda, o sistema exibirá um aviso não bloqueante.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ActivityForm
-            action={action}
-            submitLabel="Salvar alterações"
-            teamMembers={teamMembers}
-            defaultValues={{
-              title: activity.title,
-              description: activity.description ?? "",
-              assigneeMemberId: activity.assigneeMemberId,
-              startDate: toDateInputValue(activity.startDate),
-              endDate: toDateInputValue(activity.endDate),
-              status: activity.status,
-            }}
-          />
-        </CardContent>
-      </Card>
+      <div className="mx-auto w-full max-w-5xl">
+        <div className="mb-6 flex items-start gap-3">
+          <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-md bg-surface-container-low border border-outline-variant text-primary">
+            <ClipboardPenLine className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="font-mono text-[12px] font-medium leading-4 text-on-surface-variant">Atividade</p>
+            <h2 className="font-display text-[24px] font-semibold leading-8 tracking-[-0.25px] text-on-surface">{activity.title}</h2>
+            <p className="mt-1 text-[14px] leading-5 text-on-surface-variant">Se houver conflito de agenda, o sistema exibirá um aviso não bloqueante.</p>
+          </div>
+        </div>
+        <ActivityForm
+          action={action}
+          submitLabel="Salvar alterações"
+          teamMembers={teamMembers}
+          defaultValues={{
+            title: activity.title,
+            description: activity.description ?? "",
+            assigneeMemberId: activity.assigneeMemberId,
+            startDate: toDateInputValue(activity.startDate),
+            endDate: toDateInputValue(activity.endDate),
+            status: activity.status,
+          }}
+        />
+      </div>
     </AppShell>
   );
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { buildActivityWhere, parseActivityFilters } from "@/lib/activity-filters";
 
 describe("activity filters", () => {
@@ -57,3 +57,5 @@ describe("activity filters", () => {
     expect(buildActivityWhere({})).toEqual({});
   });
 });
+
+

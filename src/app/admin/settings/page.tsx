@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServerAuthSession } from "@/lib/auth";
@@ -36,9 +36,11 @@ export default async function AdminSettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="rounded-lg border bg-slate-50 px-4 py-3 text-sm">
-            <span className="font-medium text-slate-700">Chave:</span>{" "}
-            <code className="rounded bg-white px-1.5 py-0.5 text-slate-900">{AVAILABILITY_RISK_DAYS_KEY}</code>
+          <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 text-sm">
+            <span className="font-medium text-on-surface">Chave:</span>{" "}
+            <code className="rounded bg-surface-container-lowest border border-outline-variant px-1.5 py-0.5 font-mono text-[12px] text-on-surface">
+              {AVAILABILITY_RISK_DAYS_KEY}
+            </code>
           </div>
           <AvailabilityRiskDaysForm action={updateAvailabilityRiskDaysAction} defaultValue={riskDays} />
         </CardContent>

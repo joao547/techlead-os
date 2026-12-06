@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Inicial — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+          </div>
+
+          <nav aria-label="Navegacao principal" class="flex items-center gap-sm">
+            <a href="#inicio" aria-current="page" class="px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Inicio</span>
+            </a>
+            <a href="../kanban-board/QuadroDeAtividades.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quadro de atividades</span>
+            </a>
+            <a href="../team-members/CadastroDeMembros.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Time e ferias</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <a href="../kanban-board/QuadroDeAtividades.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova atividade</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-xl flex flex-col gap-xl">
+
+      <!-- Page Header -->
+      <section class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Visao geral da sprint</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Hoje, 6 de Dezembro — acompanhe prazos, pendencias e ferias do time em um so lugar.</p>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <a href="../team-members/CalendarioDeFerias.html" class="inline-flex items-center gap-sm px-md py-sm rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Calendario de ferias</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Top 4 KPI Summary Cards -->
+      <section aria-label="Resumo da sprint" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Perto do prazo</span>
+          <span data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">3</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Atividades vencem ate 15 Dez</span>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-warning rounded-md p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">Com pendencias</span>
+          <span data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">3</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container">2 com conflito de ferias</span>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ferias proximas</span>
+          <span data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">2</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Saidas nos proximos 10 dias</span>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ferias no mes</span>
+          <span data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">3</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">De 5 membros em Dezembro</span>
+        </article>
+      </section>
+
+      <!-- 2x2 Dashboard Blocks -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-xl items-start">
+
+        <!-- Block 1: Atividades chegando perto do prazo -->
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">schedule</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Perto do prazo</h2>
+            </div>
+            <a href="../kanban-board/QuadroDeAtividades.html" class="text-primary hover:underline">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Ver quadro</span>
+            </a>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <a href="../activity-detail/DetalhesDaAtividade.html" class="p-md rounded-md bg-warning-container/40 border border-warning flex items-center justify-between gap-md hover:bg-warning-container/60 transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">TL-106</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pipeline de staging</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bruno Mendes · Conflito com ferias</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-warning-container text-on-warning-container tabular-nums shrink-0">Prazo 15 Dez</span>
+            </a>
+
+            <a href="../activity-detail/DetalhesDaAtividade.html" class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md hover:border-primary transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">TL-101</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Contrato API de faturas</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rafael Costa · Em revisao</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-surface-container-high text-on-surface tabular-nums shrink-0">Prazo 14 Dez</span>
+            </a>
+
+            <a href="../activity-detail/DetalhesDaAtividade.html" class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md hover:border-primary transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">TL-102</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Testes de carga checkout</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Camila Ferreira · Em revisao</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-surface-container-high text-on-surface tabular-nums shrink-0">Prazo 15 Dez</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Block 2: Atividades com pendencias -->
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-headline-md text-warning" aria-hidden="true">error_outline</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Com pendencias</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-warning-container text-on-warning-container tabular-nums">3 abertas</span>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <a href="../activity-detail/DetalhesDaAtividade.html" class="p-md rounded-md bg-surface-container-low border border-warning flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">TL-108</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Fila de webhooks</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container">Pendencia: Marina Silva em ferias (15–22 Dez)</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-warning shrink-0" aria-hidden="true">warning</span>
+            </a>
+
+            <a href="../activity-detail/DetalhesDaAtividade.html" class="p-md rounded-md bg-surface-container-low border border-warning flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">TL-106</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pipeline de staging</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container">Pendencia: Bruno Mendes em ferias (10–14 Dez)</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-warning shrink-0" aria-hidden="true">warning</span>
+            </a>
+
+            <a href="../activity-detail/DetalhesDaAtividade.html" class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md hover:border-primary transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">TL-104</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Migrar OAuth2 do portal</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pendencia: Aguardando credenciais externas</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0" aria-hidden="true">hourglass_empty</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Block 3: Pessoas com ferias perto -->
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-headline-md text-warning" aria-hidden="true">beach_access</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ferias proximas</h2>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Proximos 10 dias</span>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <div class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">BM</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bruno Mendes</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">DevOps / SRE · Comeca em 4 dias</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-warning-container text-on-warning-container tabular-nums">10–14 Dez</span>
+            </div>
+
+            <div class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">MS</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marina Silva</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tech Lead · Comeca em 9 dias</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-warning-container text-on-warning-container tabular-nums">15–22 Dez</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Block 4: Pessoas com ferias programadas para o mes -->
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">calendar_today</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ferias de Dezembro</h2>
+            </div>
+            <a href="../team-members/CalendarioDeFerias.html" class="text-primary hover:underline">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Abrir calendario</span>
+            </a>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <div class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-sm">BM</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bruno Mendes</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded bg-warning-container text-on-warning-container">1 conflito</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10–14 Dez</span>
+              </div>
+            </div>
+
+            <div class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-sm">MS</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marina Silva</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded bg-warning-container text-on-warning-container">1 conflito</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">15–22 Dez</span>
+              </div>
+            </div>
+
+            <div class="p-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-sm">LA</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lucas Andrade</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded bg-success-container text-on-success-container">Sem conflitos</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">23–30 Dez</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

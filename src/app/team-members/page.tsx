@@ -20,26 +20,26 @@ export default async function TeamMembersPage() {
 
   return (
     <AppShell
-      title="Pessoas"
+      title="Time e férias"
       description="Cadastre membros do time e acompanhe status."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={canManage ? <Button asChild><Link href="/team-members/new">Nova pessoa</Link></Button> : undefined}
+      actions={canManage ? <Button asChild><Link href="/team-members/new">Cadastrar membro</Link></Button> : undefined}
     >
       <Card>
         <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <CardTitle>Equipe</CardTitle>
-            <CardDescription>Nome, função e status de disponibilidade cadastral.</CardDescription>
+            <CardTitle>Membros do time</CardTitle>
+            <CardDescription>Nome, função e status dos membros.</CardDescription>
           </div>
           {!canManage ? <Badge variant="warning">Somente leitura</Badge> : null}
         </CardHeader>
         <CardContent>
           {members.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-8 text-center">
-              <p className="text-sm font-medium text-slate-900">Nenhuma pessoa cadastrada ainda.</p>
-              <p className="mt-1 text-sm text-muted-foreground">Comece cadastrando os membros do seu time.</p>
+            <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
+              <p className="text-sm font-medium text-on-surface">Nenhuma pessoa cadastrada ainda.</p>
+              <p className="mt-1 text-sm text-on-surface-variant">Comece cadastrando os membros do seu time.</p>
             </div>
           ) : (
             <Table>
@@ -55,7 +55,7 @@ export default async function TeamMembersPage() {
                 {members.map((member) => (
                   <TableRow key={member.id}>
                     <TableCell className="font-medium">{member.name}</TableCell>
-                    <TableCell>{member.roleTitle}</TableCell>
+                    <TableCell className="text-on-surface-variant">{member.roleTitle}</TableCell>
                     <TableCell>
                       <Badge variant={member.status === "ACTIVE" ? "success" : "muted"}>{formatTeamMemberStatus(member.status)}</Badge>
                     </TableCell>
@@ -83,3 +83,4 @@ export default async function TeamMembersPage() {
     </AppShell>
   );
 }
+

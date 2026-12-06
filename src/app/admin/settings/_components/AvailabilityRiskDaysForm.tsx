@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useFormState, useFormStatus } from "react-dom";
 import type { SettingsActionState } from "../actions";
@@ -36,7 +36,7 @@ export function AvailabilityRiskDaysForm({ action, defaultValue }: Props) {
           defaultValue={value}
           required
         />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-on-surface-variant">
           O sistema avisará quando uma atividade terminar até esse número de dias antes do início de uma folga/férias.
         </p>
       </div>

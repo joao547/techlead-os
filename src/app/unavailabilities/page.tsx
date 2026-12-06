@@ -33,12 +33,12 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
 
   return (
     <AppShell
-      title="Indisponibilidades"
+      title="Time e férias"
       description="Registre folgas e férias para evitar conflitos no planejamento."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={canManage ? <Button asChild><Link href="/unavailabilities/new">Nova indisponibilidade</Link></Button> : undefined}
+      actions={canManage ? <Button asChild><Link href="/unavailabilities/new">Registrar indisponibilidade</Link></Button> : undefined}
     >
       <Card>
         <CardHeader className="space-y-4">
@@ -50,7 +50,7 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
             {!canManage ? <Badge variant="warning">Somente leitura</Badge> : null}
           </div>
 
-          <form className="grid gap-3 rounded-xl border bg-slate-50/70 p-4 md:grid-cols-[minmax(0,320px)_auto_auto] md:items-end" method="get">
+          <form className="grid gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-4 md:grid-cols-[minmax(0,320px)_auto_auto] md:items-end" method="get">
             <div className="space-y-2">
               <Label htmlFor="memberId">Filtrar por pessoa</Label>
               <Select id="memberId" name="memberId" defaultValue={memberId ?? ""}>
@@ -66,9 +66,9 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
         </CardHeader>
         <CardContent>
           {unavailabilities.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-8 text-center">
-              <p className="text-sm font-medium text-slate-900">Nenhuma indisponibilidade cadastrada.</p>
-              <p className="mt-1 text-sm text-muted-foreground">Cadastre folgas e férias para melhorar os alertas de agenda.</p>
+            <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
+              <p className="text-sm font-medium text-on-surface">Nenhuma indisponibilidade cadastrada.</p>
+              <p className="mt-1 text-sm text-on-surface-variant">Cadastre folgas e férias para melhorar os alertas de agenda.</p>
             </div>
           ) : (
             <Table>
@@ -89,9 +89,9 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
                     <TableCell>
                       <Badge variant={item.type === "VACATION" ? "default" : "secondary"}>{formatUnavailabilityType(item.type)}</Badge>
                     </TableCell>
-                    <TableCell>{formatDateBr(item.startDate)}</TableCell>
-                    <TableCell>{formatDateBr(item.endDate)}</TableCell>
-                    <TableCell className="max-w-[280px] truncate text-slate-600">{item.note || "-"}</TableCell>
+                    <TableCell className="font-mono text-[12px] text-on-surface-variant">{formatDateBr(item.startDate)}</TableCell>
+                    <TableCell className="font-mono text-[12px] text-on-surface-variant">{formatDateBr(item.endDate)}</TableCell>
+                    <TableCell className="max-w-[280px] truncate text-on-surface-variant">{item.note || "-"}</TableCell>
                     {canManage ? (
                       <TableCell className="text-right">
                         <Button asChild variant="outline" size="sm"><Link href={`/unavailabilities/${item.id}/edit`}>Editar</Link></Button>
@@ -107,3 +107,4 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
     </AppShell>
   );
 }
+

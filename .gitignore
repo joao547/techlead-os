@@ -1,5 +1,6 @@
 ﻿# Existing local folders
 .opencode/
+docs/product/tasks
 
 # Dependencies / build
 node_modules/

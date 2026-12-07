@@ -1,16 +1,16 @@
-﻿# Contrato da Regra de Alerta de Conflito (MVP)
+# Contrato da Regra de Alerta de Conflito (MVP)
 
 ## Objetivo
-Definir o contrato funcional/tÃ©cnico da validaÃ§Ã£o que gera **avisos nÃ£o bloqueantes** quando uma atividade Ã© atribuÃ­da a uma pessoa com folga/fÃ©rias conflitante ou prÃ³xima.
+Definir o contrato funcional/técnico da validação que gera **avisos não bloqueantes** quando uma atividade é atribuída a uma pessoa com folga/férias conflitante ou próxima.
 
-## PrincÃ­pios
-- O alerta Ã© **informativo** (nÃ£o bloqueia salvar).
-- A validaÃ§Ã£o roda no servidor (fonte de verdade) e pode ser espelhada no cliente para UX.
-- A validaÃ§Ã£o deve ser determinÃ­stica e coberta por testes.
+## Princípios
+- O alerta é **informativo** (não bloqueia salvar).
+- A validação roda no servidor (fonte de verdade) e pode ser espelhada no cliente para UX.
+- A validação deve ser determinística e coberta por testes.
 
 ## Entradas
 
-### AvaliaÃ§Ã£o de atribuiÃ§Ã£o (create/update de atividade)
+### Avaliação de atribuição (create/update de atividade)
 ```json
 {
   "assigneeMemberId": "uuid",
@@ -21,42 +21,42 @@ Definir o contrato funcional/tÃ©cnico da validaÃ§Ã£o que gera **avisos nÃ
 ```
 
 **Campos**
-- `assigneeMemberId` (obrigatÃ³rio): pessoa responsÃ¡vel.
-- `activityStartDate` (obrigatÃ³rio, `YYYY-MM-DD`).
-- `activityEndDate` (obrigatÃ³rio, `YYYY-MM-DD`).
-- `activityId` (opcional): usado em ediÃ§Ã£o (nÃ£o afeta conflitos com indisponibilidades, mas manter no contrato para evoluÃ§Ã£o).
+- `assigneeMemberId` (obrigatório): pessoa responsável.
+- `activityStartDate` (obrigatório, `YYYY-MM-DD`).
+- `activityEndDate` (obrigatório, `YYYY-MM-DD`).
+- `activityId` (opcional): usado em edição (não afeta conflitos com indisponibilidades, mas manter no contrato para evolução).
 
-### ConfiguraÃ§Ã£o usada
-- `availability_risk_days` (`N`, inteiro `>= 0`, padrÃ£o `3`)
+### Configuração usada
+- `availability_risk_days` (`N`, inteiro `>= 0`, padrão `3`)
 
-## PrÃ©-condiÃ§Ãµes
-- `activityStartDate <= activityEndDate` (senÃ£o erro de validaÃ§Ã£o).
-- ResponsÃ¡vel existente.
-- `availability_risk_days` vÃ¡lido (inteiro >= 0).
+## Pré-condições
+- `activityStartDate <= activityEndDate` (senão erro de validação).
+- Responsável existente.
+- `availability_risk_days` válido (inteiro >= 0).
 
 ## Regras
 
-### R1 â€” Conflito direto (sobreposiÃ§Ã£o)
-Existe conflito direto quando a atividade e a indisponibilidade se sobrepÃµem em ao menos 1 dia:
+### R1 — Conflito direto (sobreposição)
+Existe conflito direto quando a atividade e a indisponibilidade se sobrepõem em ao menos 1 dia:
 
 `activityStartDate <= unavailabilityEndDate` **E** `activityEndDate >= unavailabilityStartDate`
 
 Tipo: `DIRECT_CONFLICT`
 
-### R2 â€” Risco prÃ³ximo (fim da atividade perto do inÃ­cio da indisponibilidade)
-Existe risco prÃ³ximo quando a atividade termina antes da indisponibilidade comeÃ§ar, mas dentro do limite `N`:
+### R2 — Risco próximo (fim da atividade perto do início da indisponibilidade)
+Existe risco próximo quando a atividade termina antes da indisponibilidade começar, mas dentro do limite `N`:
 
 `gapDays = days(unavailabilityStartDate - activityEndDate)`
 `0 <= gapDays <= N`
 
 Tipo: `NEAR_END_RISK`
 
-**ObservaÃ§Ãµes**
-- `gapDays = 0` significa que a atividade termina no mesmo dia em que a indisponibilidade comeÃ§a (considerar risco).
-- Se houver sobreposiÃ§Ã£o (R1), nÃ£o classificar como R2 para o mesmo registro (R1 jÃ¡ Ã© mais forte).
+**Observações**
+- `gapDays = 0` significa que a atividade termina no mesmo dia em que a indisponibilidade começa (considerar risco).
+- Se houver sobreposição (R1), não classificar como R2 para o mesmo registro (R1 já é mais forte).
 - Avaliar todos os registros de indisponibilidade da pessoa (`DAY_OFF` e `VACATION`).
 
-## SaÃ­da (contrato)
+## Saída (contrato)
 
 ```json
 {
@@ -66,7 +66,7 @@ Tipo: `NEAR_END_RISK`
     {
       "type": "DIRECT_CONFLICT",
       "severity": "warning",
-      "message": "A atividade conflita com fÃ©rias da pessoa.",
+      "message": "A atividade conflita com férias da pessoa.",
       "assigneeMemberId": "uuid",
       "assigneeName": "Maria Silva",
       "unavailabilityId": "uuid",
@@ -80,7 +80,7 @@ Tipo: `NEAR_END_RISK`
     {
       "type": "NEAR_END_RISK",
       "severity": "warning",
-      "message": "A atividade termina 2 dia(s) antes do inÃ­cio de uma folga.",
+      "message": "A atividade termina 2 dia(s) antes do início de uma folga.",
       "assigneeMemberId": "uuid",
       "assigneeName": "Maria Silva",
       "unavailabilityId": "uuid",
@@ -96,33 +96,33 @@ Tipo: `NEAR_END_RISK`
 ```
 
 ## Comportamento no fluxo de UI (MVP)
-1. UsuÃ¡rio preenche atividade e seleciona responsÃ¡vel/datas.
-2. Frontend consulta validaÃ§Ã£o (ou recebe no submit) e exibe avisos.
-3. UsuÃ¡rio pode:
-   - ajustar datas/responsÃ¡vel; ou
+1. Usuário preenche atividade e seleciona responsável/datas.
+2. Frontend consulta validação (ou recebe no submit) e exibe avisos.
+3. Usuário pode:
+   - ajustar datas/responsável; ou
    - **confirmar e salvar mesmo assim**.
-4. Backend pode recalcular na persistÃªncia e registrar/retornar avisos, mas **nÃ£o deve bloquear** por R1/R2.
+4. Backend pode recalcular na persistência e registrar/retornar avisos, mas **não deve bloquear** por R1/R2.
 
 ## Erros (diferentes de aviso)
-Erros bloqueantes (validaÃ§Ã£o de dados), nÃ£o alerta de conflito:
-- datas invÃ¡lidas (`start > end`)
-- responsÃ¡vel inexistente
-- campos obrigatÃ³rios ausentes
-- configuraÃ§Ã£o `availability_risk_days` invÃ¡lida
+Erros bloqueantes (validação de dados), não alerta de conflito:
+- datas inválidas (`start > end`)
+- responsável inexistente
+- campos obrigatórios ausentes
+- configuração `availability_risk_days` inválida
 
-## Casos de teste mÃ­nimos (obrigatÃ³rios na implementaÃ§Ã£o)
+## Casos de teste mínimos (obrigatórios na implementação)
 1. **Sem conflito**: atividade termina muito antes da indisponibilidade (`gapDays > N`) -> sem avisos.
-2. **Conflito direto**: sobreposiÃ§Ã£o parcial -> `DIRECT_CONFLICT`.
-3. **Conflito direto**: atividade contÃ©m totalmente a indisponibilidade -> `DIRECT_CONFLICT`.
-4. **Risco prÃ³ximo**: `gapDays == N` -> `NEAR_END_RISK`.
-5. **Risco prÃ³ximo**: `gapDays == 0` -> `NEAR_END_RISK`.
+2. **Conflito direto**: sobreposição parcial -> `DIRECT_CONFLICT`.
+3. **Conflito direto**: atividade contém totalmente a indisponibilidade -> `DIRECT_CONFLICT`.
+4. **Risco próximo**: `gapDays == N` -> `NEAR_END_RISK`.
+5. **Risco próximo**: `gapDays == 0` -> `NEAR_END_RISK`.
 6. **Limite**: `gapDays == N + 1` -> sem aviso.
-7. **MÃºltiplos registros**: retorna todos os avisos relevantes.
-8. **Tipo folga e fÃ©rias**: ambos avaliados.
-9. **ConfiguraÃ§Ã£o alterada**: mudar `N` altera resultado.
-10. **Datas invÃ¡lidas**: retorna erro de validaÃ§Ã£o (nÃ£o aviso).
+7. **Múltiplos registros**: retorna todos os avisos relevantes.
+8. **Tipo folga e férias**: ambos avaliados.
+9. **Configuração alterada**: mudar `N` altera resultado.
+10. **Datas inválidas**: retorna erro de validação (não aviso).
 
-## Pseudo-contrato de serviÃ§o (implementaÃ§Ã£o futura)
+## Pseudo-contrato de serviço (implementação futura)
 ```ts
 type AvailabilityWarningType = 'DIRECT_CONFLICT' | 'NEAR_END_RISK';
 
@@ -155,7 +155,7 @@ interface EvaluateAvailabilityConflictsResult {
 }
 ``` 
 
-## ObservaÃ§Ãµes de implementaÃ§Ã£o
-- ComparaÃ§Ãµes devem ser feitas em data civil (dia), sem hora.
-- Ordenar avisos por severidade/tipo e data para exibiÃ§Ã£o consistente.
-- Mensagens em pt-BR; nomes tÃ©cnicos em inglÃªs.
+## Observações de implementação
+- Comparações devem ser feitas em data civil (dia), sem hora.
+- Ordenar avisos por severidade/tipo e data para exibição consistente.
+- Mensagens em pt-BR; nomes técnicos em inglês.

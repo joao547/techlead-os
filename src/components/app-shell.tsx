@@ -39,6 +39,13 @@ export function AppShell({ title, description, role, userName, userEmail, action
     .map((p) => p[0]?.toUpperCase())
     .join("");
 
+  const mobileNavItems = [
+    { href: "/", label: "Início", icon: LayoutDashboard },
+    { href: "/activities", label: "Quadro", icon: KanbanSquare },
+    { href: "/team-members", label: "Time", icon: Users },
+    ...(role === "TECH_LEAD" ? [{ href: "/admin/settings", label: "Config.", icon: Settings }] : []),
+  ];
+
   return (
     <div className="min-h-screen bg-surface text-on-surface">
       <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
@@ -107,42 +114,9 @@ export function AppShell({ title, description, role, userName, userEmail, action
             <SignOutButton />
           </div>
         </div>
-
-        <div className="border-t border-outline-variant md:hidden">
-          <nav aria-label="Navegação principal mobile" className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2">
-            {navItems.map((item) => {
-              const active = isActive(pathname, item.href) || (item.href === "/team-members" && pathname.startsWith("/unavailabilities"));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors",
-                    active ? "bg-surface-variant text-on-surface" : "text-on-surface-variant hover:bg-surface-container-low",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            {role === "TECH_LEAD" ? (
-              <Link
-                href="/admin/settings"
-                aria-current={isActive(pathname, "/admin/settings") ? "page" : undefined}
-                className={cn(
-                  "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors",
-                  isActive(pathname, "/admin/settings") ? "bg-surface-variant text-on-surface" : "text-on-surface-variant hover:bg-surface-container-low",
-                )}
-              >
-                Configurações
-              </Link>
-            ) : null}
-          </nav>
-        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8">
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-24 md:px-6 md:py-8 md:pb-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-1">
             <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">TechLead OS</p>
@@ -156,6 +130,32 @@ export function AppShell({ title, description, role, userName, userEmail, action
 
         <div className="space-y-6">{children}</div>
       </main>
+
+      <nav
+        aria-label="Navegação mobile"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur md:hidden"
+      >
+        <div className="mx-auto grid max-w-7xl" style={{ gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))` }}>
+          {mobileNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(pathname, item.href) || (item.href === "/team-members" && pathname.startsWith("/unavailabilities"));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors",
+                  active ? "text-primary bg-surface-container-low" : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
+                )}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

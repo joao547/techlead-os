@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,8 @@ import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { ACTIVITY_STATUSES, formatActivityStatus } from "@/lib/activities";
 import { buildActivityWhere, parseActivityFilters } from "@/lib/activity-filters";
+import { evaluateAvailabilityConflicts } from "@/lib/availability-conflicts";
+import { getAvailabilityRiskDays } from "@/lib/availability-service";
 import { ActivitiesBoard, type BoardActivity } from "./_components/ActivitiesBoard";
 
 type Props = {
@@ -20,6 +22,7 @@ type Props = {
     status?: string;
     from?: string;
     to?: string;
+    conflicts?: string;
   }>;
 };
 
@@ -35,25 +38,76 @@ export default async function ActivitiesPage({ searchParams }: Props) {
     from: resolvedSearchParams.from,
     to: resolvedSearchParams.to,
   });
+  const alertsOnly = resolvedSearchParams.conflicts === "1";
 
-  const [members, activities] = await Promise.all([
+  const [members, activities, unavailabilities, riskDays] = await Promise.all([
     prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
     prisma.activity.findMany({
       where: buildActivityWhere(filters),
       include: { assignee: true },
       orderBy: [{ startDate: "asc" }, { createdAt: "desc" }],
     }),
+    prisma.memberUnavailability.findMany({
+      orderBy: [{ startDate: "asc" }, { endDate: "asc" }],
+      select: { id: true, teamMemberId: true, type: true, startDate: true, endDate: true },
+    }),
+    getAvailabilityRiskDays(),
   ]);
 
-  const boardItems: BoardActivity[] = activities.map((activity) => ({
-    id: activity.id,
-    title: activity.title,
-    description: activity.description,
-    status: activity.status,
-    startDate: activity.startDate.toISOString(),
-    endDate: activity.endDate.toISOString(),
-    assigneeName: activity.assignee.name,
-  }));
+  const unavailabilitiesByMember = new Map<string, typeof unavailabilities>();
+  for (const unavailability of unavailabilities) {
+    const list = unavailabilitiesByMember.get(unavailability.teamMemberId) ?? [];
+    list.push(unavailability);
+    unavailabilitiesByMember.set(unavailability.teamMemberId, list);
+  }
+
+  const boardItems: BoardActivity[] = activities.map((activity) => {
+    const memberUnavs = unavailabilitiesByMember.get(activity.assigneeMemberId) ?? [];
+    const result = evaluateAvailabilityConflicts({
+      assigneeMemberId: activity.assigneeMemberId,
+      assigneeName: activity.assignee.name,
+      activityStartDate: activity.startDate.toISOString().slice(0, 10),
+      activityEndDate: activity.endDate.toISOString().slice(0, 10),
+      riskDays,
+      unavailabilities: memberUnavs.map((u) => ({
+        id: u.id,
+        type: u.type,
+        startDate: u.startDate.toISOString().slice(0, 10),
+        endDate: u.endDate.toISOString().slice(0, 10),
+      })),
+    });
+
+    const hasDirectConflict = result.warnings.some((w) => w.type === "DIRECT_CONFLICT");
+    const hasNearRisk = result.warnings.some((w) => w.type === "NEAR_END_RISK");
+
+    return {
+      activityNumber: activity.activityNumber,
+      id: activity.id,
+      title: activity.title,
+      description: activity.description,
+      status: activity.status,
+      startDate: activity.startDate.toISOString(),
+      endDate: activity.endDate.toISOString(),
+      assigneeMemberId: activity.assigneeMemberId,
+      assigneeName: activity.assignee.name,
+      hasDirectConflict,
+      hasNearRisk,
+      warningsCount: result.warnings.length,
+    };
+  });
+
+  const visibleItems = alertsOnly
+    ? boardItems.filter((i) => i.hasDirectConflict || i.hasNearRisk)
+    : boardItems;
+
+  const baseParams = new URLSearchParams();
+  if (filters.assigneeMemberId) baseParams.set("memberId", filters.assigneeMemberId);
+  if (filters.status) baseParams.set("status", filters.status);
+  if (filters.from) baseParams.set("from", filters.from);
+  if (filters.to) baseParams.set("to", filters.to);
+  const alertsParams = new URLSearchParams(baseParams);
+  if (!alertsOnly) alertsParams.set("conflicts", "1");
+  const alertsToggleHref = `/activities${alertsParams.toString() ? `?${alertsParams.toString()}` : ""}`;
 
   return (
     <AppShell
@@ -75,6 +129,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
           </div>
 
           <form className="grid gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto] xl:items-end" method="get">
+            {alertsOnly ? <input type="hidden" name="conflicts" value="1" /> : null}
             <div className="space-y-2">
               <Label htmlFor="memberId">Responsável</Label>
               <Select id="memberId" name="memberId" defaultValue={filters.assigneeMemberId ?? ""}>
@@ -108,7 +163,13 @@ export default async function ActivitiesPage({ searchParams }: Props) {
           </form>
         </CardHeader>
         <CardContent className="pt-0">
-          <ActivitiesBoard activities={boardItems} canManage={canManage} />
+          <ActivitiesBoard
+            activities={visibleItems}
+            canManage={canManage}
+            alertsOnly={alertsOnly}
+            alertsToggleHref={alertsToggleHref}
+            members={members.map((m) => ({ id: m.id, name: m.name, status: m.status }))}
+          />
         </CardContent>
       </Card>
     </AppShell>

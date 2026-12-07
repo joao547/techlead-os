@@ -1,11 +1,12 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarDays, Clock3, CircleAlert } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { getServerAuthSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getAvailabilityRiskDays } from "@/lib/availability-service";
-import { formatDateBr } from "@/lib/activities";
+import { evaluateAvailabilityConflicts } from "@/lib/availability-conflicts";
+import { formatActivityCode, formatDateBr } from "@/lib/activities";
 
 function toUtcDay(date: Date): number {
   return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86_400_000);
@@ -13,6 +14,10 @@ function toUtcDay(date: Date): number {
 
 function addDaysUtc(day: number, days: number): number {
   return day + days;
+}
+
+function toIsoDateUtc(date: Date): string {
+  return date.toISOString().slice(0, 10);
 }
 
 function formatShortDate(date: Date): string {
@@ -27,6 +32,31 @@ function monthLabel(date: Date): string {
 
 function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number) {
   return aStart <= bEnd && aEnd >= bStart;
+}
+
+type PendingReason = "DIRECT_CONFLICT" | "NEAR_END_RISK" | "BLOCKED";
+
+interface PendingItem {
+  activity: {
+    id: string;
+    title: string;
+    endDate: Date;
+    assignee: { name: string };
+  };
+  reason: PendingReason;
+  reasonLabel: string;
+  detail: string;
+}
+
+function reasonLabel(reason: PendingReason): string {
+  switch (reason) {
+    case "DIRECT_CONFLICT":
+      return "Conflito de agenda";
+    case "NEAR_END_RISK":
+      return "Risco próximo";
+    case "BLOCKED":
+      return "Em revisão";
+  }
 }
 
 export default async function DashboardPage() {
@@ -53,6 +83,13 @@ export default async function DashboardPage() {
     prisma.teamMember.count(),
   ]);
 
+  const unavailabilitiesByMember = new Map<string, typeof unavailabilities>();
+  for (const unavailability of unavailabilities) {
+    const list = unavailabilitiesByMember.get(unavailability.teamMemberId) ?? [];
+    list.push(unavailability);
+    unavailabilitiesByMember.set(unavailability.teamMemberId, list);
+  }
+
   const activeActivities = activities.filter((a) => a.status !== "DONE");
 
   const dueSoon = activeActivities
@@ -62,41 +99,56 @@ export default async function DashboardPage() {
     })
     .sort((a, b) => toUtcDay(a.endDate) - toUtcDay(b.endDate));
 
-  const pending = activeActivities
-    .map((activity) => {
-      const aStart = toUtcDay(activity.startDate);
-      const aEnd = toUtcDay(activity.endDate);
-      const memberUnavs = unavailabilities.filter((u) => u.teamMemberId === activity.assigneeMemberId);
-      const direct = memberUnavs.find((u) => overlaps(aStart, aEnd, toUtcDay(u.startDate), toUtcDay(u.endDate)));
-      if (direct) {
-        return {
-          activity,
-          reason: "Conflito com férias/folga",
-          detail: `${activity.assignee.name} • ${direct.type === "VACATION" ? "Férias" : "Folga"} ${formatDateBr(direct.startDate)}-${formatDateBr(direct.endDate)}`,
-        };
-      }
-      const near = memberUnavs.find((u) => {
-        const gap = toUtcDay(u.startDate) - aEnd;
-        return gap >= 0 && gap <= riskDays;
+  const pending: PendingItem[] = [];
+  for (const activity of activeActivities) {
+    const memberUnavs = unavailabilitiesByMember.get(activity.assigneeMemberId) ?? [];
+    const conflictResult = evaluateAvailabilityConflicts({
+      assigneeMemberId: activity.assigneeMemberId,
+      assigneeName: activity.assignee.name,
+      activityStartDate: toIsoDateUtc(activity.startDate),
+      activityEndDate: toIsoDateUtc(activity.endDate),
+      riskDays,
+      unavailabilities: memberUnavs.map((u) => ({
+        id: u.id,
+        type: u.type,
+        startDate: toIsoDateUtc(u.startDate),
+        endDate: toIsoDateUtc(u.endDate),
+      })),
+    });
+
+    const direct = conflictResult.warnings.find((w) => w.type === "DIRECT_CONFLICT");
+    if (direct) {
+      pending.push({
+        activity,
+        reason: "DIRECT_CONFLICT",
+        reasonLabel: reasonLabel("DIRECT_CONFLICT"),
+        detail: `${activity.assignee.name} · ${direct.message}`,
       });
-      if (near) {
-        const gap = toUtcDay(near.startDate) - aEnd;
-        return {
-          activity,
-          reason: "Risco próximo de férias",
-          detail: `${activity.assignee.name} • começa em ${gap} dia(s) após o prazo`,
-        };
-      }
-      if (activity.status === "BLOCKED") {
-        return {
-          activity,
-          reason: "Em revisão / pendência",
-          detail: `${activity.assignee.name} • atividade marcada como em revisão`,
-        };
-      }
-      return null;
-    })
-    .filter((v): v is NonNullable<typeof v> => Boolean(v));
+      continue;
+    }
+
+    const near = conflictResult.warnings.find((w) => w.type === "NEAR_END_RISK");
+    if (near) {
+      pending.push({
+        activity,
+        reason: "NEAR_END_RISK",
+        reasonLabel: reasonLabel("NEAR_END_RISK"),
+        detail: `${activity.assignee.name} · ${near.message}`,
+      });
+      continue;
+    }
+
+    if (activity.status === "BLOCKED") {
+      pending.push({
+        activity,
+        reason: "BLOCKED",
+        reasonLabel: reasonLabel("BLOCKED"),
+        detail: `${activity.assignee.name} · Atividade marcada como em revisão.`,
+      });
+    }
+  }
+
+  const agendaConflictCount = pending.filter((p) => p.reason === "DIRECT_CONFLICT" || p.reason === "NEAR_END_RISK").length;
 
   const upcomingVacations = unavailabilities
     .filter((u) => {
@@ -123,14 +175,14 @@ export default async function DashboardPage() {
         <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1">
           <span className="text-[11px] font-semibold tracking-[0.4px] text-on-surface-variant">Perto do prazo</span>
           <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{dueSoon.length}</span>
-          <span className="text-[13px] leading-5 text-on-surface-variant">Atividades vencem nos próximos 7 dias</span>
+          <span className="text-[13px] leading-5 text-on-surface-variant">Atividades com prazo nos próximos 7 dias</span>
         </article>
 
         <article className="rounded-md border border-warning bg-surface-container-lowest p-5 flex flex-col gap-1">
           <span className="text-[11px] font-semibold tracking-[0.4px] text-on-warning-container">Com pendências</span>
           <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{pending.length}</span>
           <span className="text-[13px] leading-5 text-on-warning-container">
-            {pending.filter((p) => p.reason.includes("Conflito") || p.reason.includes("Risco")).length} com conflito de agenda
+            {agendaConflictCount} com conflito/risco de agenda
           </span>
         </article>
 
@@ -158,12 +210,12 @@ export default async function DashboardPage() {
           </header>
           <div className="flex flex-col gap-3">
             {dueSoon.length === 0 ? (
-              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">Nenhuma atividade vencendo nos próximos 7 dias.</p>
+              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">Nenhuma atividade com prazo nos próximos 7 dias.</p>
             ) : dueSoon.slice(0, 5).map((activity) => (
               <Link key={activity.id} href={`/activities/${activity.id}`} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4 hover:border-primary transition-colors">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">#{activity.id.slice(0, 6).toUpperCase()}</span>
+                    <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{formatActivityCode(activity.activityNumber)}</span>
                     <span className="text-[14px] font-semibold text-on-surface truncate">{activity.title}</span>
                   </div>
                   <p className="mt-1 text-[13px] text-on-surface-variant truncate">{activity.assignee.name}</p>
@@ -182,6 +234,7 @@ export default async function DashboardPage() {
             </div>
             <span className="rounded-full bg-warning-container px-2 py-0.5 text-[11px] font-semibold text-on-warning-container">{pending.length} itens</span>
           </header>
+          <p className="text-[12px] text-on-surface-variant">Critério: conflito direto, risco próximo de indisponibilidade ou atividade em revisão.</p>
           <div className="flex flex-col gap-3">
             {pending.length === 0 ? (
               <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">Nenhuma pendência identificada.</p>
@@ -192,7 +245,7 @@ export default async function DashboardPage() {
                     <p className="text-[14px] font-semibold text-on-surface">{item.activity.title}</p>
                     <p className="mt-1 text-[13px] text-on-surface-variant">{item.detail}</p>
                   </div>
-                  <span className="shrink-0 rounded bg-warning-container px-2 py-1 text-[11px] font-semibold text-on-warning-container">{item.reason}</span>
+                  <span className="shrink-0 rounded bg-warning-container px-2 py-1 text-[11px] font-semibold text-on-warning-container">{item.reasonLabel}</span>
                 </div>
               </Link>
             ))}
@@ -218,7 +271,7 @@ export default async function DashboardPage() {
                   <div>
                     <p className="text-[14px] font-semibold text-on-surface">{u.teamMember.name}</p>
                     <p className="mt-1 text-[13px] text-on-surface-variant">
-                      {u.type === "VACATION" ? "Férias" : "Folga"} • {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}
+                      {u.type === "VACATION" ? "Férias" : "Folga"} · {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}
                     </p>
                   </div>
                   <span className="shrink-0 rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface tabular-nums">
@@ -245,7 +298,7 @@ export default async function DashboardPage() {
               <div key={u.id} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4">
                 <div>
                   <p className="text-[14px] font-semibold text-on-surface">{u.teamMember.name}</p>
-                  <p className="mt-1 text-[13px] text-on-surface-variant">{u.type === "VACATION" ? "Férias" : "Folga"} • {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}</p>
+                  <p className="mt-1 text-[13px] text-on-surface-variant">{u.type === "VACATION" ? "Férias" : "Folga"} · {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}</p>
                 </div>
                 <span className="shrink-0 rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
                   {formatShortDate(u.startDate)} - {formatShortDate(u.endDate)}
@@ -259,4 +312,3 @@ export default async function DashboardPage() {
     </AppShell>
   );
 }
-

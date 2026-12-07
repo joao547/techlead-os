@@ -4,6 +4,10 @@ import { isValidDateRange, normalizeRequiredText } from "@/lib/validators";
 export const ACTIVITY_STATUSES = ["PLANNED", "IN_PROGRESS", "BLOCKED", "DONE"] as const;
 export type ActivityStatusValue = (typeof ACTIVITY_STATUSES)[number];
 
+export function formatActivityCode(activityNumber: number): string {
+  return `TL-${activityNumber}`;
+}
+
 export const activityInputSchema = z
   .object({
     title: z.string().trim().min(1, "Título é obrigatório.").max(160, "Título muito longo."),

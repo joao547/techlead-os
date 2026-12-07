@@ -10,7 +10,9 @@ import { prisma } from "@/lib/prisma";
 import { UnavailabilityForm } from "../_components/UnavailabilityForm";
 import { createUnavailabilityAction } from "../actions";
 
-export default async function NewUnavailabilityPage() {
+type Props = { searchParams?: Promise<{ teamMemberId?: string }> };
+
+export default async function NewUnavailabilityPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
   try {
@@ -19,7 +21,9 @@ export default async function NewUnavailabilityPage() {
     redirect("/forbidden");
   }
 
+  const sp = (await searchParams) ?? {};
   const teamMembers = await prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] });
+  const preselectedMemberId = teamMembers.some((m) => m.id === sp.teamMemberId) ? sp.teamMemberId : undefined;
 
   return (
     <AppShell
@@ -44,7 +48,12 @@ export default async function NewUnavailabilityPage() {
             </div>
           </CardHeader>
           <CardContent className="p-6">
-            <UnavailabilityForm action={createUnavailabilityAction} submitLabel="Criar indisponibilidade" teamMembers={teamMembers} />
+            <UnavailabilityForm
+              action={createUnavailabilityAction}
+              submitLabel="Criar indisponibilidade"
+              teamMembers={teamMembers}
+              defaultValues={preselectedMemberId ? { teamMemberId: preselectedMemberId, type: "DAY_OFF", startDate: "", endDate: "", note: "" } : undefined}
+            />
           </CardContent>
         </Card>
       </div>

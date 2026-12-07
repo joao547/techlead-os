@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from "vitest";
-import { formatActivityStatus, parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
+import { formatActivityCode, formatActivityStatus, parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
 
 const valid = {
   title: "  Revisar   PR  ",
@@ -44,5 +44,10 @@ describe("activity validation", () => {
     expect(formatActivityStatus("BLOCKED")).toBe("Em revisão");
     expect(formatActivityStatus("DONE")).toBe("Concluído");
     expect(toDateOnlyUtc("2026-12-10").toISOString()).toBe("2026-12-10T00:00:00.000Z");
+  });
+
+  it("formats activity human code as TL-<n>", () => {
+    expect(formatActivityCode(1)).toBe("TL-1");
+    expect(formatActivityCode(108)).toBe("TL-108");
   });
 });

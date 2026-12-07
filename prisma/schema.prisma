@@ -80,6 +80,7 @@ model MemberUnavailability {
 
 model Activity {
   id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  activityNumber   Int            @unique @default(autoincrement()) @map("activity_number")
   title            String
   description      String?
   assigneeMemberId String         @map("assignee_member_id") @db.Uuid

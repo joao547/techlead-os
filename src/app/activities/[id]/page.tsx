@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, Pencil, UserRound } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getServerAuthSession } from "@/lib/auth";
 import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
-import { formatActivityStatus, formatDateBr } from "@/lib/activities";
+import { formatActivityCode, formatActivityStatus, formatDateBr } from "@/lib/activities";
 import { evaluateActivityAssignmentConflicts } from "@/lib/availability-service";
 
 type Props = { params: Promise<{ id: string }> };

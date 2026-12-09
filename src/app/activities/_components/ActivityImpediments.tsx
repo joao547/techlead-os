@@ -21,12 +21,19 @@ type ImpedimentItem = {
   resolvedByName?: string | null;
 };
 
+type ResolveAction = (
+  activityId: string,
+  impedimentId: string,
+  state: ImpedimentActionState,
+  formData: FormData,
+) => Promise<ImpedimentActionState>;
+
 type Props = {
   activityId: string;
   canManage: boolean;
   impediments: ImpedimentItem[];
   createAction: (state: ImpedimentActionState, formData: FormData) => Promise<ImpedimentActionState>;
-  resolveActionFactory: (impedimentId: string) => (state: ImpedimentActionState, formData: FormData) => Promise<ImpedimentActionState>;
+  resolveAction: ResolveAction;
 };
 
 const initialState: ImpedimentActionState = { ok: true };
@@ -57,16 +64,19 @@ function CreateImpedimentForm({ action }: { action: Props["createAction"] }) {
 function ResolveImpedimentForm({
   action,
   onCancel,
+  impedimentId,
 }: {
   action: (state: ImpedimentActionState, formData: FormData) => Promise<ImpedimentActionState>;
   onCancel: () => void;
+  impedimentId: string;
 }) {
   const [state, formAction] = useFormState(action, initialState);
+  const fieldId = `resolution-${impedimentId}`;
   return (
     <form action={formAction} className="mt-3 space-y-3 rounded-md border border-outline-variant bg-surface-container-lowest p-3">
       <div className="space-y-2">
-        <Label htmlFor={`resolution-${action.name || "res"}`}>Como o impedimento foi resolvido?</Label>
-        <Textarea name="resolution" required maxLength={1000} placeholder="Descreva como o impedimento foi resolvido..." />
+        <Label htmlFor={fieldId}>Como o impedimento foi resolvido?</Label>
+        <Textarea id={fieldId} name="resolution" required maxLength={1000} placeholder="Descreva como o impedimento foi resolvido..." />
         {state.fieldErrors?.resolution ? <p className="text-[13px] text-error">{state.fieldErrors.resolution}</p> : null}
       </div>
       {!state.ok && state.message ? <Alert variant="destructive"><AlertDescription>{state.message}</AlertDescription></Alert> : null}
@@ -78,7 +88,7 @@ function ResolveImpedimentForm({
   );
 }
 
-export function ActivityImpediments({ canManage, impediments, createAction, resolveActionFactory }: Props) {
+export function ActivityImpediments({ activityId, canManage, impediments, createAction, resolveAction }: Props) {
   const [openResolveId, setOpenResolveId] = useState<string | null>(null);
   const openItems = impediments.filter((i) => !i.isResolved);
   const resolvedItems = impediments.filter((i) => i.isResolved);
@@ -109,18 +119,30 @@ export function ActivityImpediments({ canManage, impediments, createAction, reso
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <Badge variant="warning">Aberto</Badge>
-                        <span className="text-[12px] text-on-surface-variant">Registrado em {item.createdAt}{item.createdByName ? ` por ${item.createdByName}` : ""}</span>
+                        <span className="text-[12px] text-on-surface-variant">
+                          Registrado em {item.createdAt}{item.createdByName ? ` por ${item.createdByName}` : ""}
+                        </span>
                       </div>
                       <p className="text-[14px] text-on-surface whitespace-pre-wrap">{item.reason}</p>
                     </div>
                     {canManage ? (
-                      <Button type="button" variant="outline" size="sm" onClick={() => setOpenResolveId((cur) => (cur === item.id ? null : item.id))}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setOpenResolveId((cur) => (cur === item.id ? null : item.id))}
+                      >
                         {openResolveId === item.id ? "Fechar" : "Resolver"}
                       </Button>
                     ) : null}
                   </div>
                   {canManage && openResolveId === item.id ? (
-                    <ResolveImpedimentForm action={resolveActionFactory(item.id)} onCancel={() => setOpenResolveId(null)} />
+                    <ResolveImpedimentForm
+                      key={item.id}
+                      impedimentId={item.id}
+                      action={resolveAction.bind(null, activityId, item.id)}
+                      onCancel={() => setOpenResolveId(null)}
+                    />
                   ) : null}
                 </li>
               ))}
@@ -138,10 +160,16 @@ export function ActivityImpediments({ canManage, impediments, createAction, reso
                 <li key={item.id} className="rounded-md border border-outline-variant bg-surface-container-low p-4">
                   <div className="flex items-center gap-2">
                     <Badge variant="success">Resolvido</Badge>
-                    <span className="text-[12px] text-on-surface-variant">Resolvido em {item.resolvedAt ?? "-"}{item.resolvedByName ? ` por ${item.resolvedByName}` : ""}</span>
+                    <span className="text-[12px] text-on-surface-variant">
+                      Resolvido em {item.resolvedAt ?? "-"}{item.resolvedByName ? ` por ${item.resolvedByName}` : ""}
+                    </span>
                   </div>
-                  <p className="mt-2 text-[13px] text-on-surface-variant"><span className="font-semibold text-on-surface">Justificativa:</span> {item.reason}</p>
-                  <p className="mt-1 text-[13px] text-on-surface-variant"><span className="font-semibold text-on-surface">Resolução:</span> {item.resolution}</p>
+                  <p className="mt-2 text-[13px] text-on-surface-variant">
+                    <span className="font-semibold text-on-surface">Justificativa:</span> {item.reason}
+                  </p>
+                  <p className="mt-1 text-[13px] text-on-surface-variant">
+                    <span className="font-semibold text-on-surface">Resolução:</span> {item.resolution}
+                  </p>
                 </li>
               ))}
             </ul>

@@ -62,7 +62,6 @@ export default async function ActivityDetailPage({ params }: Props) {
   });
 
   const createAction = createImpedimentAction.bind(null, activity.id);
-  const resolveActionFactory = (impedimentId: string) => resolveImpedimentAction.bind(null, activity.id, impedimentId);
   const impediments = activity.impediments.map((item) => ({
     id: item.id,
     reason: item.reason,
@@ -165,7 +164,7 @@ export default async function ActivityDetailPage({ params }: Props) {
           canManage={canManage}
           impediments={impediments}
           createAction={createAction}
-          resolveActionFactory={resolveActionFactory}
+          resolveAction={resolveImpedimentAction}
         />
       </div>
     </AppShell>

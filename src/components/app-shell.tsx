@@ -110,7 +110,6 @@ export function AppShell({ title, description, role, userName, userEmail, action
             <div className="lg:hidden">
               <Badge variant={role === "TECH_LEAD" ? "default" : "secondary"}>{roleLabel}</Badge>
             </div>
-            {actions}
             <SignOutButton />
           </div>
         </div>

@@ -6,10 +6,12 @@
                     "dev":  "next dev",
                     "build":  "next build",
                     "start":  "next start",
+                    "postinstall":  "prisma generate",
                     "test":  "vitest run",
                     "test:watch":  "vitest",
                     "prisma:generate":  "prisma generate",
                     "prisma:migrate":  "prisma migrate dev",
+                    "prisma:migrate:deploy":  "prisma migrate deploy",
                     "prisma:seed":  "prisma db seed"
                 },
     "dependencies":  {

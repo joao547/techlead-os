@@ -10,6 +10,8 @@ import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { formatActivityCode, formatActivityStatus, formatDateBr } from "@/lib/activities";
 import { evaluateActivityAssignmentConflicts } from "@/lib/availability-service";
+import { ActivityImpediments } from "../_components/ActivityImpediments";
+import { createImpedimentAction, resolveImpedimentAction } from "../impediment-actions";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -22,6 +24,17 @@ function statusBadgeVariant(status: "PLANNED" | "IN_PROGRESS" | "BLOCKED" | "DON
   }
 }
 
+function formatDateTimeBr(date: Date): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export default async function ActivityDetailPage({ params }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
@@ -29,7 +42,13 @@ export default async function ActivityDetailPage({ params }: Props) {
   const { id } = await params;
   const activity = await prisma.activity.findUnique({
     where: { id },
-    include: { assignee: true },
+    include: {
+      assignee: true,
+      impediments: {
+        include: { createdByUser: { select: { name: true } }, resolvedByUser: { select: { name: true } } },
+        orderBy: [{ isResolved: "asc" }, { createdAt: "desc" }],
+      },
+    },
   });
   if (!activity) notFound();
 
@@ -42,10 +61,23 @@ export default async function ActivityDetailPage({ params }: Props) {
     activityId: activity.id,
   });
 
+  const createAction = createImpedimentAction.bind(null, activity.id);
+  const resolveActionFactory = (impedimentId: string) => resolveImpedimentAction.bind(null, activity.id, impedimentId);
+  const impediments = activity.impediments.map((item) => ({
+    id: item.id,
+    reason: item.reason,
+    resolution: item.resolution,
+    isResolved: item.isResolved,
+    createdAt: formatDateTimeBr(item.createdAt),
+    resolvedAt: item.resolvedAt ? formatDateTimeBr(item.resolvedAt) : null,
+    createdByName: item.createdByUser?.name ?? null,
+    resolvedByName: item.resolvedByUser?.name ?? null,
+  }));
+
   return (
     <AppShell
       title="Detalhes da atividade"
-      description="Visualize o contexto da atividade, responsável e possíveis conflitos de agenda."
+      description="Visualize o contexto da atividade, responsável, impedimentos e possíveis conflitos de agenda."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -81,7 +113,7 @@ export default async function ActivityDetailPage({ params }: Props) {
             <CardHeader className="border-b border-outline-variant">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[12px] font-medium text-on-surface-variant">#{activity.id.slice(0, 8).toUpperCase()}</p>
+                  <p className="font-mono text-[12px] font-medium text-on-surface-variant">{formatActivityCode(activity.activityNumber)}</p>
                   <CardTitle className="mt-1 font-display text-[24px] leading-8 tracking-[-0.25px]">{activity.title}</CardTitle>
                   <CardDescription className="mt-1">Detalhes e observações da atividade.</CardDescription>
                 </div>
@@ -127,6 +159,14 @@ export default async function ActivityDetailPage({ params }: Props) {
             </CardContent>
           </Card>
         </div>
+
+        <ActivityImpediments
+          activityId={activity.id}
+          canManage={canManage}
+          impediments={impediments}
+          createAction={createAction}
+          resolveActionFactory={resolveActionFactory}
+        />
       </div>
     </AppShell>
   );

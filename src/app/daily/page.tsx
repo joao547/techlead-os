@@ -27,20 +27,39 @@ function todayIsoUtc() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function MetricCard({ label, value, hint, icon: Icon }: { label: string; value: string; hint: string; icon: typeof CalendarDays }) {
+function MetricCard({ label, value, hint, icon: Icon, tone = "default" }: { label: string; value: string; hint: string; icon: typeof CalendarDays; tone?: "default" | "warning" }) {
   return (
-    <Card className="border-outline-variant bg-surface-container-lowest">
+    <Card className={tone === "warning" ? "border-warning/50 bg-surface-container-lowest" : "border-outline-variant bg-surface-container-lowest"}>
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
-        <CardDescription className="text-[13px] font-semibold text-on-surface-variant">{label}</CardDescription>
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-surface-container-low text-primary">
+        <CardDescription className={tone === "warning" ? "text-[13px] font-semibold text-on-warning-container" : "text-[13px] font-semibold text-on-surface-variant"}>{label}</CardDescription>
+        <span className={tone === "warning" ? "inline-flex h-8 w-8 items-center justify-center rounded-md bg-warning-container text-warning" : "inline-flex h-8 w-8 items-center justify-center rounded-md bg-surface-container-low text-primary"}>
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
       </CardHeader>
       <CardContent>
         <p className="font-display text-[32px] font-bold leading-10 tracking-[-0.5px] text-on-surface">{value}</p>
-        <p className="mt-2 text-[13px] leading-5 text-on-surface-variant">{hint}</p>
+        <p className={tone === "warning" ? "mt-2 text-[13px] leading-5 text-on-warning-container" : "mt-2 text-[13px] leading-5 text-on-surface-variant"}>{hint}</p>
       </CardContent>
     </Card>
+  );
+}
+
+function BulletText({ text, empty }: { text: string | null | undefined; empty: string }) {
+  const items = (text ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*[-*•]\s+/, "").trim())
+    .filter(Boolean);
+  if (items.length === 0) return <p className="mt-1 text-sm text-on-surface-variant">{empty}</p>;
+  if (items.length === 1) return <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{items[0]}</p>;
+  return (
+    <ul className="mt-2 space-y-1.5">
+      {items.map((item, idx) => (
+        <li key={`${idx}-${item.slice(0, 20)}`} className="flex items-start gap-2 text-sm text-on-surface">
+          <span className="mt-[2px] text-on-surface-variant">•</span>
+          <span className="min-w-0 break-words">{item}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -149,29 +168,39 @@ export default async function DailyPage({ searchParams }: Props) {
 
   return (
     <AppShell
-      title="Daily"
-      description="Acompanhe o que foi feito, o que será feito e os impedimentos do time."
+      title="Daily do time"
+      description="Acompanhe o andamento diário, bloqueios reportados e participação em dias úteis (seg a sex)."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={canManage ? <Button asChild><Link href="/daily/new">Nova daily</Link></Button> : undefined}
+      actions={canManage ? <Button asChild><Link href="/daily/new">Registrar daily</Link></Button> : undefined}
     >
       <div className="grid gap-4 md:grid-cols-3">
-        <MetricCard label="Dailies registradas hoje" value={String(todayEntries.length)} hint={isBusinessDay(today) ? `Registros em ${formatDateBr(toDateOnlyUtc(today))}.` : "Hoje não é dia útil."} icon={MessageSquareText} />
-        <MetricCard label="Pessoas com impedimento hoje" value={String(todayImpediments.length)} hint="Registros de hoje com impedimento preenchido." icon={AlertTriangle} />
+        <MetricCard label="Dailies registradas hoje" value={String(todayEntries.length)} hint={isBusinessDay(today) ? `De ${activeMembersCount} membro(s) ativo(s) em ${formatDateBr(toDateOnlyUtc(today))}.` : "Hoje não é dia útil."} icon={MessageSquareText} />
+        <MetricCard label="Pessoas com impedimento hoje" value={String(todayImpediments.length)} hint="Bloqueios reportados na data de hoje." icon={AlertTriangle} tone="warning" />
         <MetricCard label="Participação da semana" value={`${Math.min(participation, 999)}%`} hint={`${weekEntries.length} registro(s) em ${activeMembersCount} membro(s) ativo(s) x ${businessDaysElapsed} dia(s) útil(is).`} icon={CalendarDays} />
       </div>
 
-      <Card>
+      {selectedDayImpediments.length > 0 ? (
+        <div role="status" className="flex items-start gap-3 rounded-md border border-warning/50 bg-warning-container/30 p-4 text-on-warning-container">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+          <p className="text-sm">
+            <span className="font-semibold">Impedimentos em {formatDateBr(toDateOnlyUtc(selectedDate))}:</span>{" "}
+            {selectedDayImpediments.map((e) => `${e.teamMember.name}`).join(", ")}.
+          </p>
+        </div>
+      ) : null}
+
+      <Card className="border-outline-variant bg-surface-container-lowest">
         <CardHeader className="border-b border-outline-variant">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <CardTitle>Registros da daily</CardTitle>
               <CardDescription>Visualize por dia ou por pessoa. Apenas dias úteis (segunda a sexta).</CardDescription>
             </div>
-            <div className="flex items-center gap-2">
-              <Button asChild variant={view === "day" ? "default" : "outline"} size="sm"><Link href={dayViewHref}>Por dia</Link></Button>
-              <Button asChild variant={view === "person" ? "default" : "outline"} size="sm"><Link href={personViewHref}>Por pessoa</Link></Button>
+            <div className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container-low p-1">
+              <Button asChild variant={view === "day" ? "secondary" : "ghost"} size="sm"><Link href={dayViewHref}>Visão por dia</Link></Button>
+              <Button asChild variant={view === "person" ? "secondary" : "ghost"} size="sm"><Link href={personViewHref}>Visão por pessoa</Link></Button>
             </div>
           </div>
         </CardHeader>
@@ -183,10 +212,10 @@ export default async function DailyPage({ searchParams }: Props) {
               <Input id="date" name="date" type="date" defaultValue={selectedDate} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="memberId">Pessoa</Label>
+              <Label htmlFor="memberId">Membro</Label>
               {canManage ? (
                 <Select id="memberId" name="memberId" defaultValue={selectedMemberId}>
-                  <option value="">Todas as pessoas</option>
+                  <option value="">Todos os membros</option>
                   {members.map((m) => (
                     <option key={m.id} value={m.id}>{m.name}{m.status === "INACTIVE" ? " (Inativo)" : ""}</option>
                   ))}
@@ -205,7 +234,7 @@ export default async function DailyPage({ searchParams }: Props) {
           {view === "day" ? (
             <div className="space-y-4">
               <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3">
-                <p className="text-sm font-medium text-on-surface">Impedimentos no dia {formatDateBr(toDateOnlyUtc(selectedDate))}</p>
+                <p className="text-sm font-medium text-on-surface">Resumo de impedimentos — {formatDateBr(toDateOnlyUtc(selectedDate))}</p>
                 {selectedDayImpediments.length === 0 ? (
                   <p className="mt-1 text-sm text-on-surface-variant">Nenhum impedimento registrado neste dia.</p>
                 ) : (
@@ -219,45 +248,53 @@ export default async function DailyPage({ searchParams }: Props) {
 
               {dayEntries.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
-                  <p className="text-sm font-medium text-on-surface">Nenhuma daily encontrada para este filtro.</p>
-                  <p className="mt-1 text-sm text-on-surface-variant">{canManage ? "Crie um novo registro para iniciar o acompanhamento." : "Quando houver registro, ele aparecerá aqui."}</p>
+                  <p className="text-sm font-medium text-on-surface">Nenhuma daily encontrada para os filtros selecionados.</p>
+                  <p className="mt-1 text-sm text-on-surface-variant">{canManage ? "Registre a daily do time para iniciar o acompanhamento." : "Quando houver registro, ele aparecerá aqui."}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {dayEntries.map((entry) => (
-                    <Card key={entry.id} className="border-outline-variant bg-surface-container-lowest">
-                      <CardHeader className="pb-3">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
+                  {dayEntries.map((entry) => {
+                    const hasImp = hasImpedimentText(entry.impediments);
+                    return (
+                      <Card key={entry.id} className={hasImp ? "border-warning/50 bg-surface-container-lowest" : "border-outline-variant bg-surface-container-lowest"}>
+                        <CardHeader className="pb-3">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="flex items-start gap-3">
+                              <span className={hasImp ? "mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-warning-container text-on-warning-container text-xs font-semibold" : "mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant text-xs font-semibold"}>
+                                {entry.teamMember.name.split(/\s+/).slice(0,2).map((p)=>p[0]?.toUpperCase()).join("")}
+                              </span>
+                              <div>
+                                <CardTitle className="text-[18px] flex items-center gap-2"><UserRound className="h-4 w-4 text-primary" />{entry.teamMember.name}</CardTitle>
+                                <CardDescription>{entry.teamMember.roleTitle} • {formatDateBr(entry.date)}</CardDescription>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {hasImp ? <Badge variant="warning">Com impedimento</Badge> : <Badge variant="secondary">Sem impedimento</Badge>}
+                              {canManage ? <Button asChild variant="outline" size="sm"><Link href={`/daily/${entry.id}/edit`}>Editar</Link></Button> : null}
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="grid gap-4 md:grid-cols-2">
                           <div>
-                            <CardTitle className="text-[18px] flex items-center gap-2"><UserRound className="h-4 w-4 text-primary" />{entry.teamMember.name}</CardTitle>
-                            <CardDescription>{entry.teamMember.roleTitle} • {formatDateBr(entry.date)}</CardDescription>
+                            <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">O que fiz ontem</p>
+                            <BulletText text={entry.yesterday} empty="Sem registro." />
                           </div>
-                          <div className="flex items-center gap-2">
-                            {hasImpedimentText(entry.impediments) ? <Badge variant="warning">Com impedimento</Badge> : <Badge variant="secondary">Sem impedimento</Badge>}
-                            {canManage ? <Button asChild variant="outline" size="sm"><Link href={`/daily/${entry.id}/edit`}>Editar</Link></Button> : null}
+                          <div>
+                            <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">O que vou fazer hoje</p>
+                            <BulletText text={entry.today} empty="Sem registro." />
                           </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="grid gap-4 md:grid-cols-2">
-                        <div>
-                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">O que fiz ontem</p>
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.yesterday}</p>
-                        </div>
-                        <div>
-                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">O que vou fazer hoje</p>
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.today}</p>
-                        </div>
-                        <div>
-                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Impedimentos</p>
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.impediments?.trim() || "Nenhum impedimento informado."}</p>
-                        </div>
-                        <div>
-                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observações</p>
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.notes?.trim() || "Sem observações."}</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                          <div className={hasImp ? "rounded-md bg-warning-container/20 p-3 md:col-span-1" : ""}>
+                            <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Impedimentos</p>
+                            <BulletText text={entry.impediments} empty="Nenhum impedimento informado." />
+                          </div>
+                          <div>
+                            <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observações</p>
+                            <BulletText text={entry.notes} empty="Sem observações." />
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
                 </div>
               )}
             </div>

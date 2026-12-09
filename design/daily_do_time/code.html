@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily do Time — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+          </div>
+
+          <nav aria-label="Navegacao principal" class="flex items-center gap-sm">
+            <a href="../dashboard/Dashboard.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Inicio</span>
+            </a>
+            <a href="../kanban-board/QuadroDeAtividades.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quadro de atividades</span>
+            </a>
+            <a href="#daily" aria-current="page" class="px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Daily</span>
+            </a>
+            <a href="../team-members/CadastroDeMembros.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Time e ferias</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <button id="btn-new-daily" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Registrar daily</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-xl flex flex-col gap-lg">
+
+      <!-- Page Header & Role Preview Switcher -->
+      <section class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Daily do time</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Acompanhe o andamento diario, bloqueios reportados e participacao em dias uteis (seg a sex).</p>
+        </div>
+
+        <div class="flex items-center gap-sm bg-surface-container-low border border-outline-variant rounded-md p-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-sm">Visao:</span>
+          <button id="role-tl" type="button" class="px-md py-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tech Lead</span>
+          </button>
+          <button id="role-dev" type="button" class="px-md py-xs rounded text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Desenvolvedor (Rafael)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Metrics Cards (Option A — No Charts) -->
+      <section aria-label="Metricas da daily" class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Dailies registradas hoje</span>
+          <span id="metric-today-count" data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">4</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">De 5 membros ativos no time</span>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-warning rounded-md p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">Pessoas com impedimento hoje</span>
+          <span id="metric-impediments-count" data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">2</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container">Bloqueios reportados na data selecionada</span>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Participacao da semana</span>
+          <span id="metric-week-participation" data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">80%</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Registros em dias uteis / membros ativos esperados</span>
+        </article>
+      </section>
+
+      <!-- Impediment Summary Strip for Selected Day -->
+      <div id="daily-impediment-strip" role="alert" data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="flex flex-wrap items-center justify-between gap-md p-md rounded-md bg-warning-container text-on-warning-container border border-warning">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">warning</span>
+          <span id="daily-impediment-summary" data-design-text-token="body-md" class="font-body text-body-md">Impedimentos em 08/12: Rafael Costa (credenciais OAuth) e Bruno Mendes (acesso staging).</span>
+        </div>
+      </div>
+
+      <!-- Controls Bar: View Mode (Por Dia / Por Pessoa) + Filters -->
+      <section class="flex flex-wrap items-center justify-between gap-md bg-surface-container-lowest border border-outline-variant rounded-md p-md">
+        <div class="flex items-center gap-sm">
+          <button id="view-by-day" type="button" class="px-md py-xs rounded bg-surface-variant text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Visao por dia</span>
+          </button>
+          <button id="view-by-member" type="button" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Visao por pessoa</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-md">
+          <div id="date-filter-wrap" class="flex items-center gap-sm">
+            <label for="filter-date" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Data:</label>
+            <input id="filter-date" type="date" value="2026-12-08" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-xs focus:border-primary focus:ring-primary">
+          </div>
+
+          <div id="member-filter-wrap" class="flex items-center gap-sm">
+            <label for="filter-member" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Membro:</label>
+            <select id="filter-member" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-sm px-md py-xs focus:border-primary focus:ring-primary">
+              <option value="all">Todos os membros</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Daily Entries List -->
+      <section id="daily-list" class="flex flex-col gap-md"></section>
+
+    </main>
+  </div>
+
+  <!-- Modal: Registrar / Editar Daily (Tech Lead only) -->
+  <dialog id="daily-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="daily-modal-title" class="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg p-xl w-full max-w-xl backdrop:bg-inverse-surface/40">
+    <header class="flex items-start justify-between gap-md mb-lg">
+      <div>
+        <h2 id="daily-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Registrar daily</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Permitido 1 registro por pessoa em dias uteis (segunda a sexta).</p>
+      </div>
+      <button id="btn-close-modal" type="button" aria-label="Fechar janela" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="daily-form" class="flex flex-col gap-md">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="form-date" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Data da daily</label>
+          <input id="form-date" type="date" required value="2026-12-08" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="form-member" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Membro do time</label>
+          <select id="form-member" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary"></select>
+        </div>
+      </div>
+
+      <!-- Validation Error Banner (Weekend or Duplicate) -->
+      <div id="form-error-banner" role="alert" class="hidden items-start gap-sm p-md rounded-md bg-error-container text-on-error-container border border-error">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+        <span id="form-error-msg" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="form-yesterday" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">O que fiz ontem *</label>
+        <textarea id="form-yesterday" rows="2" required placeholder="Resumo das entregas de ontem" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary"></textarea>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="form-today" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">O que vou fazer hoje *</label>
+        <textarea id="form-today" rows="2" required placeholder="Foco principal de hoje" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary"></textarea>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="form-impediments" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Impedimentos / bloqueios (opcional)</label>
+        <input id="form-impediments" type="text" placeholder="Ex: Aguardando acesso ao ambiente" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="form-notes" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Observacoes (opcional)</label>
+        <input id="form-notes" type="text" placeholder="Notas adicionais da reuniao" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+      </div>
+
+      <footer class="flex items-center justify-end gap-sm pt-sm">
+        <button id="btn-cancel-modal" type="button" class="px-lg py-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancelar</span>
+        </button>
+        <button id="btn-submit-daily" type="submit" class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Salvar daily</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const members = [
+      { id: 'rc', name: 'Rafael Costa', role: 'Backend Senior', initials: 'RC' },
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', initials: 'MS' },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', initials: 'LA' },
+      { id: 'cf', name: 'Camila Ferreira', role: 'Fullstack', initials: 'CF' },
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', initials: 'BM' }
+    ];
+
+    let dailies = [
+      { id: 'd1', date: '2026-12-08', teamMemberId: 'rc', yesterday: 'Finalizei o contrato da API de faturas (TL-101).', today: 'Iniciar migracao OAuth2 do portal (TL-104).', impediments: 'Aguardando credenciais do provedor OAuth externo.', notes: 'Alinhado com seguranca.' },
+      { id: 'd2', date: '2026-12-08', teamMemberId: 'ms', yesterday: 'Code review dos endpoints de checkout.', today: 'Refatorar fila de webhooks (TL-108) e passar contexto antes das ferias.', impediments: '', notes: '' },
+      { id: 'd3', date: '2026-12-08', teamMemberId: 'la', yesterday: 'Ajustei layout dos filtros no painel (TL-109).', today: 'Conectar filtros rapidos com a API de listagem.', impediments: '', notes: '' },
+      { id: 'd4', date: '2026-12-08', teamMemberId: 'bm', yesterday: 'Configurei variaveis do pipeline de staging (TL-106).', today: 'Validar deploy automatizado com QA.', impediments: 'Sem acesso ao bucket S3 de logs em staging.', notes: 'Chamado aberto com infra.' },
+      { id: 'd5', date: '2026-12-07', teamMemberId: 'rc', yesterday: 'Testes unitarios do modulo de cobranca.', today: 'Finalizar contrato da API de faturas.', impediments: '', notes: '' },
+      { id: 'd6', date: '2026-12-07', teamMemberId: 'cf', yesterday: 'Otimizacao de consultas no PostgreSQL.', today: 'Validar indices no ambiente de homologacao (TL-105).', impediments: '', notes: '' }
+    ];
+
+    let currentRole = 'TECH_LEAD'; // 'TECH_LEAD' | 'DEVELOPER'
+    const loggedDevId = 'rc';
+    let viewMode = 'day'; // 'day' | 'member'
+    let editingId = null;
+
+    const filterDate = document.getElementById('filter-date');
+    const filterMember = document.getElementById('filter-member');
+    const formMember = document.getElementById('form-member');
+
+    members.forEach(m => {
+      const o1 = document.createElement('option');
+      o1.value = m.id;
+      o1.textContent = m.name;
+      filterMember.appendChild(o1);
+
+      const o2 = document.createElement('option');
+      o2.value = m.id;
+      o2.textContent = m.name;
+      formMember.appendChild(o2);
+    });
+
+    function getMember(id) { return members.find(m => m.id === id); }
+    function formatDateBR(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+    function isWeekend(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const day = new Date(y, m - 1, d).getDay();
+      return day === 0 || day === 6;
+    }
+
+    function updateRoleUI() {
+      const isTL = currentRole === 'TECH_LEAD';
+      document.getElementById('role-tl').className = isTL
+        ? 'px-md py-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant'
+        : 'px-md py-xs rounded text-on-surface-variant hover:text-on-surface';
+      document.getElementById('role-dev').className = !isTL
+        ? 'px-md py-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant'
+        : 'px-md py-xs rounded text-on-surface-variant hover:text-on-surface';
+
+      document.getElementById('btn-new-daily').classList.toggle('hidden', !isTL);
+      document.getElementById('member-filter-wrap').classList.toggle('hidden', !isTL);
+      render();
+    }
+
+    function updateViewTabs() {
+      document.getElementById('view-by-day').className = viewMode === 'day'
+        ? 'px-md py-xs rounded bg-surface-variant text-on-surface'
+        : 'px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low';
+      document.getElementById('view-by-member').className = viewMode === 'member'
+        ? 'px-md py-xs rounded bg-surface-variant text-on-surface'
+        : 'px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low';
+      document.getElementById('date-filter-wrap').classList.toggle('hidden', viewMode !== 'day');
+    }
+
+    function render() {
+      const isTL = currentRole === 'TECH_LEAD';
+      const selectedDate = filterDate.value;
+      const selectedMember = isTL ? filterMember.value : loggedDevId;
+
+      const visibleDailies = dailies.filter(d => {
+        if (!isTL && d.teamMemberId !== loggedDevId) return false;
+        if (viewMode === 'day') {
+          if (d.date !== selectedDate) return false;
+          if (selectedMember !== 'all' && d.teamMemberId !== selectedMember) return false;
+          return true;
+        } else {
+          if (selectedMember !== 'all' && d.teamMemberId !== selectedMember) return false;
+          return true;
+        }
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      // Metrics (for today / selected date)
+      const dayRecords = dailies.filter(d => d.date === selectedDate && (isTL || d.teamMemberId === loggedDevId));
+      const dayImpediments = dayRecords.filter(d => d.impediments && d.impediments.trim().length > 0);
+      document.getElementById('metric-today-count').textContent = dayRecords.length;
+      document.getElementById('metric-impediments-count').textContent = dayImpediments.length;
+
+      const strip = document.getElementById('daily-impediment-strip');
+      if (dayImpediments.length > 0) {
+        strip.classList.remove('hidden');
+        strip.classList.add('flex');
+        const names = dayImpediments.map(d => `${getMember(d.teamMemberId).name} (${d.impediments})`).join(' · ');
+        document.getElementById('daily-impediment-summary').textContent = `Impedimentos em ${formatDateBR(selectedDate)}: ${names}`;
+      } else {
+        strip.classList.add('hidden');
+        strip.classList.remove('flex');
+      }
+
+      const list = document.getElementById('daily-list');
+      list.innerHTML = '';
+
+      if (visibleDailies.length === 0) {
+        list.innerHTML = `
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl text-center">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Nenhuma daily registrada para os filtros selecionados.</p>
+          </div>
+        `;
+        return;
+      }
+
+      visibleDailies.forEach(d => {
+        const m = getMember(d.teamMemberId);
+        const hasImp = d.impediments && d.impediments.trim().length > 0;
+        const card = document.createElement('article');
+        card.className = hasImp
+          ? 'bg-surface-container-lowest border border-warning rounded-md p-xl flex flex-col gap-md'
+          : 'bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md';
+
+        card.innerHTML = `
+          <header class="flex flex-wrap items-center justify-between gap-md pb-sm border-b border-outline-variant">
+            <div class="flex items-center gap-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-full ${hasImp ? 'bg-warning-container text-on-warning-container' : 'bg-surface-variant text-on-surface-variant'} font-label text-label-sm">${m.initials}</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${m.name}</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${m.role}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-surface-container-low text-on-surface-variant tabular-nums">${formatDateBR(d.date)}</span>
+              ${hasImp ? `<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-warning-container text-on-warning-container"><span class="material-symbols-outlined text-label-sm" aria-hidden="true">warning</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Com impedimento</span></span>` : ''}
+              ${isTL ? `<button type="button" class="btn-edit-daily px-md py-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low"><span data-design-text-token="label-sm" class="font-label text-label-sm">Editar</span></button>` : ''}
+            </div>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">O que fiz ontem</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">${d.yesterday}</p>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">O que vou fazer hoje</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">${d.today}</p>
+            </div>
+          </div>
+
+          ${hasImp ? `
+            <div class="p-md rounded bg-warning-container text-on-warning-container flex items-start gap-sm">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">block</span>
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Impedimento reportado</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">${d.impediments}</span>
+              </div>
+            </div>
+          ` : ''}
+          ${d.notes ? `<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Obs: ${d.notes}</p>` : ''}
+        `;
+
+        if (isTL) {
+          card.querySelector('.btn-edit-daily').addEventListener('click', () => openDailyModal(d.id));
+        }
+        list.appendChild(card);
+      });
+    }
+
+    const modal = document.getElementById('daily-modal');
+    const errBanner = document.getElementById('form-error-banner');
+    const errMsg = document.getElementById('form-error-msg');
+
+    function openDailyModal(id = null) {
+      editingId = id;
+      errBanner.classList.add('hidden');
+      errBanner.classList.remove('flex');
+      if (id) {
+        const d = dailies.find(x => x.id === id);
+        document.getElementById('daily-modal-title').textContent = 'Editar daily';
+        document.getElementById('form-date').value = d.date;
+        document.getElementById('form-member').value = d.teamMemberId;
+        document.getElementById('form-yesterday').value = d.yesterday;
+        document.getElementById('form-today').value = d.today;
+        document.getElementById('form-impediments').value = d.impediments || '';
+        document.getElementById('form-notes').value = d.notes || '';
+      } else {
+        document.getElementById('daily-modal-title').textContent = 'Registrar daily';
+        document.getElementById('daily-form').reset();
+        document.getElementById('form-date').value = filterDate.value;
+      }
+      modal.showModal();
+    }
+
+    document.getElementById('btn-new-daily').addEventListener('click', () => openDailyModal(null));
+    document.getElementById('btn-close-modal').addEventListener('click', () => modal.close());
+    document.getElementById('btn-cancel-modal').addEventListener('click', () => modal.close());
+
+    document.getElementById('daily-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = document.getElementById('form-date').value;
+      const memberId = document.getElementById('form-member').value;
+      const yesterday = document.getElementById('form-yesterday').value.trim();
+      const today = document.getElementById('form-today').value.trim();
+      const impediments = document.getElementById('form-impediments').value.trim();
+      const notes = document.getElementById('form-notes').value.trim();
+
+      if (isWeekend(date)) {
+        errBanner.classList.remove('hidden');
+        errBanner.classList.add('flex');
+        errMsg.textContent = 'A daily so pode ser registrada em dias uteis (segunda a sexta).';
+        return;
+      }
+
+      const duplicate = dailies.find(d => d.date === date && d.teamMemberId === memberId && d.id !== editingId);
+      if (duplicate) {
+        errBanner.classList.remove('hidden');
+        errBanner.classList.add('flex');
+        errMsg.textContent = `Ja existe uma daily registrada para ${getMember(memberId).name} em ${formatDateBR(date)}.`;
+        return;
+      }
+
+      if (editingId) {
+        const d = dailies.find(x => x.id === editingId);
+        d.date = date; d.teamMemberId = memberId; d.yesterday = yesterday; d.today = today; d.impediments = impediments; d.notes = notes;
+      } else {
+        dailies.unshift({ id: 'd-' + Date.now(), date, teamMemberId: memberId, yesterday, today, impediments, notes });
+      }
+      modal.close();
+      render();
+    });
+
+    document.getElementById('role-tl').addEventListener('click', () => { currentRole = 'TECH_LEAD'; updateRoleUI(); });
+    document.getElementById('role-dev').addEventListener('click', () => { currentRole = 'DEVELOPER'; updateRoleUI(); });
+    document.getElementById('view-by-day').addEventListener('click', () => { viewMode = 'day'; updateViewTabs(); render(); });
+    document.getElementById('view-by-member').addEventListener('click', () => { viewMode = 'member'; updateViewTabs(); render(); });
+    filterDate.addEventListener('change', render);
+    filterMember.addEventListener('change', render);
+
+    updateRoleUI();
+    updateViewTabs();
+  </script>
+
+
+</body></html>

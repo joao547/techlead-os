@@ -1,0 +1,306 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CalendarDays, MessageSquareText, UserRound, AlertTriangle } from "lucide-react";
+import { AppShell } from "@/components/app-shell";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getServerAuthSession } from "@/lib/auth";
+import { hasRole } from "@/lib/auth-guards";
+import { prisma } from "@/lib/prisma";
+import { countBusinessDaysUpTo, formatDateBr, getBusinessWeekRange, hasImpedimentText, isBusinessDay, toDateOnlyUtc } from "@/lib/daily";
+import { isIsoDate } from "@/lib/validators";
+
+type Props = {
+  searchParams?: Promise<{
+    date?: string;
+    memberId?: string;
+    view?: string;
+  }>;
+};
+
+function todayIsoUtc() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function MetricCard({ label, value, hint, icon: Icon }: { label: string; value: string; hint: string; icon: typeof CalendarDays }) {
+  return (
+    <Card className="border-outline-variant bg-surface-container-lowest">
+      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+        <CardDescription className="text-[13px] font-semibold text-on-surface-variant">{label}</CardDescription>
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-surface-container-low text-primary">
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </CardHeader>
+      <CardContent>
+        <p className="font-display text-[32px] font-bold leading-10 tracking-[-0.5px] text-on-surface">{value}</p>
+        <p className="mt-2 text-[13px] leading-5 text-on-surface-variant">{hint}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default async function DailyPage({ searchParams }: Props) {
+  const session = await getServerAuthSession();
+  if (!session?.user) redirect("/login");
+
+  const canManage = hasRole(session, ["TECH_LEAD"]);
+  const sp = (await searchParams) ?? {};
+  const today = todayIsoUtc();
+  const selectedDate = typeof sp.date === "string" && isIsoDate(sp.date) ? sp.date : today;
+  const view = sp.view === "person" ? "person" : "day";
+
+  const ownMember = await prisma.teamMember.findFirst({
+    where: { userId: session.user.id },
+    select: { id: true, name: true },
+  });
+
+  if (!canManage && !ownMember) {
+    return (
+      <AppShell
+        title="Daily"
+        description="Acompanhe o que foi feito, o que será feito e os impedimentos do time."
+        role={session.user.role}
+        userName={session.user.name}
+        userEmail={session.user.email}
+      >
+        <Card>
+          <CardHeader>
+            <CardTitle>Vínculo de usuário não encontrado</CardTitle>
+            <CardDescription>Seu usuário não está vinculado a um membro do time. Peça a um Tech Lead para ajustar seu cadastro.</CardDescription>
+          </CardHeader>
+        </Card>
+      </AppShell>
+    );
+  }
+
+  const members = canManage
+    ? await prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }], select: { id: true, name: true, status: true } })
+    : ownMember
+      ? [{ id: ownMember.id, name: ownMember.name, status: "ACTIVE" as const }]
+      : [];
+
+  const selectedMemberId = canManage
+    ? (typeof sp.memberId === "string" && sp.memberId ? sp.memberId : (view === "person" ? (members[0]?.id ?? "") : ""))
+    : (ownMember?.id ?? "");
+
+  const dayWhere = {
+    date: toDateOnlyUtc(selectedDate),
+    ...(selectedMemberId ? { teamMemberId: selectedMemberId } : {}),
+    ...(!canManage && ownMember ? { teamMemberId: ownMember.id } : {}),
+  };
+
+  const personWhere = selectedMemberId
+    ? { teamMemberId: selectedMemberId, ...(!canManage && ownMember ? { teamMemberId: ownMember.id } : {}) }
+    : { teamMemberId: "__none__" };
+
+  const [dayEntries, personEntries, todayEntries, weekEntries, activeMembersCount] = await Promise.all([
+    prisma.dailyEntry.findMany({
+      where: dayWhere,
+      include: { teamMember: true },
+      orderBy: [{ teamMember: { name: "asc" } }],
+    }),
+    view === "person" && selectedMemberId
+      ? prisma.dailyEntry.findMany({
+          where: personWhere,
+          include: { teamMember: true },
+          orderBy: [{ date: "desc" }],
+          take: 60,
+        })
+      : Promise.resolve([]),
+    prisma.dailyEntry.findMany({
+      where: {
+        date: toDateOnlyUtc(today),
+        ...(!canManage && ownMember ? { teamMemberId: ownMember.id } : {}),
+      },
+      include: { teamMember: true },
+      orderBy: [{ teamMember: { name: "asc" } }],
+    }),
+    (() => {
+      const { start, end } = getBusinessWeekRange(today);
+      return prisma.dailyEntry.findMany({
+        where: {
+          date: { gte: toDateOnlyUtc(start), lte: toDateOnlyUtc(end) },
+          ...(!canManage && ownMember ? { teamMemberId: ownMember.id } : {}),
+        },
+        select: { id: true, date: true, teamMemberId: true },
+      });
+    })(),
+    canManage ? prisma.teamMember.count({ where: { status: "ACTIVE" } }) : (ownMember ? 1 : 0),
+  ]);
+
+  const todayImpediments = todayEntries.filter((e) => hasImpedimentText(e.impediments));
+  const selectedDayImpediments = dayEntries.filter((e) => hasImpedimentText(e.impediments));
+  const businessDaysElapsed = countBusinessDaysUpTo(today);
+  const expectedWeek = Math.max(activeMembersCount * businessDaysElapsed, 1);
+  const participation = Math.round((weekEntries.length / expectedWeek) * 100);
+
+  const baseParams = new URLSearchParams();
+  baseParams.set("date", selectedDate);
+  baseParams.set("view", view);
+  if (selectedMemberId) baseParams.set("memberId", selectedMemberId);
+
+  const dayViewHref = (() => { const p = new URLSearchParams(baseParams); p.set("view", "day"); return `/daily?${p.toString()}`; })();
+  const personViewHref = (() => { const p = new URLSearchParams(baseParams); p.set("view", "person"); return `/daily?${p.toString()}`; })();
+
+  return (
+    <AppShell
+      title="Daily"
+      description="Acompanhe o que foi feito, o que será feito e os impedimentos do time."
+      role={session.user.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      actions={canManage ? <Button asChild><Link href="/daily/new">Nova daily</Link></Button> : undefined}
+    >
+      <div className="grid gap-4 md:grid-cols-3">
+        <MetricCard label="Dailies registradas hoje" value={String(todayEntries.length)} hint={isBusinessDay(today) ? `Registros em ${formatDateBr(toDateOnlyUtc(today))}.` : "Hoje não é dia útil."} icon={MessageSquareText} />
+        <MetricCard label="Pessoas com impedimento hoje" value={String(todayImpediments.length)} hint="Registros de hoje com impedimento preenchido." icon={AlertTriangle} />
+        <MetricCard label="Participação da semana" value={`${Math.min(participation, 999)}%`} hint={`${weekEntries.length} registro(s) em ${activeMembersCount} membro(s) ativo(s) x ${businessDaysElapsed} dia(s) útil(is).`} icon={CalendarDays} />
+      </div>
+
+      <Card>
+        <CardHeader className="border-b border-outline-variant">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <CardTitle>Registros da daily</CardTitle>
+              <CardDescription>Visualize por dia ou por pessoa. Apenas dias úteis (segunda a sexta).</CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button asChild variant={view === "day" ? "default" : "outline"} size="sm"><Link href={dayViewHref}>Por dia</Link></Button>
+              <Button asChild variant={view === "person" ? "default" : "outline"} size="sm"><Link href={personViewHref}>Por pessoa</Link></Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-4 space-y-4">
+          <form className="grid gap-3 md:grid-cols-[220px_minmax(0,1fr)_auto_auto] md:items-end">
+            <input type="hidden" name="view" value={view} />
+            <div className="space-y-2">
+              <Label htmlFor="date">Data</Label>
+              <Input id="date" name="date" type="date" defaultValue={selectedDate} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="memberId">Pessoa</Label>
+              {canManage ? (
+                <Select id="memberId" name="memberId" defaultValue={selectedMemberId}>
+                  <option value="">Todas as pessoas</option>
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>{m.name}{m.status === "INACTIVE" ? " (Inativo)" : ""}</option>
+                  ))}
+                </Select>
+              ) : (
+                <>
+                  <input type="hidden" name="memberId" value={selectedMemberId} />
+                  <Input id="memberId-display" value={ownMember?.name ?? ""} disabled readOnly />
+                </>
+              )}
+            </div>
+            <Button type="submit" variant="secondary">Filtrar</Button>
+            <Button asChild variant="ghost"><Link href="/daily">Limpar</Link></Button>
+          </form>
+
+          {view === "day" ? (
+            <div className="space-y-4">
+              <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3">
+                <p className="text-sm font-medium text-on-surface">Impedimentos no dia {formatDateBr(toDateOnlyUtc(selectedDate))}</p>
+                {selectedDayImpediments.length === 0 ? (
+                  <p className="mt-1 text-sm text-on-surface-variant">Nenhum impedimento registrado neste dia.</p>
+                ) : (
+                  <ul className="mt-2 space-y-1 text-sm text-on-surface-variant">
+                    {selectedDayImpediments.map((entry) => (
+                      <li key={entry.id}><span className="font-medium text-on-surface">{entry.teamMember.name}:</span> {entry.impediments}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {dayEntries.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
+                  <p className="text-sm font-medium text-on-surface">Nenhuma daily encontrada para este filtro.</p>
+                  <p className="mt-1 text-sm text-on-surface-variant">{canManage ? "Crie um novo registro para iniciar o acompanhamento." : "Quando houver registro, ele aparecerá aqui."}</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {dayEntries.map((entry) => (
+                    <Card key={entry.id} className="border-outline-variant bg-surface-container-lowest">
+                      <CardHeader className="pb-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <CardTitle className="text-[18px] flex items-center gap-2"><UserRound className="h-4 w-4 text-primary" />{entry.teamMember.name}</CardTitle>
+                            <CardDescription>{entry.teamMember.roleTitle} • {formatDateBr(entry.date)}</CardDescription>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {hasImpedimentText(entry.impediments) ? <Badge variant="warning">Com impedimento</Badge> : <Badge variant="secondary">Sem impedimento</Badge>}
+                            {canManage ? <Button asChild variant="outline" size="sm"><Link href={`/daily/${entry.id}/edit`}>Editar</Link></Button> : null}
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">O que fiz ontem</p>
+                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.yesterday}</p>
+                        </div>
+                        <div>
+                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">O que vou fazer hoje</p>
+                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.today}</p>
+                        </div>
+                        <div>
+                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Impedimentos</p>
+                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.impediments?.trim() || "Nenhum impedimento informado."}</p>
+                        </div>
+                        <div>
+                          <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observações</p>
+                          <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{entry.notes?.trim() || "Sem observações."}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {!selectedMemberId ? (
+                <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
+                  <p className="text-sm font-medium text-on-surface">Selecione uma pessoa para ver o histórico.</p>
+                </div>
+              ) : personEntries.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
+                  <p className="text-sm font-medium text-on-surface">Nenhum registro encontrado para esta pessoa.</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Data</TableHead>
+                      <TableHead>Pessoa</TableHead>
+                      <TableHead>Ontem</TableHead>
+                      <TableHead>Hoje</TableHead>
+                      <TableHead>Impedimento</TableHead>
+                      <TableHead className="text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {personEntries.map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell className="font-mono text-[12px]">{formatDateBr(entry.date)}</TableCell>
+                        <TableCell className="font-medium">{entry.teamMember.name}</TableCell>
+                        <TableCell className="max-w-[260px] truncate text-on-surface-variant" title={entry.yesterday}>{entry.yesterday}</TableCell>
+                        <TableCell className="max-w-[260px] truncate text-on-surface-variant" title={entry.today}>{entry.today}</TableCell>
+                        <TableCell className="max-w-[260px] truncate text-on-surface-variant" title={entry.impediments ?? ""}>{entry.impediments?.trim() || "—"}</TableCell>
+                        <TableCell className="text-right">{canManage ? <Button asChild variant="outline" size="sm"><Link href={`/daily/${entry.id}/edit`}>Editar</Link></Button> : <span className="text-xs text-on-surface-variant">Somente leitura</span>}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </AppShell>
+  );
+}

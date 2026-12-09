@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar Daily (Mobile) — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col bg-surface pb-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Mobile Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-lg h-14 flex items-center justify-between gap-sm">
+      <a href="./DailyDoTimeMobile.html" class="inline-flex items-center gap-xs text-on-surface">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Daily</span>
+      </a>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded bg-surface-container-low text-on-surface-variant">Tech Lead</span>
+    </header>
+
+    <!-- Main Mobile Form -->
+    <main class="flex-1 px-lg py-lg flex flex-col gap-md">
+      <section class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Registrar daily</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1 registro por pessoa em dias uteis (seg–sex).</p>
+      </section>
+
+      <form id="m-daily-form" class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="m-date" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Data *</label>
+          <input id="m-date" type="date" value="2026-12-08" required class="rounded border border-outline-variant font-mono text-mono-sm px-md py-sm">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="m-member" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Membro *</label>
+          <select id="m-member" class="rounded border border-outline-variant font-body text-body-md px-md py-sm"></select>
+        </div>
+
+        <div id="m-err" role="alert" class="hidden p-sm rounded bg-error-container text-on-error-container font-body text-body-sm"></div>
+        <div id="m-ok" role="status" class="hidden p-sm rounded bg-success-container text-on-success-container font-body text-body-sm">Daily salva com sucesso.</div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="m-yest-input" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">O que fiz ontem *</label>
+          <ul id="m-list-yest" class="flex flex-col gap-xs"></ul>
+          <input id="m-yest-input" type="text" placeholder="Digite um item e aperte Enter..." class="rounded border border-outline-variant font-body text-body-sm px-md py-sm">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="m-today-input" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">O que vou fazer hoje *</label>
+          <ul id="m-list-today" class="flex flex-col gap-xs"></ul>
+          <input id="m-today-input" type="text" placeholder="Digite um item e aperte Enter..." class="rounded border border-outline-variant font-body text-body-sm px-md py-sm">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="m-imp-input" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Impedimentos (opcional)</label>
+          <ul id="m-list-imp" class="flex flex-col gap-xs"></ul>
+          <input id="m-imp-input" type="text" placeholder="Digite um bloqueio e aperte Enter..." class="rounded border border-outline-variant font-body text-body-sm px-md py-sm">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="m-notes" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Observacoes (opcional)</label>
+          <input id="m-notes" type="text" placeholder="Notas da reuniao" class="rounded border border-outline-variant font-body text-body-sm px-md py-sm">
+        </div>
+
+        <button type="submit" class="w-full py-sm rounded bg-primary text-on-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Salvar daily</span>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const members = [
+      { id: 'cf', name: 'Camila Ferreira', registered: ['2026-12-07'] },
+      { id: 'rc', name: 'Rafael Costa', registered: ['2026-12-08', '2026-12-07'] },
+      { id: 'ms', name: 'Marina Silva', registered: ['2026-12-08'] },
+      { id: 'la', name: 'Lucas Andrade', registered: ['2026-12-08'] },
+      { id: 'bm', name: 'Bruno Mendes', registered: ['2026-12-08'] }
+    ];
+    const state = {
+      yest: ['Queries de faturas otimizadas', 'Review PR #148'],
+      today: ['Validar indices em staging (TL-105)'],
+      imp: []
+    };
+
+    function bindMobileList(key, inputId, listId, warn) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      function renderList() {
+        list.innerHTML = '';
+        state[key].forEach((txt, i) => {
+          const li = document.createElement('li');
+          li.className = warn
+            ? 'flex items-center justify-between gap-xs px-sm py-xs rounded bg-warning-container text-on-warning-container font-body text-body-sm'
+            : 'flex items-center justify-between gap-xs px-sm py-xs rounded bg-surface-container-low border border-outline-variant font-body text-body-sm';
+          li.innerHTML = `<span>• ${txt}</span><button type="button" aria-label="Remover"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>`;
+          li.querySelector('button').addEventListener('click', () => { state[key].splice(i, 1); renderList(); });
+          list.appendChild(li);
+        });
+      }
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const v = input.value.trim();
+          if (v) { state[key].push(v); input.value = ''; renderList(); }
+        }
+      });
+      renderList();
+    }
+
+    bindMobileList('yest', 'm-yest-input', 'm-list-yest', false);
+    bindMobileList('today', 'm-today-input', 'm-list-today', false);
+    bindMobileList('imp', 'm-imp-input', 'm-list-imp', true);
+
+    const sel = document.getElementById('m-member');
+    members.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m.id; o.textContent = m.name;
+      sel.appendChild(o);
+    });
+
+    function validate() {
+      const dStr = document.getElementById('m-date').value;
+      const m = members.find(x => x.id === sel.value);
+      const [y, mo, d] = dStr.split('-').map(Number);
+      const dow = new Date(y, mo - 1, d).getDay();
+      const err = document.getElementById('m-err');
+      err.classList.add('hidden');
+      if (dow === 0 || dow === 6) {
+        err.textContent = 'Somente dias uteis (segunda a sexta).';
+        err.classList.remove('hidden'); return false;
+      }
+      if (m.registered.includes(dStr)) {
+        err.textContent = `Ja existe daily de ${m.name} nesta data.`;
+        err.classList.remove('hidden'); return false;
+      }
+      return true;
+    }
+
+    document.getElementById('m-date').addEventListener('change', validate);
+    sel.addEventListener('change', validate);
+    document.getElementById('m-daily-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+      if (state.yest.length === 0 || state.today.length === 0) {
+        const err = document.getElementById('m-err');
+        err.textContent = 'Adicione pelo menos 1 item em ontem e hoje.';
+        err.classList.remove('hidden'); return;
+      }
+      members.find(x => x.id === sel.value).registered.push(document.getElementById('m-date').value);
+      document.getElementById('m-ok').classList.remove('hidden');
+    });
+    validate();
+  </script>
+
+
+</body></html>

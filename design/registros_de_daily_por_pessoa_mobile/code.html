@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registros de Daily por Pessoa (Mobile) — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col bg-surface pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Mobile Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-lg h-14 flex items-center justify-between gap-sm">
+      <a href="./DailyDoTimeMobile.html" class="inline-flex items-center gap-xs text-on-surface">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Daily</span>
+      </a>
+      <a id="m-btn-new" href="./RegistrarDailyMobile.html" class="inline-flex items-center gap-xs px-md py-xs rounded bg-primary text-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Nova</span>
+      </a>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="flex-1 px-lg py-lg flex flex-col gap-md pb-2xl">
+      <section class="flex items-center justify-between gap-sm">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Historico pessoal</h1>
+        <button id="m-toggle-role" type="button" class="px-sm py-xs rounded bg-surface-container-low border border-outline-variant text-on-surface">
+          <span id="m-role-label" data-design-text-token="label-sm" class="font-label text-label-sm">Tech Lead</span>
+        </button>
+      </section>
+
+      <!-- Member Selector -->
+      <div id="m-member-wrap" class="flex flex-col gap-xs">
+        <label for="m-select-member" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pessoa do time</label>
+        <select id="m-select-member" class="rounded border border-outline-variant bg-surface-container-lowest font-body text-body-md px-md py-sm"></select>
+      </div>
+
+      <!-- Person Summary Card -->
+      <section id="m-person-summary" class="bg-surface-container-lowest border border-outline-variant rounded-md p-lg flex items-center justify-between gap-sm"></section>
+
+      <!-- History Timeline -->
+      <section id="m-history-list" class="flex flex-col gap-md"></section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Navegacao mobile" class="fixed bottom-0 left-0 right-0 z-20 bg-surface-container-lowest border-t border-outline-variant grid grid-cols-5 h-14">
+      <a href="../dashboard/DashboardMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a href="../kanban-board/QuadroDeAtividadesMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_kanban</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Quadro</span>
+      </a>
+      <a href="./DailyDoTimeMobile.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">record_voice_over</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Daily</span>
+      </a>
+      <a href="../team-members/CadastroDeMembrosMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Time</span>
+      </a>
+      <a href="../team-members/CalendarioDeFeriasMobile.html" class="flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ferias</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const members = [
+      { id: 'rc', name: 'Rafael Costa', role: 'Backend Senior', initials: 'RC' },
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', initials: 'MS' },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', initials: 'LA' },
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', initials: 'BM' }
+    ];
+    const records = [
+      { memberId: 'rc', date: '08/12/2026', y: 'Contrato API faturas (TL-101).', t: 'Migracao OAuth2 (TL-104).', imp: 'Credenciais OAuth pendentes.' },
+      { memberId: 'rc', date: '07/12/2026', y: 'Testes modulo cobranca.', t: 'Finalizar API faturas.', imp: '' },
+      { memberId: 'rc', date: '04/12/2026', y: 'Middlewares de auth.', t: 'Testes unitarios.', imp: '' },
+      { memberId: 'ms', date: '08/12/2026', y: 'Review de checkout.', t: 'Fila de webhooks (TL-108).', imp: '' },
+      { memberId: 'la', date: '08/12/2026', y: 'Filtros no painel (TL-109).', t: 'Conectar com API.', imp: '' },
+      { memberId: 'bm', date: '08/12/2026', y: 'Pipeline staging (TL-106).', t: 'Validar deploy QA.', imp: 'Sem acesso S3 staging.' }
+    ];
+    let isTL = true;
+    const sel = document.getElementById('m-select-member');
+    members.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m.id; o.textContent = m.name;
+      sel.appendChild(o);
+    });
+
+    function render() {
+      document.getElementById('m-btn-new').classList.toggle('hidden', !isTL);
+      document.getElementById('m-member-wrap').classList.toggle('hidden', !isTL);
+      document.getElementById('m-role-label').textContent = isTL ? 'Tech Lead' : 'Dev (Rafael)';
+      const activeId = isTL ? sel.value : 'rc';
+      const m = members.find(x => x.id === activeId);
+      const list = records.filter(r => r.memberId === activeId);
+
+      document.getElementById('m-person-summary').innerHTML = `
+        <div class="flex items-center gap-sm">
+          <span class="w-9 h-9 rounded-full bg-primary text-on-primary inline-flex items-center justify-center font-label text-label-sm">${m.initials}</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${m.name}</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${m.role}</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-surface-container-low tabular-nums">${list.length} registros</span>
+      `;
+
+      const hist = document.getElementById('m-history-list');
+      hist.innerHTML = '';
+      list.forEach(r => {
+        const el = document.createElement('article');
+        el.className = r.imp
+          ? 'bg-surface-container-lowest border border-warning rounded-md p-md flex flex-col gap-xs'
+          : 'bg-surface-container-lowest border border-outline-variant rounded-md p-md flex flex-col gap-xs';
+        el.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${r.date}</span>
+            ${isTL ? `<a href="./RegistrarDailyMobile.html" class="font-label text-label-sm text-primary">Editar</a>` : ''}
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong>Ontem:</strong> ${r.y}</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong>Hoje:</strong> ${r.t}</p>
+          ${r.imp ? `<div class="p-xs rounded bg-warning-container text-on-warning-container font-body text-body-sm">Bloqueio: ${r.imp}</div>` : ''}
+        `;
+        hist.appendChild(el);
+      });
+    }
+
+    document.getElementById('m-toggle-role').addEventListener('click', () => { isTL = !isTL; render(); });
+    sel.addEventListener('change', render);
+    render();
+  </script>
+
+
+</body></html>

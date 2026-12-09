@@ -70,7 +70,11 @@ export default async function DashboardPage() {
   const monthStart = toUtcDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
   const monthEnd = toUtcDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)));
 
-  const [riskDays, activities, unavailabilities, membersCount] = await Promise.all([
+  const todayIso = toIsoDateUtc(now);
+  const ownMember = await prisma.teamMember.findFirst({ where: { userId: session.user.id }, select: { id: true } });
+  const canSeeAllDailies = session.user.role === "TECH_LEAD";
+
+  const [riskDays, activities, unavailabilities, membersCount, dailyImpediments] = await Promise.all([
     getAvailabilityRiskDays(),
     prisma.activity.findMany({
       include: { assignee: true },
@@ -81,6 +85,15 @@ export default async function DashboardPage() {
       orderBy: [{ startDate: "asc" }],
     }),
     prisma.teamMember.count(),
+    prisma.dailyEntry.findMany({
+      where: {
+        date: new Date(`${todayIso}T00:00:00.000Z`),
+        impediments: { not: null },
+        ...(!canSeeAllDailies ? { teamMemberId: ownMember?.id ?? "__none__" } : {}),
+      },
+      include: { teamMember: { select: { name: true } } },
+      orderBy: [{ teamMember: { name: "asc" } }],
+    }),
   ]);
 
   const unavailabilitiesByMember = new Map<string, typeof unavailabilities>();
@@ -306,6 +319,32 @@ export default async function DashboardPage() {
               </div>
             ))}
             <p className="text-[12px] text-on-surface-variant">Total de membros no time: {membersCount}.</p>
+          </div>
+        </article>
+      </section>
+
+      <section className="grid grid-cols-1 gap-6 items-start">
+        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-4">
+          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
+            <div className="flex items-center gap-2">
+              <CircleAlert className="h-5 w-5 text-warning" aria-hidden="true" />
+              <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.1px] text-on-surface">Impedimentos do dia</h2>
+            </div>
+            <Link href="/daily" className="text-[12px] font-semibold text-primary hover:underline">Ver daily</Link>
+          </header>
+          <div className="flex flex-col gap-3">
+            {dailyImpediments.filter((d) => d.impediments && d.impediments.trim().length > 0).length === 0 ? (
+              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">
+                Nenhum impedimento registrado na daily de hoje.
+              </p>
+            ) : dailyImpediments
+                .filter((d) => d.impediments && d.impediments.trim().length > 0)
+                .map((entry) => (
+                  <div key={entry.id} className="rounded-md border border-warning/40 bg-warning-container/20 p-4">
+                    <p className="text-[14px] font-semibold text-on-surface">{entry.teamMember.name}</p>
+                    <p className="mt-1 text-[13px] leading-5 text-on-surface-variant whitespace-pre-wrap">{entry.impediments}</p>
+                  </div>
+                ))}
           </div>
         </article>
       </section>

@@ -44,6 +44,8 @@ model User {
   updatedSettings         AppSetting[]           @relation("SettingUpdatedBy")
   createdImpediments      ActivityImpediment[]   @relation("ImpedimentCreatedBy")
   resolvedImpediments     ActivityImpediment[]   @relation("ImpedimentResolvedBy")
+  createdDailyEntries     DailyEntry[]           @relation("DailyEntryCreatedBy")
+  updatedDailyEntries     DailyEntry[]           @relation("DailyEntryUpdatedBy")
 
   @@map("users")
 }
@@ -59,6 +61,7 @@ model TeamMember {
   user             User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
   unavailabilities MemberUnavailability[]
   activities       Activity[]             @relation("ActivityAssignee")
+  dailyEntries     DailyEntry[]
 
   @@map("team_members")
 }
@@ -118,6 +121,28 @@ model ActivityImpediment {
 
   @@index([activityId, isResolved], map: "idx_activity_impediments_activity_resolved")
   @@map("activity_impediments")
+}
+
+model DailyEntry {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamMemberId    String     @map("team_member_id") @db.Uuid
+  date            DateTime   @map("date") @db.Date
+  yesterday       String
+  today           String
+  impediments     String?
+  notes           String?
+  createdByUserId String?    @map("created_by_user_id") @db.Uuid
+  updatedByUserId String?    @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  teamMember      TeamMember @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+  createdByUser   User?      @relation("DailyEntryCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUser   User?      @relation("DailyEntryUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([teamMemberId, date], map: "uq_daily_entries_member_date")
+  @@index([date], map: "idx_daily_entries_date")
+  @@index([teamMemberId, date], map: "idx_daily_entries_member_date")
+  @@map("daily_entries")
 }
 
 model AppSetting {

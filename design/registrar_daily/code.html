@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar Daily — TechLead OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#005C55',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#0F766E',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#BA0035',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDADA',
+        'on-secondary-container': '#68001A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF8',
+        'on-background': '#181C1C',
+        'surface': '#F7FAF8',
+        'surface-dim': '#D7DBD9',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F4F3',
+        'surface-container': '#EBEFED',
+        'surface-container-high': '#E5E9E7',
+        'surface-container-highest': '#E0E3E1',
+        'on-surface': '#181C1C',
+        'surface-variant': '#D9E5E2',
+        'on-surface-variant': '#3E4947',
+        'outline': '#6E7977',
+        'outline-variant': '#BDC9C6',
+        'inverse-surface': '#2D3130',
+        'inverse-on-surface': '#EEF1F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">view_kanban</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">TechLead OS</span>
+          </div>
+
+          <nav aria-label="Navegacao principal" class="flex items-center gap-sm">
+            <a href="../dashboard/Dashboard.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Inicio</span>
+            </a>
+            <a href="../kanban-board/QuadroDeAtividades.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quadro de atividades</span>
+            </a>
+            <a href="./DailyDoTime.html" aria-current="page" class="px-md py-xs rounded bg-surface-variant text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Daily</span>
+            </a>
+            <a href="../team-members/CadastroDeMembros.html" class="px-md py-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Time e ferias</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded bg-surface-container-low text-on-surface-variant">Acesso: Tech Lead</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Form Workspace -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-xl flex flex-col gap-lg">
+
+      <!-- Contextual Back Link & Title -->
+      <section class="flex flex-col gap-sm">
+        <div>
+          <a href="./DailyDoTime.html" class="inline-flex items-center gap-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Voltar para Daily do time</span>
+          </a>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Registrar daily</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1 registro por pessoa em dias uteis (segunda a sexta). Campos obrigatorios marcados com *.</p>
+        </div>
+      </section>
+
+      <!-- Two-Column Form + Context Sidebar -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-xl items-start">
+
+        <!-- Left: Daily Form -->
+        <form id="daily-page-form" class="lg:col-span-2 bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-lg">
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="input-date" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Data da daily *</label>
+              <input id="input-date" type="date" value="2026-12-08" required class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm px-md py-sm focus:border-primary focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="input-member" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Membro do time *</label>
+              <select id="input-member" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary"></select>
+            </div>
+          </div>
+
+          <!-- Live Validation Feedback (Weekend / Duplicate) -->
+          <div id="validation-alert" role="alert" class="hidden items-start gap-sm p-md rounded-md bg-error-container text-on-error-container border border-error">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+            <span id="validation-msg" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+          </div>
+
+          <!-- Success Feedback -->
+          <div id="success-alert" role="status" class="hidden items-start gap-sm p-md rounded-md bg-success-container text-on-success-container border border-success">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+            <span id="success-msg" data-design-text-token="body-sm" class="font-body text-body-sm">Daily registrada com sucesso.</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <label for="input-yesterday-item" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">O que fiz ontem *</label>
+            <ul id="list-yesterday" class="flex flex-col gap-xs"></ul>
+            <div class="flex items-center gap-sm">
+              <input id="input-yesterday-item" type="text" placeholder="Digite um item e pressione Enter..." class="flex-1 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+              <button type="button" id="add-yesterday" class="px-md py-sm rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Adicionar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <label for="input-today-item" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">O que vou fazer hoje *</label>
+            <ul id="list-today" class="flex flex-col gap-xs"></ul>
+            <div class="flex items-center gap-sm">
+              <input id="input-today-item" type="text" placeholder="Digite um item e pressione Enter..." class="flex-1 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+              <button type="button" id="add-today" class="px-md py-sm rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Adicionar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <label for="input-impediments-item" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Impedimentos / bloqueios (opcional)</label>
+            <ul id="list-impediments" class="flex flex-col gap-xs"></ul>
+            <div class="flex items-center gap-sm">
+              <input id="input-impediments-item" type="text" placeholder="Digite um bloqueio e pressione Enter..." class="flex-1 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+              <button type="button" id="add-impediments" class="px-md py-sm rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Adicionar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="input-notes" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Observacoes (opcional)</label>
+            <input id="input-notes" type="text" placeholder="Notas rapidas da reuniao" class="rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-md py-sm focus:border-primary focus:ring-primary">
+          </div>
+
+          <footer class="flex items-center justify-end gap-sm pt-md border-t border-outline-variant">
+            <a href="./DailyDoTime.html" class="px-lg py-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancelar</span>
+            </a>
+            <button type="submit" class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Salvar daily</span>
+            </button>
+          </footer>
+        </form>
+
+        <!-- Right: Member Context Sidebar -->
+        <aside class="flex flex-col gap-md">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-xl flex flex-col gap-md">
+            <header class="flex items-center justify-between pb-sm border-b border-outline-variant">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Contexto do membro</h2>
+              <a href="./HistoricoDailyPessoa.html" class="text-primary hover:underline">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Ver historico</span>
+              </a>
+            </header>
+
+            <div id="member-context-body" class="flex flex-col gap-sm"></div>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Registro rapido</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">• Digite cada item e aperte Enter para adicionar.</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">• Somente dias uteis (segunda a sexta).</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">• 1 registro por pessoa por dia.</p>
+          </article>
+        </aside>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const members = [
+      { id: 'cf', name: 'Camila Ferreira', role: 'Fullstack', initials: 'CF', vac: null, lastYesterday: 'Otimizacao de consultas no PostgreSQL.', lastToday: 'Validar indices no ambiente de homologacao (TL-105).', registeredDates: ['2026-12-07'] },
+      { id: 'rc', name: 'Rafael Costa', role: 'Backend Senior', initials: 'RC', vac: null, lastYesterday: 'Finalizei o contrato da API de faturas (TL-101).', lastToday: 'Iniciar migracao OAuth2 do portal (TL-104).', registeredDates: ['2026-12-08', '2026-12-07'] },
+      { id: 'ms', name: 'Marina Silva', role: 'Tech Lead', initials: 'MS', vac: '15–22 Dez', lastYesterday: 'Code review dos endpoints de checkout.', lastToday: 'Refatorar fila de webhooks (TL-108).', registeredDates: ['2026-12-08'] },
+      { id: 'la', name: 'Lucas Andrade', role: 'Frontend Pleno', initials: 'LA', vac: '23–30 Dez', lastYesterday: 'Ajustei layout dos filtros no painel (TL-109).', lastToday: 'Conectar filtros rapidos com a API.', registeredDates: ['2026-12-08'] },
+      { id: 'bm', name: 'Bruno Mendes', role: 'DevOps / SRE', initials: 'BM', vac: '10–14 Dez', lastYesterday: 'Configurei variaveis do pipeline staging (TL-106).', lastToday: 'Validar deploy automatizado com QA.', registeredDates: ['2026-12-08'] }
+    ];
+
+    const itemsState = {
+      yesterday: ['Otimizacao de queries na listagem de faturas', 'Review do PR #148'],
+      today: ['Validar indices no ambiente de homologacao (TL-105)'],
+      impediments: []
+    };
+
+    function setupItemList(key, inputId, listId, addBtnId, isWarning = false) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      const addBtn = document.getElementById(addBtnId);
+
+      function renderItems() {
+        list.innerHTML = '';
+        itemsState[key].forEach((text, idx) => {
+          const li = document.createElement('li');
+          li.className = isWarning
+            ? 'flex items-center justify-between gap-sm px-md py-xs rounded bg-warning-container text-on-warning-container'
+            : 'flex items-center justify-between gap-sm px-md py-xs rounded bg-surface-container-low border border-outline-variant text-on-surface';
+          li.innerHTML = `
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">• ${text}</span>
+            <button type="button" aria-label="Remover item" class="text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          `;
+          li.querySelector('button').addEventListener('click', () => {
+            itemsState[key].splice(idx, 1);
+            renderItems();
+          });
+          list.appendChild(li);
+        });
+      }
+
+      function addItem() {
+        const val = input.value.trim();
+        if (!val) return;
+        itemsState[key].push(val);
+        input.value = '';
+        renderItems();
+      }
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addItem();
+        }
+      });
+      addBtn.addEventListener('click', addItem);
+      renderItems();
+    }
+
+    setupItemList('yesterday', 'input-yesterday-item', 'list-yesterday', 'add-yesterday', false);
+    setupItemList('today', 'input-today-item', 'list-today', 'add-today', false);
+    setupItemList('impediments', 'input-impediments-item', 'list-impediments', 'add-impediments', true);
+
+    const inputDate = document.getElementById('input-date');
+    const inputMember = document.getElementById('input-member');
+    const valAlert = document.getElementById('validation-alert');
+    const valMsg = document.getElementById('validation-msg');
+    const okAlert = document.getElementById('success-alert');
+
+    members.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `${m.name} (${m.role})`;
+      inputMember.appendChild(opt);
+    });
+
+    function checkRules() {
+      const date = inputDate.value;
+      const m = members.find(x => x.id === inputMember.value);
+      const [y, mo, d] = date.split('-').map(Number);
+      const dow = new Date(y, mo - 1, d).getDay();
+
+      valAlert.classList.add('hidden');
+      valAlert.classList.remove('flex');
+
+      if (dow === 0 || dow === 6) {
+        valMsg.textContent = 'A daily so pode ser registrada em dias uteis (segunda a sexta).';
+        valAlert.classList.remove('hidden');
+        valAlert.classList.add('flex');
+        return false;
+      }
+      if (m && m.registeredDates.includes(date)) {
+        valMsg.textContent = `Ja existe uma daily registrada para ${m.name} nesta data.`;
+        valAlert.classList.remove('hidden');
+        valAlert.classList.add('flex');
+        return false;
+      }
+      return true;
+    }
+
+    function renderContext() {
+      const m = members.find(x => x.id === inputMember.value);
+      const box = document.getElementById('member-context-body');
+      box.innerHTML = `
+        <div class="flex items-center gap-md">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-sm">${m.initials}</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${m.name}</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${m.role}</span>
+          </div>
+        </div>
+        ${m.vac
+          ? `<div class="p-sm rounded bg-warning-container text-on-warning-container flex items-center gap-xs"><span class="material-symbols-outlined text-label-sm" aria-hidden="true">beach_access</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Ferias programadas: ${m.vac}</span></div>`
+          : `<div class="p-sm rounded bg-success-container text-on-success-container flex items-center gap-xs"><span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Sem ferias programadas</span></div>`
+        }
+        <div class="pt-sm border-t border-outline-variant flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ultimo registro anterior</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong>Ontem:</strong> ${m.lastYesterday}</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong>Hoje:</strong> ${m.lastToday}</p>
+        </div>
+      `;
+      checkRules();
+    }
+
+    inputDate.addEventListener('change', checkRules);
+    inputMember.addEventListener('change', renderContext);
+
+    document.getElementById('daily-page-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!checkRules()) return;
+      if (itemsState.yesterday.length === 0 || itemsState.today.length === 0) {
+        valMsg.textContent = 'Adicione pelo menos 1 item em "O que fiz ontem" e "O que vou fazer hoje".';
+        valAlert.classList.remove('hidden');
+        valAlert.classList.add('flex');
+        return;
+      }
+      const m = members.find(x => x.id === inputMember.value);
+      m.registeredDates.push(inputDate.value);
+      okAlert.classList.remove('hidden');
+      okAlert.classList.add('flex');
+      document.getElementById('success-msg').textContent = `Daily de ${m.name} salva com sucesso.`;
+      checkRules();
+    });
+
+    renderContext();
+  </script>
+
+
+</body></html>

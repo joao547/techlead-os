@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { CalendarDays, KanbanSquare, LayoutDashboard, Settings, Users } from "lucide-react";
+import { CalendarDays, KanbanSquare, LayoutDashboard, Settings, Users, MessageSquareText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SignOutButton } from "@/components/sign-out-button";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ type Props = {
 const navItems = [
   { href: "/", label: "Início", icon: LayoutDashboard },
   { href: "/activities", label: "Quadro de atividades", icon: KanbanSquare },
+  { href: "/daily", label: "Daily", icon: MessageSquareText },
   { href: "/team-members", label: "Time e férias", icon: Users },
 ];
 
@@ -42,6 +43,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
   const mobileNavItems = [
     { href: "/", label: "Início", icon: LayoutDashboard },
     { href: "/activities", label: "Quadro", icon: KanbanSquare },
+    { href: "/daily", label: "Daily", icon: MessageSquareText },
     { href: "/team-members", label: "Time", icon: Users },
     ...(role === "TECH_LEAD" ? [{ href: "/admin/settings", label: "Config.", icon: Settings }] : []),
   ];

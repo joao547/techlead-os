@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ClipboardPlus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -37,7 +37,7 @@ export default async function NewActivityPage() {
           <div>
             <p className="font-mono text-[12px] font-medium leading-4 text-on-surface-variant">Cadastro</p>
             <h2 className="font-display text-[24px] font-semibold leading-8 tracking-[-0.25px] text-on-surface">Cadastrar atividade</h2>
-            <p className="mt-1 text-[14px] leading-5 text-on-surface-variant">O sistema avisará sobre conflitos de indisponibilidade antes de salvar.</p>
+            <p className="mt-1 text-[14px] leading-5 text-on-surface-variant">O sistema avisará sobre conflitos de indisponibilidade ações de salvar.</p>
           </div>
         </div>
         <ActivityForm action={createActivityAction} submitLabel="Criar atividade" teamMembers={teamMembers} />

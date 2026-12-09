@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { CalendarDays, KanbanSquare, LayoutDashboard, Settings, Users, MessageSquareText } from "lucide-react";
+import { KanbanSquare, LayoutDashboard, Settings, Users, MessageSquareText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SignOutButton } from "@/components/sign-out-button";
 import { cn } from "@/lib/utils";
@@ -50,27 +50,34 @@ export function AppShell({ title, description, role, userName, userEmail, action
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
-      <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
+      <a
+        href="#conteudo-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary"
+      >
+        Pular para o conteúdo
+      </a>
+
+      <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur supports-[backdrop-filter]:bg-surface-container-lowest/90">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
-          <div className="flex items-center gap-6 min-w-0">
-            <Link href="/" className="flex items-center gap-2 shrink-0">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-on-primary">
+          <div className="flex min-w-0 items-center gap-6">
+            <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30" aria-label="Ir para o início">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]">
                 <KanbanSquare className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="font-display text-[18px] font-semibold tracking-[-0.1px] text-on-surface">TechLead OS</span>
             </Link>
 
-            <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-1">
+            <nav aria-label="Navegação principal" className="hidden items-center gap-1 md:flex">
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const active = isActive(pathname, item.href) || (item.href === "/team-members" && (pathname.startsWith("/unavailabilities")));
+                const active = isActive(pathname, item.href) || (item.href === "/team-members" && pathname.startsWith("/unavailabilities"));
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150",
+                      "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25",
                       active
                         ? "bg-surface-variant text-on-surface"
                         : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
@@ -86,7 +93,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
                   href="/admin/settings"
                   aria-current={isActive(pathname, "/admin/settings") ? "page" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150",
+                    "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25",
                     isActive(pathname, "/admin/settings")
                       ? "bg-surface-variant text-on-surface"
                       : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
@@ -100,12 +107,12 @@ export function AppShell({ title, description, role, userName, userEmail, action
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden lg:flex items-center gap-3 pr-3 border-r border-outline-variant">
+            <div className="hidden items-center gap-3 border-r border-outline-variant pr-3 lg:flex">
               <div className="text-right">
-                <p className="text-sm font-semibold text-on-surface leading-5">{userName || userEmail}</p>
-                <p className="text-[11px] text-on-surface-variant leading-4">{roleLabel}</p>
+                <p className="text-sm font-semibold leading-5 text-on-surface">{userName || userEmail}</p>
+                <p className="text-[11px] leading-4 text-on-surface-variant">{roleLabel}</p>
               </div>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-high border border-outline-variant text-[11px] font-semibold text-on-surface-variant">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-[11px] font-semibold text-on-surface-variant" aria-hidden="true">
                 {initials || "U"}
               </div>
             </div>
@@ -117,16 +124,16 @@ export function AppShell({ title, description, role, userName, userEmail, action
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-24 md:px-6 md:py-8 md:pb-8">
+      <main id="conteudo-principal" className="mx-auto w-full max-w-7xl px-4 py-6 pb-24 md:px-6 md:py-8 md:pb-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">TechLead OS</p>
             <h1 className="font-display text-[28px] font-bold leading-9 tracking-[-0.25px] text-on-surface md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
               {title}
             </h1>
-            {description ? <p className="max-w-3xl text-sm leading-5 text-on-surface-variant">{description}</p> : null}
+            {description ? <p className="max-w-3xl text-sm leading-6 text-on-surface-variant">{description}</p> : null}
           </div>
-          {actions ? <div className="flex items-center gap-3">{actions}</div> : null}
+          {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
         </div>
 
         <div className="space-y-6">{children}</div>
@@ -134,7 +141,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
 
       <nav
         aria-label="Navegação mobile"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 botãom-0 z-30 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur supports-[backdrop-filter]:bg-surface-container-lowest/90 md:hidden"
       >
         <div className="mx-auto grid max-w-7xl" style={{ gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))` }}>
           {mobileNavItems.map((item) => {
@@ -146,8 +153,8 @@ export function AppShell({ title, description, role, userName, userEmail, action
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors",
-                  active ? "text-primary bg-surface-container-low" : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/30",
+                  active ? "bg-surface-container-low text-primary" : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
                 )}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />

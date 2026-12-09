@@ -1,8 +1,8 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { buildActivityWhere, parseActivityFilters } from "@/lib/activity-filters";
 
 describe("activity filters", () => {
-  it("parses valid filters", () => {
+  it("pações valid filters", () => {
     const parsed = parseActivityFilters({
       memberId: "m1",
       status: "PLANNED",
@@ -17,7 +17,7 @@ describe("activity filters", () => {
     });
   });
 
-  it("ignores invalid status and dates", () => {
+  it("ignores inválid status and dates", () => {
     const parsed = parseActivityFilters({
       memberId: "m1",
       status: "INVALID",
@@ -27,7 +27,7 @@ describe("activity filters", () => {
     expect(parsed).toEqual({ assigneeMemberId: "m1" });
   });
 
-  it("drops invalid date range combination (keeps from)", () => {
+  it("drops inválid date range combination (keeps from)", () => {
     const parsed = parseActivityFilters({
       from: "2026-12-10",
       to: "2026-12-01",

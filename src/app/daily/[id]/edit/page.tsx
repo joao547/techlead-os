@@ -39,7 +39,7 @@ export default async function EditDailyEntryPage({ params }: Props) {
         submitLabel="Salvar alterações"
         isEdit
         teamMembers={teamMembers}
-        defaultValues={{
+        defaultVações={{
           teamMemberId: entry.teamMemberId,
           date: entry.date.toISOString().slice(0, 10),
           yesterday: entry.yesterday,

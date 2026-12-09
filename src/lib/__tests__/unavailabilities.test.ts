@@ -14,7 +14,7 @@ const valid = {
 };
 
 describe("unavailability validation", () => {
-  it("parses valid input and normalizes note", () => {
+  it("pações valid input and normalizes note", () => {
     const parsed = parseUnavailabilityInput(valid);
     expect(parsed.note).toBe("Férias coletivas");
     expect(parsed.type).toBe("VACATION");
@@ -25,15 +25,15 @@ describe("unavailability validation", () => {
     expect(parsed.type).toBe("DAY_OFF");
   });
 
-  it("rejects invalid date range (end before start)", () => {
+  it("rejects inválid date range (end before start)", () => {
     expect(() => parseUnavailabilityInput({ ...valid, startDate: "2026-12-16", endDate: "2026-12-15" })).toThrow();
   });
 
-  it("rejects invalid date format", () => {
+  it("rejects inválid date format", () => {
     expect(() => parseUnavailabilityInput({ ...valid, startDate: "10/12/2026" })).toThrow();
   });
 
-  it("rejects invalid member id", () => {
+  it("rejects inválid member id", () => {
     expect(() => parseUnavailabilityInput({ ...valid, teamMemberId: "abc" })).toThrow();
   });
 

@@ -75,7 +75,7 @@ export default async function ActivityDetailPage({ params }: Props) {
 
   return (
     <AppShell
-      title="Detalhes da atividade"
+      title="Detações da atividade"
       description="Visualize o contexto da atividade, responsável, impedimentos e possíveis conflitos de agenda."
       role={session.user.role}
       userName={session.user.name}
@@ -114,7 +114,7 @@ export default async function ActivityDetailPage({ params }: Props) {
                 <div>
                   <p className="font-mono text-[12px] font-medium text-on-surface-variant">{formatActivityCode(activity.activityNumber)}</p>
                   <CardTitle className="mt-1 font-display text-[24px] leading-8 tracking-[-0.25px]">{activity.title}</CardTitle>
-                  <CardDescription className="mt-1">Detalhes e observações da atividade.</CardDescription>
+                  <CardDescription className="mt-1">Detações e observações da atividade.</CardDescription>
                 </div>
                 <Badge variant={statusBadgeVariant(activity.status)}>{formatActivityStatus(activity.status)}</Badge>
               </div>

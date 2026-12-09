@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { formatActivityCode, formatActivityStatus, parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
 
 const valid = {
@@ -11,7 +11,7 @@ const valid = {
 };
 
 describe("activity validation", () => {
-  it("parses valid input and normalizes text", () => {
+  it("pações valid input and normalizes text", () => {
     const parsed = parseActivityInput(valid);
     expect(parsed.title).toBe("Revisar PR");
     expect(parsed.description).toBe("Verificar testes");
@@ -26,15 +26,15 @@ describe("activity validation", () => {
     expect(() => parseActivityInput({ ...valid, title: "  " })).toThrow();
   });
 
-  it("rejects invalid assignee id", () => {
+  it("rejects inválid assignee id", () => {
     expect(() => parseActivityInput({ ...valid, assigneeMemberId: "abc" })).toThrow();
   });
 
-  it("rejects invalid date range", () => {
+  it("rejects inválid date range", () => {
     expect(() => parseActivityInput({ ...valid, startDate: "2026-12-13", endDate: "2026-12-12" })).toThrow();
   });
 
-  it("rejects invalid status", () => {
+  it("rejects inválid status", () => {
     expect(() => parseActivityInput({ ...valid, status: "TODO" as any })).toThrow();
   });
 

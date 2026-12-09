@@ -42,6 +42,7 @@ export default async function AdminUsersPage() {
           {users.length === 0 ? (
             <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
               <p className="text-sm font-medium text-on-surface">Nenhum usuário cadastrado.</p>
+              <p className="mt-1 text-sm text-on-surface-variant">Crie o primeiro acesso para começar.</p>
             </div>
           ) : (
             <Table>

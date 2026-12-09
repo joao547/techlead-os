@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatTeamMemberStatus, parseTeamMemberInput } from "@/lib/team-members";
 
 describe("team member validation", () => {
-  it("parses valid input and normalizes spaces", () => {
+  it("pações valid input and normalizes spaces", () => {
     const parsed = parseTeamMemberInput({
       name: "  Maria   Silva  ",
       roleTitle: "  Desenvolvedora   Backend ",
@@ -29,7 +29,7 @@ describe("team member validation", () => {
     expect(() => parseTeamMemberInput({ name: "João", roleTitle: "" })).toThrow();
   });
 
-  it("rejects invalid status", () => {
+  it("rejects inválid status", () => {
     expect(() =>
       parseTeamMemberInput({ name: "João", roleTitle: "Dev", status: "PAUSED" }),
     ).toThrow();

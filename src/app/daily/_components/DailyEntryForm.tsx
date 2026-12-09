@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { Plus, X } from "lucide-react";
@@ -19,7 +20,7 @@ type Props = {
   submitLabel: string;
   teamMembers: TeamMemberOption[];
   isEdit?: boolean;
-  defaultValues?: {
+  defaultVações?: {
     teamMemberId: string;
     date: string;
     yesterday: string;
@@ -136,16 +137,16 @@ function ItemListEditor({
   );
 }
 
-export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues, isEdit = false }: Props) {
-  const [state, formAction] = useFormState(action, initialState);
-  const [yesterdayItems, setYesterdayItems] = useState<string[]>(() => parseItems(defaultValues?.yesterday));
-  const [todayItems, setTodayItems] = useState<string[]>(() => parseItems(defaultValues?.today));
-  const [impedimentItems, setImpedimentItems] = useState<string[]>(() => parseItems(defaultValues?.impediments));
-  const [notesItems, setNotesItems] = useState<string[]>(() => parseItems(defaultValues?.notes));
+export function DailyEntryForm({ action, submitLabel, teamMembers, defaultVações, isEdit = false }: Props) {
+  const [state, formAction] = useActionState(action, initialState);
+  const [yesterdayItems, setYesterdayItems] = useState<string[]>(() => parseItems(defaultVações?.yesterday));
+  const [todayItems, setTodayItems] = useState<string[]>(() => parseItems(defaultVações?.today));
+  const [impedimentItems, setImpedimentItems] = useState<string[]>(() => parseItems(defaultVações?.impediments));
+  const [notesItems, setNotesItems] = useState<string[]>(() => parseItems(defaultVações?.notes));
 
   const selectedMember = useMemo(
-    () => teamMembers.find((m) => m.id === (defaultValues?.teamMemberId ?? "")),
-    [teamMembers, defaultValues?.teamMemberId],
+    () => teamMembers.find((m) => m.id === (defaultVações?.teamMemberId ?? "")),
+    [teamMembers, defaultVações?.teamMemberId],
   );
 
   return (
@@ -162,7 +163,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues
             <div className="grid gap-5 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="teamMemberId">Membro do time *</Label>
-                <Select id="teamMemberId" name="teamMemberId" defaultValue={defaultValues?.teamMemberId ?? ""} required>
+                <Select id="teamMemberId" name="teamMemberId" defaultValue={defaultVações?.teamMemberId ?? ""} required>
                   <option value="">Selecione...</option>
                   {teamMembers.map((m) => (
                     <option key={m.id} value={m.id}>{m.name} ({m.roleTitle}){m.status === "INACTIVE" ? " - Inativo" : ""}</option>
@@ -173,7 +174,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues
 
               <div className="space-y-2">
                 <Label htmlFor="date">Data da daily *</Label>
-                <Input id="date" name="date" type="date" defaultValue={defaultValues?.date ?? ""} required />
+                <Input id="date" name="date" type="date" defaultValue={defaultVações?.date ?? ""} required />
                 <p className="text-[12px] text-on-surface-variant">Somente dias úteis (segunda a sexta).</p>
                 {state.fieldErrors?.date ? <p className="text-[13px] text-error">{state.fieldErrors.date}</p> : null}
               </div>
@@ -239,7 +240,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues
             </CardHeader>
             <CardContent className="space-y-3 text-sm text-on-surface-variant">
               <p>• Digite cada ponto e pressione <span className="font-medium text-on-surface">Enter</span> para adicionar.</p>
-              <p>• Use um item por atividade/tópico para facilitar a leitura no painel.</p>
+              <p>• Use um item por atividade/tópico para fácilitar a leitura no painel.</p>
               <p>• O campo de impedimentos alimenta o resumo do dashboard.</p>
               {selectedMember ? <p>• Editando contexto de: <span className="font-medium text-on-surface">{selectedMember.name}</span>.</p> : null}
             </CardContent>

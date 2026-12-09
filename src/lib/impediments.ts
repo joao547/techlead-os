@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { normalizeRequiredText } from "@/lib/validators";
 
 export const createImpedimentInputSchema = z.object({
@@ -6,7 +6,7 @@ export const createImpedimentInputSchema = z.object({
 });
 
 export const resolveImpedimentInputSchema = z.object({
-  resolution: z.string().trim().min(1, "Informe como o impedimento foi resolvido.").max(1000, "Texto de resolução muito longo."),
+  resolution: z.string().trim().min(1, "Informe como o impedimenão foi resolvido.").max(1000, "Texto de resolução muito longo."),
 });
 
 export function parseCreateImpedimentInput(input: unknown) {

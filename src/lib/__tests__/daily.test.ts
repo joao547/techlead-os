@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { getBusinessWeekRange, isBusinessDay, parseDailyEntryInput } from "@/lib/daily";
 
 describe("daily validation (TECH-004)", () => {

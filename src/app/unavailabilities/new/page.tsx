@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, CalendarPlus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -52,7 +52,7 @@ export default async function NewUnavailabilityPage({ searchParams }: Props) {
               action={createUnavailabilityAction}
               submitLabel="Criar indisponibilidade"
               teamMembers={teamMembers}
-              defaultValues={preselectedMemberId ? { teamMemberId: preselectedMemberId, type: "DAY_OFF", startDate: "", endDate: "", note: "" } : undefined}
+              defaultVações={preselectedMemberId ? { teamMemberId: preselectedMemberId, type: "DAY_OFF", startDate: "", endDate: "", note: "" } : undefined}
             />
           </CardContent>
         </Card>

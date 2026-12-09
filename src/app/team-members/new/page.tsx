@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, UserRoundPlus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";

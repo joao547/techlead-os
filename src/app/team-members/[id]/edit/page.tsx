@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, UserRoundPen } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -53,7 +53,7 @@ export default async function EditTeamMemberPage({ params }: Props) {
             <TeamMemberForm
               action={action}
               submitLabel="Salvar alterações"
-              defaultValues={{ name: member.name, roleTitle: member.roleTitle, status: member.status }}
+              defaultVações={{ name: member.name, roleTitle: member.roleTitle, status: member.status }}
             />
           </CardContent>
         </Card>

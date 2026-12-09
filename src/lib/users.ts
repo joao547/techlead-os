@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { normalizeEmail, normalizeRequiredText } from "@/lib/validators";
 
 export const USER_ROLES = ["TECH_LEAD", "DEVELOPER"] as const;

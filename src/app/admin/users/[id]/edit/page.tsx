@@ -38,7 +38,7 @@ export default async function EditUserPage({ params }: Props) {
         action={action}
         submitLabel="Salvar alterações"
         isEdit
-        defaultValues={{ name: user.name, email: user.email, role: user.role, isActive: user.isActive }}
+        defaultVações={{ name: user.name, email: user.email, role: user.role, isActive: user.isActive }}
       />
     </AppShell>
   );

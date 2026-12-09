@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import type { UnavailabilityActionState } from "@/app/unavailabilities/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,7 +17,7 @@ type Props = {
   action: (state: UnavailabilityActionState, formData: FormData) => Promise<UnavailabilityActionState>;
   submitLabel: string;
   teamMembers: TeamMemberOption[];
-  defaultValues?: {
+  defaultVações?: {
     teamMemberId: string;
     type: "DAY_OFF" | "VACATION";
     startDate: string;
@@ -32,15 +33,15 @@ function SubmitButton({ label }: { label: string }) {
   return <Button type="submit" disabled={pending}>{pending ? "Salvando..." : label}</Button>;
 }
 
-export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultValues }: Props) {
-  const [state, formAction] = useFormState(action, initialState);
+export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVações }: Props) {
+  const [state, formAction] = useActionState(action, initialState);
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <div className="grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="teamMemberId">Pessoa</Label>
-          <Select id="teamMemberId" name="teamMemberId" defaultValue={defaultValues?.teamMemberId ?? ""} required>
+          <Select id="teamMemberId" name="teamMemberId" defaultValue={defaultVações?.teamMemberId ?? ""} required>
             <option value="">Selecione...</option>
             {teamMembers.map((m) => (
               <option key={m.id} value={m.id}>
@@ -53,7 +54,7 @@ export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVa
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="type">Tipo</Label>
-          <Select id="type" name="type" defaultValue={defaultValues?.type ?? "VACATION"} required>
+          <Select id="type" name="type" defaultValue={defaultVações?.type ?? "VACATION"} required>
             <option value="VACATION">Férias</option>
             <option value="DAY_OFF">Folga</option>
           </Select>
@@ -64,19 +65,19 @@ export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVa
       <div className="grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="startDate">Data de início</Label>
-          <Input id="startDate" type="date" name="startDate" defaultValue={defaultValues?.startDate ?? ""} required className="font-mono text-[13px]" />
+          <Input id="startDate" type="date" name="startDate" defaultValue={defaultVações?.startDate ?? ""} required className="font-mono text-[13px]" />
           {state.fieldErrors?.startDate ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.startDate}</p> : null}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="endDate">Data de fim</Label>
-          <Input id="endDate" type="date" name="endDate" defaultValue={defaultValues?.endDate ?? ""} required className="font-mono text-[13px]" />
+          <Input id="endDate" type="date" name="endDate" defaultValue={defaultVações?.endDate ?? ""} required className="font-mono text-[13px]" />
           {state.fieldErrors?.endDate ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.endDate}</p> : null}
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="note">Observação (opcional)</Label>
-        <Textarea id="note" name="note" defaultValue={defaultValues?.note ?? ""} maxLength={500} rows={3} placeholder="Ex.: Férias programadas, folga médica..." />
+        <Textarea id="note" name="note" defaultValue={defaultVações?.note ?? ""} maxLength={500} rows={3} placeholder="Ex.: Férias programadas, folga médica..." />
         {state.fieldErrors?.note ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.note}</p> : null}
       </div>
 

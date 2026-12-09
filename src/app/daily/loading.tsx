@@ -1,4 +1,4 @@
-﻿import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 function Block({ className }: { className: string }) {
   return <div className={`animate-pulse rounded-md bg-surface-container-high ${className}`} />;

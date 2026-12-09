@@ -1,4 +1,4 @@
-﻿import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
 

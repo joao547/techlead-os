@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
@@ -41,7 +41,7 @@ export function LoginForm() {
   }
 
   return (
-    <form className="space-y-4" onSubmit={onSubmit}>
+    <form className="space-y-4" onSubmit={onSubmit} noValidate>
       <div className="space-y-2">
         <Label htmlFor="email">E-mail</Label>
         <Input
@@ -53,6 +53,7 @@ export function LoginForm() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="nome@empresa.com"
           required
+          spellCheck={false}
         />
       </div>
       <div className="space-y-2">
@@ -69,7 +70,7 @@ export function LoginForm() {
         />
       </div>
       {error ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" role="alert" aria-live="polite">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}

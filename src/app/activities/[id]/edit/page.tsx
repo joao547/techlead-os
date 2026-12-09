@@ -57,7 +57,7 @@ export default async function EditActivityPage({ params }: Props) {
           action={action}
           submitLabel="Salvar alterações"
           teamMembers={teamMembers}
-          defaultValues={{
+          defaultVações={{
             title: activity.title,
             description: activity.description ?? "",
             assigneeMemberId: activity.assigneeMemberId,

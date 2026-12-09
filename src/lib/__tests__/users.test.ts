@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { formatUserRole, parseCreateUserInput, parseUpdateUserInput } from "@/lib/users";
 
 describe("users validation", () => {

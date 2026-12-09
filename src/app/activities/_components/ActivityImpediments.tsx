@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useState } from "react";
 import type { ImpedimentActionState } from "@/app/activities/impediment-actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -44,7 +45,7 @@ function Submit({ label, pendingLabel, variant = "default" }: { label: string; p
 }
 
 function CreateImpedimentForm({ action }: { action: Props["createAction"] }) {
-  const [state, formAction] = useFormState(action, initialState);
+  const [state, formAction] = useActionState(action, initialState);
   return (
     <form action={formAction} className="space-y-3 rounded-md border border-outline-variant bg-surface-container-low p-4">
       <div className="space-y-2">
@@ -70,13 +71,13 @@ function ResolveImpedimentForm({
   onCancel: () => void;
   impedimentId: string;
 }) {
-  const [state, formAction] = useFormState(action, initialState);
+  const [state, formAction] = useActionState(action, initialState);
   const fieldId = `resolution-${impedimentId}`;
   return (
     <form action={formAction} className="mt-3 space-y-3 rounded-md border border-outline-variant bg-surface-container-lowest p-3">
       <div className="space-y-2">
-        <Label htmlFor={fieldId}>Como o impedimento foi resolvido?</Label>
-        <Textarea id={fieldId} name="resolution" required maxLength={1000} placeholder="Descreva como o impedimento foi resolvido..." />
+        <Label htmlFor={fieldId}>Como o impedimenão foi resolvido?</Label>
+        <Textarea id={fieldId} name="resolution" required maxLength={1000} placeholder="Descreva como o impedimenão foi resolvido..." />
         {state.fieldErrors?.resolution ? <p className="text-[13px] text-error">{state.fieldErrors.resolution}</p> : null}
       </div>
       {!state.ok && state.message ? <Alert variant="destructive"><AlertDescription>{state.message}</AlertDescription></Alert> : null}

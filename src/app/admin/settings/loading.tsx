@@ -1,4 +1,4 @@
-﻿export default function SettingsLoading() {
+export default function SettingsLoading() {
   return (
     <main className="min-h-screen bg-surface-container-low px-4 py-6 md:px-6" aria-busy="true" aria-live="polite">
       <div className="mx-auto max-w-7xl space-y-6">

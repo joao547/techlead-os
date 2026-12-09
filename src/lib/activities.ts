@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { isValidDateRange, normalizeRequiredText } from "@/lib/validators";
 
 export const ACTIVITY_STATUSES = ["PLANNED", "IN_PROGRESS", "BLOCKED", "DONE"] as const;

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { getServerAuthSession } from "@/lib/auth";
@@ -32,7 +32,7 @@ export default async function NewDailyEntryPage() {
         action={createDailyEntryAction}
         submitLabel="Salvar daily"
         teamMembers={teamMembers}
-        defaultValues={{ teamMemberId: "", date: today, yesterday: "", today: "", impediments: "", notes: "" }}
+        defaultVações={{ teamMemberId: "", date: today, yesterday: "", today: "", impediments: "", notes: "" }}
       />
     </AppShell>
   );

@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import type { SettingsActionState } from "../actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -20,11 +21,11 @@ function SubmitButton() {
 }
 
 export function AvailabilityRiskDaysForm({ action, defaultValue }: Props) {
-  const [state, formAction] = useFormState(action, initialState);
+  const [state, formAction] = useActionState(action, initialState);
   const value = state.riskDays ?? defaultValue;
 
   return (
-    <form action={formAction} className="space-y-4 max-w-md">
+    <form action={formAction} className="max-w-md space-y-4">
       <div className="space-y-2">
         <Label htmlFor="availabilityRiskDays">Limite de risco próximo (dias)</Label>
         <Input
@@ -37,12 +38,12 @@ export function AvailabilityRiskDaysForm({ action, defaultValue }: Props) {
           required
         />
         <p className="text-sm text-on-surface-variant">
-          O sistema avisará quando uma atividade terminar até esse número de dias antes do início de uma folga/férias.
+          O sistema avisará quando uma atividade terminar até esse número de dias ações do início de uma folga/férias.
         </p>
       </div>
 
       {state.message ? (
-        <Alert variant={state.ok ? "success" : "destructive"}>
+        <Alert variant={state.ok ? "success" : "destructive"} aria-live="polite">
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       ) : null}

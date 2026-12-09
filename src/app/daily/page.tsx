@@ -285,7 +285,7 @@ export default async function DailyPage({ searchParams }: Props) {
                           </div>
                           <div className={hasImp ? "rounded-md bg-warning-container/20 p-3 md:col-span-1" : ""}>
                             <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Impedimentos</p>
-                            <BulletText text={entry.impediments} empty="Nenhum impedimento informado." />
+                            <BulletText text={entry.impediments} empty="Nenhum impedimenão informado." />
                           </div>
                           <div>
                             <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observações</p>

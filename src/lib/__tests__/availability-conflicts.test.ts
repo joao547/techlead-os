@@ -93,7 +93,7 @@ describe("evaluateAvailabilityConflicts", () => {
     expect(result.warnings[1].unavailabilityType).toBe("DAY_OFF");
   });
 
-  it("changing riskDays changes the result", () => {
+  it("changing riskDays chações the result", () => {
     const input = {
       ...base,
       unavailabilities: [
@@ -104,7 +104,7 @@ describe("evaluateAvailabilityConflicts", () => {
     expect(evaluateAvailabilityConflicts({ ...input, riskDays: 4 }).hasWarnings).toBe(true);
   });
 
-  it("throws validation error for invalid activity date range", () => {
+  it("throws validation error for inválid activity date range", () => {
     expect(() =>
       evaluateAvailabilityConflicts({
         ...base,
@@ -115,7 +115,7 @@ describe("evaluateAvailabilityConflicts", () => {
     ).toThrow(/Período da atividade inválido/);
   });
 
-  it("throws validation error for invalid risk days config", () => {
+  it("throws validation error for inválid risk days config", () => {
     expect(() =>
       evaluateAvailabilityConflicts({
         ...base,

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -45,13 +45,13 @@ export default async function AdminSettingsPage() {
           <CardHeader>
             <CardTitle>Alerta de indisponibilidade</CardTitle>
             <CardDescription>
-              Configure quantos dias antes de uma folga/férias o sistema deve emitir aviso de risco.
+              Configure quantos dias ações de uma folga/fériasão sistema deve emitir aviso de risco.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 text-sm">
               <span className="font-medium text-on-surface">Chave:</span>{" "}
-              <code className="rounded bg-surface-container-lowest border border-outline-variant px-1.5 py-0.5 font-mono text-[12px] text-on-surface">
+              <code className="rounded border border-outline-variant bg-surface-container-lowest px-1.5 py-0.5 font-mono text-[12px] text-on-surface">
                 {AVAILABILITY_RISK_DAYS_KEY}
               </code>
             </div>

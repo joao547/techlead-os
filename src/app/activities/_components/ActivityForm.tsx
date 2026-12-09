@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import type { ActivityActionState } from "@/app/activities/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -16,7 +17,7 @@ type Props = {
   action: (state: ActivityActionState, formData: FormData) => Promise<ActivityActionState>;
   submitLabel: string;
   teamMembers: TeamMemberOption[];
-  defaultValues?: {
+  defaultVações?: {
     title: string;
     description: string;
     assigneeMemberId: string;
@@ -39,9 +40,9 @@ function formatDateBrFromIso(isoDate: string) {
   return `${d}/${m}/${y}`;
 }
 
-export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }: Props) {
-  const [state, formAction] = useFormState(action, initialState);
-  const values = state.submittedValues ?? defaultValues;
+export function ActivityForm({ action, submitLabel, teamMembers, defaultVações }: Props) {
+  const [state, formAction] = useActionState(action, initialState);
+  const vações = state.submittedVações ?? defaultVações;
   const hasWarnings = (state.warnings?.length ?? 0) > 0;
 
   return (
@@ -87,13 +88,13 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
             <div className="space-y-5">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="title">Título</Label>
-                <Input id="title" name="title" defaultValue={values?.title ?? ""} required maxLength={160} placeholder="Ex.: Revisar PR da feature X" />
+                <Input id="title" name="title" defaultValue={vações?.title ?? ""} required maxLength={160} placeholder="Ex.: Revisar PR da feature X" />
                 {state.fieldErrors?.title ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.title}</p> : null}
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="description">Observações</Label>
-                <Textarea id="description" name="description" defaultValue={values?.description ?? ""} maxLength={2000} rows={6} placeholder="Contexto, links, critérios ou observações da atividade..." />
+                <Textarea id="description" name="description" defaultValue={vações?.description ?? ""} maxLength={2000} rows={6} placeholder="Contexto, links, critérios ou observações da atividade..." />
                 <p className="text-[12px] leading-4 text-on-surface-variant">Opcional. Use para registrar critérios, links ou contexto.</p>
                 {state.fieldErrors?.description ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.description}</p> : null}
               </div>
@@ -111,7 +112,7 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="assigneeMemberId">Responsável</Label>
-                <Select id="assigneeMemberId" name="assigneeMemberId" defaultValue={values?.assigneeMemberId ?? ""} required>
+                <Select id="assigneeMemberId" name="assigneeMemberId" defaultValue={vações?.assigneeMemberId ?? ""} required>
                   <option value="">Selecione...</option>
                   {teamMembers.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -125,19 +126,19 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
               <div className="grid grid-cols-2 gap-3 border-t border-outline-variant pt-5">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="startDate">Início</Label>
-                  <Input id="startDate" type="date" name="startDate" defaultValue={values?.startDate ?? ""} required className="font-mono text-[13px]" />
+                  <Input id="startDate" type="date" name="startDate" defaultValue={vações?.startDate ?? ""} required className="font-mono text-[13px]" />
                   {state.fieldErrors?.startDate ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.startDate}</p> : null}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="endDate">Fim</Label>
-                  <Input id="endDate" type="date" name="endDate" defaultValue={values?.endDate ?? ""} required className="font-mono text-[13px]" />
+                  <Input id="endDate" type="date" name="endDate" defaultValue={vações?.endDate ?? ""} required className="font-mono text-[13px]" />
                   {state.fieldErrors?.endDate ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.endDate}</p> : null}
                 </div>
               </div>
 
               <div className="flex flex-col gap-1.5 border-t border-outline-variant pt-5">
                 <Label htmlFor="status">Coluna no quadro</Label>
-                <Select id="status" name="status" defaultValue={values?.status ?? "PLANNED"} required>
+                <Select id="status" name="status" defaultValue={vações?.status ?? "PLANNED"} required>
                   <option value="PLANNED">A fazer</option>
                   <option value="IN_PROGRESS">Em progresso</option>
                   <option value="BLOCKED">Em revisão</option>

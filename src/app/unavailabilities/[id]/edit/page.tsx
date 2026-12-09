@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CalendarClock } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -62,7 +62,7 @@ export default async function EditUnavailabilityPage({ params }: Props) {
               action={action}
               submitLabel="Salvar alterações"
               teamMembers={teamMembers}
-              defaultValues={{
+              defaultVações={{
                 teamMemberId: item.teamMemberId,
                 type: item.type,
                 startDate: toDateInputValue(item.startDate),

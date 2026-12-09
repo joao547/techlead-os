@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { isIsoDate, normalizeRequiredText } from "@/lib/validators";
 
 export const DAILY_VIEWS = ["day", "person"] as const;

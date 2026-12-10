@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select";
 type Props = {
   action: (state: TeamMemberActionState, formData: FormData) => Promise<TeamMemberActionState>;
   submitLabel: string;
-  defaultValues?: { name: string; roleTitle: string; status: "ACTIVE" | "INACTIVE" };
+  defaultValues?: { name: string; roleTitle: string; status: "ACTIVE" | "INACTIVE"; hourBalance: string };
 };
 
 const initialState: TeamMemberActionState = { ok: true };
@@ -41,13 +41,30 @@ export function TeamMemberForm({ action, submitLabel, defaultValues }: Props) {
         </div>
       </div>
 
-      <div className="max-w-xs flex flex-col gap-1.5">
-        <Label htmlFor="status">Status</Label>
-        <Select id="status" name="status" defaultValue={defaultValues?.status ?? "ACTIVE"}>
-          <option value="ACTIVE">Ativo</option>
-          <option value="INACTIVE">Inativo</option>
-        </Select>
-        {state.fieldErrors?.status ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.status}</p> : null}
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className="max-w-xs flex flex-col gap-1.5">
+          <Label htmlFor="status">Status</Label>
+          <Select id="status" name="status" defaultValue={defaultValues?.status ?? "ACTIVE"}>
+            <option value="ACTIVE">Ativo</option>
+            <option value="INACTIVE">Inativo</option>
+          </Select>
+          {state.fieldErrors?.status ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.status}</p> : null}
+        </div>
+
+        <div className="max-w-xs flex flex-col gap-1.5">
+          <Label htmlFor="hourBalance">Banco de horas (saldo)</Label>
+          <Input
+            id="hourBalance"
+            name="hourBalance"
+            type="number"
+            step="0.25"
+            inputMode="decimal"
+            defaultValue={defaultValues?.hourBalance ?? "0"}
+            placeholder="Ex.: 8 ou -2"
+          />
+          <p className="text-[12px] leading-4 text-on-surface-variant">Em horas. Use negativo se necessário (ex.: -2).</p>
+          {state.fieldErrors?.hourBalance ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.hourBalance}</p> : null}
+        </div>
       </div>
 
       {!state.ok && state.message ? (

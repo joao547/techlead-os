@@ -14,10 +14,11 @@ const valid = {
 };
 
 describe("unavailability validation", () => {
-  it("pações valid input and normalizes note", () => {
+  it("parses valid input and normalizes note", () => {
     const parsed = parseUnavailabilityInput(valid);
     expect(parsed.note).toBe("Férias coletivas");
     expect(parsed.type).toBe("VACATION");
+    expect(parsed.hoursDeducted).toBeNull();
   });
 
   it("accepts day off type", () => {
@@ -25,16 +26,28 @@ describe("unavailability validation", () => {
     expect(parsed.type).toBe("DAY_OFF");
   });
 
-  it("rejects inválid date range (end before start)", () => {
+  it("rejects invalid date range (end before start)", () => {
     expect(() => parseUnavailabilityInput({ ...valid, startDate: "2026-12-16", endDate: "2026-12-15" })).toThrow();
   });
 
-  it("rejects inválid date format", () => {
+  it("rejects invalid date format", () => {
     expect(() => parseUnavailabilityInput({ ...valid, startDate: "10/12/2026" })).toThrow();
   });
 
-  it("rejects inválid member id", () => {
+  it("rejects invalid member id", () => {
     expect(() => parseUnavailabilityInput({ ...valid, teamMemberId: "abc" })).toThrow();
+  });
+
+  it("parses hours to deduct and accepts decimal/comma", () => {
+    expect(parseUnavailabilityInput({ ...valid, hoursDeducted: "8" }).hoursDeducted).toBe(8);
+    expect(parseUnavailabilityInput({ ...valid, hoursDeducted: "1,5" }).hoursDeducted).toBe(1.5);
+    expect(parseUnavailabilityInput({ ...valid, hoursDeducted: "" }).hoursDeducted).toBeNull();
+  });
+
+  it("rejects invalid hours to deduct", () => {
+    expect(() => parseUnavailabilityInput({ ...valid, hoursDeducted: "0" })).toThrow();
+    expect(() => parseUnavailabilityInput({ ...valid, hoursDeducted: "-1" })).toThrow();
+    expect(() => parseUnavailabilityInput({ ...valid, hoursDeducted: "abc" })).toThrow();
   });
 
   it("formats types and converts date-only to UTC Date", () => {

@@ -11,7 +11,7 @@ import { parseUnavailabilityInput, toDateOnlyUtc } from "@/lib/unavailabilities"
 export type UnavailabilityActionState = {
   ok: boolean;
   message?: string;
-  fieldErrors?: Partial<Record<"teamMemberId" | "type" | "startDate" | "endDate" | "note", string>>;
+  fieldErrors?: Partial<Record<"teamMemberId" | "type" | "startDate" | "endDate" | "note" | "hoursDeducted", string>>;
 };
 
 function toActionError(error: unknown): UnavailabilityActionState {
@@ -24,7 +24,8 @@ function toActionError(error: unknown): UnavailabilityActionState {
         field === "type" ||
         field === "startDate" ||
         field === "endDate" ||
-        field === "note"
+        field === "note" ||
+        field === "hoursDeducted"
       ) {
         fieldErrors[field] = issue.message;
       }
@@ -55,23 +56,35 @@ export async function createUnavailabilityAction(
       startDate: formData.get("startDate"),
       endDate: formData.get("endDate"),
       note: formData.get("note"),
+      hoursDeducted: formData.get("hoursDeducted"),
     });
 
-    await prisma.memberUnavailability.create({
-      data: {
-        teamMemberId: data.teamMemberId,
-        type: data.type,
-        startDate: toDateOnlyUtc(data.startDate),
-        endDate: toDateOnlyUtc(data.endDate),
-        note: data.note || null,
-        createdByUserId: session?.user.id ?? null,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.memberUnavailability.create({
+        data: {
+          teamMemberId: data.teamMemberId,
+          type: data.type,
+          startDate: toDateOnlyUtc(data.startDate),
+          endDate: toDateOnlyUtc(data.endDate),
+          note: data.note || null,
+          hoursDeducted: data.hoursDeducted,
+          createdByUserId: session?.user.id ?? null,
+        },
+      });
+
+      if (data.hoursDeducted) {
+        await tx.teamMember.update({
+          where: { id: data.teamMemberId },
+          data: { hourBalance: { decrement: data.hoursDeducted } },
+        });
+      }
     });
   } catch (error) {
     return toActionError(error);
   }
 
   revalidatePath("/unavailabilities");
+  revalidatePath("/team-members");
   redirect("/unavailabilities");
 }
 
@@ -88,6 +101,7 @@ export async function updateUnavailabilityAction(
       startDate: formData.get("startDate"),
       endDate: formData.get("endDate"),
       note: formData.get("note"),
+      hoursDeducted: formData.get("hoursDeducted"),
     });
 
     await prisma.memberUnavailability.update({
@@ -98,6 +112,7 @@ export async function updateUnavailabilityAction(
         startDate: toDateOnlyUtc(data.startDate),
         endDate: toDateOnlyUtc(data.endDate),
         note: data.note || null,
+        // hoursDeducted não é alterado na edição para evitar inconsistência de saldo (modelo mínimo).
       },
     });
   } catch (error) {
@@ -105,5 +120,6 @@ export async function updateUnavailabilityAction(
   }
 
   revalidatePath("/unavailabilities");
+  revalidatePath("/team-members");
   redirect("/unavailabilities");
 }

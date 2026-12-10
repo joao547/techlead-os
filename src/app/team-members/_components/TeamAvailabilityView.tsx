@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatTeamMemberStatus } from "@/lib/team-members";
+import { formatHourBalance, formatTeamMemberStatus } from "@/lib/team-members";
 
 type Member = {
   id: string;
   name: string;
   roleTitle: string;
   status: "ACTIVE" | "INACTIVE";
+  hourBalance: number;
   upcomingUnavailability?: { type: "DAY_OFF" | "VACATION"; startDate: string; endDate: string } | null;
   activeActivitiesCount?: number;
 };
@@ -200,7 +201,8 @@ export function TeamAvailabilityView({
                     <TableHead>Nome</TableHead>
                     <TableHead>Função</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Próximas férias</TableHead>
+                    <TableHead>Banco de horas</TableHead>
+                    <TableHead>Próximas férias/folgas</TableHead>
                     <TableHead>Atividades ativas</TableHead>
                     {canManage ? <TableHead className="text-right">Ações</TableHead> : null}
                   </TableRow>
@@ -220,10 +222,15 @@ export function TeamAvailabilityView({
                       <TableCell>
                         <Badge variant={member.status === "ACTIVE" ? "success" : "muted"}>{formatTeamMemberStatus(member.status)}</Badge>
                       </TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center rounded px-2 py-1 text-[12px] font-semibold tabular-nums ${member.hourBalance < 0 ? "bg-error-container text-on-error-container" : "bg-surface-container-high text-on-surface"}`}>
+                          {formatHourBalance(member.hourBalance)}
+                        </span>
+                      </TableCell>
                       <TableCell className="text-on-surface-variant">
                         {member.upcomingUnavailability ? (
                           <span>
-                            {member.upcomingUnavailability.type === "VACATION" ? "Férias" : "Folga"} · {formatBr(member.upcomingUnavailability.startDate)} a {formatBr(member.upcomingUnavailability.endDate)}
+                            {member.upcomingUnavailability.type === "VACATION" ? "Férias" : "Folga"} — {formatBr(member.upcomingUnavailability.startDate)} a {formatBr(member.upcomingUnavailability.endDate)}
                           </span>
                         ) : <span className="text-on-surface-variant/70">Sem programação</span>}
                       </TableCell>

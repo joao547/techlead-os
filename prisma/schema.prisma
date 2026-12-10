@@ -55,6 +55,7 @@ model TeamMember {
   name             String
   roleTitle        String                 @map("role_title")
   status           TeamMemberStatus       @default(ACTIVE)
+  hourBalance      Decimal                @default(0) @map("hour_balance") @db.Decimal(7, 2)
   userId           String?                @unique @map("user_id") @db.Uuid
   createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -73,6 +74,7 @@ model MemberUnavailability {
   startDate       DateTime           @map("start_date") @db.Date
   endDate         DateTime           @map("end_date") @db.Date
   note            String?
+  hoursDeducted   Decimal?           @map("hours_deducted") @db.Decimal(6, 2)
   createdByUserId String?            @map("created_by_user_id") @db.Uuid
   createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)

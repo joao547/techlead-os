@@ -62,12 +62,14 @@ export default async function EditUnavailabilityPage({ params }: Props) {
               action={action}
               submitLabel="Salvar alterações"
               teamMembers={teamMembers}
+              mode="edit"
               defaultValues={{
                 teamMemberId: item.teamMemberId,
                 type: item.type,
                 startDate: toDateInputValue(item.startDate),
                 endDate: toDateInputValue(item.endDate),
                 note: item.note ?? "",
+                hoursDeducted: item.hoursDeducted != null ? String(item.hoursDeducted) : "",
               }}
             />
           </CardContent>

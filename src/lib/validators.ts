@@ -49,3 +49,25 @@ export function isTeamMemberStatus(value: unknown): value is TeamMemberStatusVal
   return typeof value === "string" && (TEAM_MEMBER_STATUSES as readonly string[]).includes(value);
 }
 
+export function parseHourBalanceInput(value: unknown): number {
+  const normalized = typeof value === "string" ? value.trim().replace(",", ".") : value;
+  if (normalized === "" || normalized === null || normalized === undefined) {
+    throw new Error("Saldo de horas inválido.");
+  }
+  const parsed = typeof normalized === "number" ? normalized : Number(normalized);
+  if (!Number.isFinite(parsed) || Math.abs(parsed) > 9999.99) {
+    throw new Error("Saldo de horas inválido.");
+  }
+  return Math.round(parsed * 100) / 100;
+}
+
+export function parseHoursDeductedInput(value: unknown): number | null {
+  const normalized = typeof value === "string" ? value.trim().replace(",", ".") : value;
+  if (normalized === "" || normalized === null || normalized === undefined) return null;
+  const parsed = typeof normalized === "number" ? normalized : Number(normalized);
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 999.99) {
+    throw new Error("Horas a descontar inválidas.");
+  }
+  return Math.round(parsed * 100) / 100;
+}
+

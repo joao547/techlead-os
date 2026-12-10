@@ -11,7 +11,7 @@ import { parseTeamMemberInput } from "@/lib/team-members";
 export type TeamMemberActionState = {
   ok: boolean;
   message?: string;
-  fieldErrors?: Partial<Record<"name" | "roleTitle" | "status", string>>;
+  fieldErrors?: Partial<Record<"name" | "roleTitle" | "status" | "hourBalance", string>>;
 };
 
 function toActionError(error: unknown): TeamMemberActionState {
@@ -19,7 +19,7 @@ function toActionError(error: unknown): TeamMemberActionState {
     const fieldErrors: TeamMemberActionState["fieldErrors"] = {};
     for (const issue of error.issues) {
       const field = issue.path[0];
-      if (field === "name" || field === "roleTitle" || field === "status") {
+      if (field === "name" || field === "roleTitle" || field === "status" || field === "hourBalance") {
         fieldErrors[field] = issue.message;
       }
     }
@@ -47,6 +47,7 @@ export async function createTeamMemberAction(
       name: formData.get("name"),
       roleTitle: formData.get("roleTitle"),
       status: formData.get("status") ?? "ACTIVE",
+      hourBalance: formData.get("hourBalance"),
     });
 
     await prisma.teamMember.create({ data });
@@ -69,6 +70,7 @@ export async function updateTeamMemberAction(
       name: formData.get("name"),
       roleTitle: formData.get("roleTitle"),
       status: formData.get("status") ?? "ACTIVE",
+      hourBalance: formData.get("hourBalance"),
     });
 
     await prisma.teamMember.update({

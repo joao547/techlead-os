@@ -140,6 +140,7 @@ export default async function TeamMembersPage({ searchParams }: Props) {
             name: m.name,
             roleTitle: m.roleTitle,
             status: m.status,
+            hourBalance: Number(m.hourBalance),
             upcomingUnavailability: upcoming ?? null,
             activeActivitiesCount: activeActivityCountByMemberId.get(m.id) ?? 0,
           };

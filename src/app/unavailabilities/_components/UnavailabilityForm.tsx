@@ -17,12 +17,14 @@ type Props = {
   action: (state: UnavailabilityActionState, formData: FormData) => Promise<UnavailabilityActionState>;
   submitLabel: string;
   teamMembers: TeamMemberOption[];
+  mode?: "create" | "edit";
   defaultValues?: {
     teamMemberId: string;
     type: "DAY_OFF" | "VACATION";
     startDate: string;
     endDate: string;
     note: string;
+    hoursDeducted: string;
   };
 };
 
@@ -33,8 +35,9 @@ function SubmitButton({ label }: { label: string }) {
   return <Button type="submit" disabled={pending}>{pending ? "Salvando..." : label}</Button>;
 }
 
-export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultValues }: Props) {
+export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultValues, mode = "create" }: Props) {
   const [state, formAction] = useActionState(action, initialState);
+  const isEdit = mode === "edit";
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
@@ -75,10 +78,34 @@ export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVa
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="note">Observação (opcional)</Label>
-        <Textarea id="note" name="note" defaultValue={defaultValues?.note ?? ""} maxLength={500} rows={3} placeholder="Ex.: Férias programadas, folga médica..." />
-        {state.fieldErrors?.note ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.note}</p> : null}
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="hoursDeducted">Horas a descontar do banco (opcional)</Label>
+          <Input
+            id="hoursDeducted"
+            type="number"
+            name="hoursDeducted"
+            step="0.25"
+            min="0.25"
+            inputMode="decimal"
+            defaultValue={defaultValues?.hoursDeducted ?? ""}
+            placeholder="Ex.: 8"
+            readOnly={isEdit}
+            className={isEdit ? "bg-surface-container-low text-on-surface-variant" : ""}
+          />
+          <p className="text-[12px] leading-4 text-on-surface-variant">
+            {isEdit
+              ? "O desconto registrado na criação não é alterado na edição (ajuste o saldo do membro manualmente, se necessário)."
+              : "Ao salvar, esse valor será descontado do saldo de horas da pessoa. Deixe em branco para não descontar."}
+          </p>
+          {state.fieldErrors?.hoursDeducted ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.hoursDeducted}</p> : null}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="note">Observação (opcional)</Label>
+          <Textarea id="note" name="note" defaultValue={defaultValues?.note ?? ""} maxLength={500} rows={3} placeholder="Ex.: Férias programadas, folga médica..." />
+          {state.fieldErrors?.note ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.note}</p> : null}
+        </div>
       </div>
 
       {!state.ok && state.message ? (

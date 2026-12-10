@@ -78,6 +78,7 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
                   <TableHead>Tipo</TableHead>
                   <TableHead>Início</TableHead>
                   <TableHead>Fim</TableHead>
+                  <TableHead>Horas descontadas</TableHead>
                   <TableHead>Observação</TableHead>
                   {canManage ? <TableHead className="text-right">Ações</TableHead> : null}
                 </TableRow>
@@ -91,6 +92,7 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
                     </TableCell>
                     <TableCell className="font-mono text-[12px] text-on-surface-variant">{formatDateBr(item.startDate)}</TableCell>
                     <TableCell className="font-mono text-[12px] text-on-surface-variant">{formatDateBr(item.endDate)}</TableCell>
+                    <TableCell className="font-mono text-[12px] text-on-surface-variant tabular-nums">{item.hoursDeducted != null ? `${Number(item.hoursDeducted)}h` : "-"}</TableCell>
                     <TableCell className="max-w-[280px] truncate text-on-surface-variant">{item.note || "-"}</TableCell>
                     {canManage ? (
                       <TableCell className="text-right">

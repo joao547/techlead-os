@@ -11,6 +11,7 @@ export const unavailabilityInputSchema = z
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data de início inválida."),
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data de fim inválida."),
     note: z.string().trim().max(500, "Observação muito longa.").optional().or(z.literal("")),
+    hoursDeducted: z.number().positive("Horas a descontar inválidas.").max(999.99, "Horas a descontar inválidas.").nullable(),
   })
   .superRefine((value, ctx) => {
     if (!isValidDateRange(value.startDate, value.endDate)) {
@@ -24,6 +25,16 @@ export const unavailabilityInputSchema = z
 
 export type UnavailabilityInput = z.infer<typeof unavailabilityInputSchema>;
 
+function parseHoursDeducted(value: unknown): number | null {
+  const normalized = typeof value === "string" ? value.trim().replace(",", ".") : value;
+  if (normalized === "" || normalized === null || normalized === undefined) return null;
+  const n = typeof normalized === "number" ? normalized : Number(normalized);
+  if (!Number.isFinite(n) || n <= 0 || n > 999.99) {
+    throw new z.ZodError([{ code: "custom", path: ["hoursDeducted"], message: "Informe um valor válido de horas (maior que 0)." }]);
+  }
+  return Math.round(n * 100) / 100;
+}
+
 export function parseUnavailabilityInput(input: unknown): UnavailabilityInput {
   const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const note = normalizeRequiredText(raw.note);
@@ -33,6 +44,7 @@ export function parseUnavailabilityInput(input: unknown): UnavailabilityInput {
     startDate: typeof raw.startDate === "string" ? raw.startDate.trim() : raw.startDate,
     endDate: typeof raw.endDate === "string" ? raw.endDate.trim() : raw.endDate,
     note,
+    hoursDeducted: parseHoursDeducted(raw.hoursDeducted),
   });
 }
 

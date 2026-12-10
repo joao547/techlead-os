@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select";
 type Props = {
   action: (state: TeamMemberActionState, formData: FormData) => Promise<TeamMemberActionState>;
   submitLabel: string;
-  defaultVações?: { name: string; roleTitle: string; status: "ACTIVE" | "INACTIVE" };
+  defaultValues?: { name: string; roleTitle: string; status: "ACTIVE" | "INACTIVE" };
 };
 
 const initialState: TeamMemberActionState = { ok: true };
@@ -23,7 +23,7 @@ function SubmitButton({ label }: { label: string }) {
   return <Button type="submit" disabled={pending}>{pending ? "Salvando..." : label}</Button>;
 }
 
-export function TeamMemberForm({ action, submitLabel, defaultVações }: Props) {
+export function TeamMemberForm({ action, submitLabel, defaultValues }: Props) {
   const [state, formAction] = useActionState(action, initialState);
 
   return (
@@ -31,19 +31,19 @@ export function TeamMemberForm({ action, submitLabel, defaultVações }: Props) 
       <div className="grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="name">Nome completo</Label>
-          <Input id="name" name="name" defaultValue={defaultVações?.name ?? ""} required maxLength={120} placeholder="Ex.: Fernanda Lima" />
+          <Input id="name" name="name" defaultValue={defaultValues?.name ?? ""} required maxLength={120} placeholder="Ex.: Fernanda Lima" />
           {state.fieldErrors?.name ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.name}</p> : null}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="roleTitle">Cargo ou função</Label>
-          <Input id="roleTitle" name="roleTitle" defaultValue={defaultVações?.roleTitle ?? ""} required maxLength={120} placeholder="Ex.: Backend Pleno" />
+          <Input id="roleTitle" name="roleTitle" defaultValue={defaultValues?.roleTitle ?? ""} required maxLength={120} placeholder="Ex.: Backend Pleno" />
           {state.fieldErrors?.roleTitle ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.roleTitle}</p> : null}
         </div>
       </div>
 
       <div className="max-w-xs flex flex-col gap-1.5">
         <Label htmlFor="status">Status</Label>
-        <Select id="status" name="status" defaultValue={defaultVações?.status ?? "ACTIVE"}>
+        <Select id="status" name="status" defaultValue={defaultValues?.status ?? "ACTIVE"}>
           <option value="ACTIVE">Ativo</option>
           <option value="INACTIVE">Inativo</option>
         </Select>

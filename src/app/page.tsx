@@ -34,6 +34,13 @@ function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number) {
   return aStart <= bEnd && aEnd >= bStart;
 }
 
+function relativeDueLabel(daysUntil: number): string {
+  if (daysUntil < 0) return `Atrasada há ${Math.abs(daysUntil)} dia(s)`;
+  if (daysUntil === 0) return "Vence hoje";
+  if (daysUntil === 1) return "Vence amanhã";
+  return `Em ${daysUntil} dia(s)`;
+}
+
 type PendingReason = "DIRECT_CONFLICT" | "NEAR_END_RISK" | "BLOCKED";
 
 interface PendingItem {
@@ -175,6 +182,7 @@ export default async function DashboardPage() {
   const uniqueMonthMembers = new Set(monthVacations.map((u) => u.teamMemberId)).size;
   const monthName = monthLabel(now);
   const monthNameCap = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+  const dailyImpedimentsWithText = dailyImpediments.filter((d) => d.impediments && d.impediments.trim().length > 0);
 
   return (
     <AppShell
@@ -185,31 +193,35 @@ export default async function DashboardPage() {
       userEmail={session.user.email}
     >
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1">
+        <Link href="/activities" className="group rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:border-primary/50 hover:bg-surface-container-low/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
           <span className="text-[11px] font-semibold tracking-[0.4px] text-on-surface-variant">Perto do prazo</span>
           <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{dueSoon.length}</span>
           <span className="text-[13px] leading-5 text-on-surface-variant">Atividades com prazo nos próximos 7 dias</span>
-        </article>
+          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ver atividades →</span>
+        </Link>
 
-        <article className="rounded-md border border-warning bg-surface-container-lowest p-5 flex flex-col gap-1">
+        <Link href="/activities?conflicts=1" className="group rounded-md border border-warning bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:bg-warning-container/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
           <span className="text-[11px] font-semibold tracking-[0.4px] text-on-warning-container">Com pendências</span>
           <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{pending.length}</span>
           <span className="text-[13px] leading-5 text-on-warning-container">
             {agendaConflictCount} com conflito/risco de agenda
           </span>
-        </article>
+          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ver alertas →</span>
+        </Link>
 
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1">
+        <Link href="/unavailabilities" className="group rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:border-primary/50 hover:bg-surface-container-low/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
           <span className="text-[11px] font-semibold tracking-[0.4px] text-on-surface-variant">Férias próximas</span>
           <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{upcomingVacations.length}</span>
           <span className="text-[13px] leading-5 text-on-surface-variant">Saídas nos próximos 10 dias</span>
-        </article>
+          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ver indisponibilidades →</span>
+        </Link>
 
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1">
+        <Link href="/team-members?view=calendar" className="group rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:border-primary/50 hover:bg-surface-container-low/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
           <span className="text-[11px] font-semibold tracking-[0.4px] text-on-surface-variant">Férias no mês</span>
           <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{monthVacations.length}</span>
           <span className="text-[13px] leading-5 text-on-surface-variant">De {uniqueMonthMembers} membro(s) em {monthNameCap}</span>
-        </article>
+          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Abrir calendário →</span>
+        </Link>
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2 items-start">
@@ -223,19 +235,28 @@ export default async function DashboardPage() {
           </header>
           <div className="flex flex-col gap-3">
             {dueSoon.length === 0 ? (
-              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">Nenhuma atividade com prazo nos próximos 7 dias.</p>
-            ) : dueSoon.slice(0, 5).map((activity) => (
-              <Link key={activity.id} href={`/activities/${activity.id}`} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4 hover:border-primary transition-colors">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{formatActivityCode(activity.activityNumber)}</span>
-                    <span className="text-[14px] font-semibold text-on-surface truncate">{activity.title}</span>
+              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
+                <p className="text-sm text-on-surface-variant">Nenhuma atividade com prazo nos próximos 7 dias.</p>
+                <Link href="/activities" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Abrir quadro de atividades</Link>
+              </div>
+            ) : dueSoon.slice(0, 5).map((activity) => {
+              const daysUntil = toUtcDay(activity.endDate) - today;
+              return (
+                <Link key={activity.id} href={`/activities/${activity.id}`} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4 hover:border-primary transition-colors">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{formatActivityCode(activity.activityNumber)}</span>
+                      <span className="text-[14px] font-semibold text-on-surface truncate">{activity.title}</span>
+                    </div>
+                    <p className="mt-1 text-[13px] text-on-surface-variant truncate">{activity.assignee.name}</p>
                   </div>
-                  <p className="mt-1 text-[13px] text-on-surface-variant truncate">{activity.assignee.name}</p>
-                </div>
-                <span className="shrink-0 rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface tabular-nums">Prazo {formatShortDate(activity.endDate)}</span>
-              </Link>
-            ))}
+                  <div className="shrink-0 text-right">
+                    <span className="block rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface tabular-nums">Prazo {formatShortDate(activity.endDate)}</span>
+                    <span className={`mt-1 block text-[11px] font-semibold ${daysUntil <= 1 ? "text-warning" : "text-on-surface-variant"}`}>{relativeDueLabel(daysUntil)}</span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </article>
 
@@ -250,15 +271,18 @@ export default async function DashboardPage() {
           <p className="text-[12px] text-on-surface-variant">Critério: conflito direto, risco próximo de indisponibilidade ou atividade em revisão.</p>
           <div className="flex flex-col gap-3">
             {pending.length === 0 ? (
-              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">Nenhuma pendência identificada.</p>
+              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
+                <p className="text-sm text-on-surface-variant">Nenhuma pendência identificada.</p>
+                <p className="mt-1 text-[12px] text-on-surface-variant">Conflitos e riscos de agenda aparecerão aqui quando existirem.</p>
+              </div>
             ) : pending.slice(0, 5).map((item) => (
-              <Link key={item.activity.id} href={`/activities/${item.activity.id}/edit`} className="rounded-md border border-warning/50 bg-warning-container/30 p-4 hover:bg-warning-container/40 transition-colors">
+              <Link key={`${item.activity.id}-${item.reason}`} href={`/activities/${item.activity.id}`} className="rounded-md border border-warning/50 bg-warning-container/30 p-4 hover:bg-warning-container/40 transition-colors">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[14px] font-semibold text-on-surface">{item.activity.title}</p>
                     <p className="mt-1 text-[13px] text-on-surface-variant">{item.detail}</p>
                   </div>
-                  <span className="shrink-0 rounded bg-warning-container px-2 py-1 text-[11px] font-semibold text-on-warning-container">{item.reasonLabel}</span>
+                  <span className={`shrink-0 rounded px-2 py-1 text-[11px] font-semibold ${item.reason === "DIRECT_CONFLICT" ? "bg-error-container text-on-error-container" : "bg-warning-container text-on-warning-container"}`}>{item.reasonLabel}</span>
                 </div>
               </Link>
             ))}
@@ -275,7 +299,10 @@ export default async function DashboardPage() {
           </header>
           <div className="flex flex-col gap-3">
             {upcomingVacations.length === 0 ? (
-              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">Nenhuma saída nos próximos 10 dias.</p>
+              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
+                <p className="text-sm text-on-surface-variant">Nenhuma saída nos próximos 10 dias.</p>
+                <Link href="/unavailabilities/new" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Registrar indisponibilidade</Link>
+              </div>
             ) : upcomingVacations.slice(0, 5).map((u) => {
               const start = toUtcDay(u.startDate);
               const daysUntil = start - today;
@@ -284,11 +311,11 @@ export default async function DashboardPage() {
                   <div>
                     <p className="text-[14px] font-semibold text-on-surface">{u.teamMember.name}</p>
                     <p className="mt-1 text-[13px] text-on-surface-variant">
-                      {u.type === "VACATION" ? "Férias" : "Folga"} · {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}
+                      {u.type === "VACATION" ? "Férias" : "Folga"} — {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}
                     </p>
                   </div>
                   <span className="shrink-0 rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface tabular-nums">
-                    {daysUntil === 0 ? "Hoje" : `Em ${daysUntil} dia(s)`}
+                    {daysUntil === 0 ? "Hoje" : daysUntil === 1 ? "Amanhã" : `Em ${daysUntil} dia(s)`}
                   </span>
                 </div>
               );
@@ -306,12 +333,15 @@ export default async function DashboardPage() {
           </header>
           <div className="flex flex-col gap-3">
             {monthVacations.length === 0 ? (
-              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">Nenhuma férias/folga registrada neste mês.</p>
+              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
+                <p className="text-sm text-on-surface-variant">Nenhuma férias/folga registrada neste mês.</p>
+                <Link href="/team-members?view=calendar" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Abrir calendário do time</Link>
+              </div>
             ) : monthVacations.slice(0, 6).map((u) => (
               <div key={u.id} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4">
                 <div>
                   <p className="text-[14px] font-semibold text-on-surface">{u.teamMember.name}</p>
-                  <p className="mt-1 text-[13px] text-on-surface-variant">{u.type === "VACATION" ? "Férias" : "Folga"} · {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}</p>
+                  <p className="mt-1 text-[13px] text-on-surface-variant">{u.type === "VACATION" ? "Férias" : "Folga"} — {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}</p>
                 </div>
                 <span className="shrink-0 rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
                   {formatShortDate(u.startDate)} - {formatShortDate(u.endDate)}
@@ -333,18 +363,17 @@ export default async function DashboardPage() {
             <Link href="/daily" className="text-[12px] font-semibold text-primary hover:underline">Ver daily</Link>
           </header>
           <div className="flex flex-col gap-3">
-            {dailyImpediments.filter((d) => d.impediments && d.impediments.trim().length > 0).length === 0 ? (
-              <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4 text-sm text-on-surface-variant">
-                Nenhum impedimento registrado na daily de hoje.
-              </p>
-            ) : dailyImpediments
-                .filter((d) => d.impediments && d.impediments.trim().length > 0)
-                .map((entry) => (
-                  <div key={entry.id} className="rounded-md border border-warning/40 bg-warning-container/20 p-4">
-                    <p className="text-[14px] font-semibold text-on-surface">{entry.teamMember.name}</p>
-                    <p className="mt-1 text-[13px] leading-5 text-on-surface-variant whitespace-pre-wrap">{entry.impediments}</p>
-                  </div>
-                ))}
+            {dailyImpedimentsWithText.length === 0 ? (
+              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
+                <p className="text-sm text-on-surface-variant">Nenhum impedimento registrado na daily de hoje.</p>
+                <Link href="/daily" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Abrir daily</Link>
+              </div>
+            ) : dailyImpedimentsWithText.map((entry) => (
+              <div key={entry.id} className="rounded-md border border-warning/40 bg-warning-container/20 p-4">
+                <p className="text-[14px] font-semibold text-on-surface">{entry.teamMember.name}</p>
+                <p className="mt-1 whitespace-pre-wrap text-[13px] leading-5 text-on-surface-variant">{entry.impediments}</p>
+              </div>
+            ))}
           </div>
         </article>
       </section>

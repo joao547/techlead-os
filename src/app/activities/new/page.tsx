@@ -23,7 +23,7 @@ export default async function NewActivityPage() {
   return (
     <AppShell
       title="Nova atividade"
-      description="Defina título, responsável, prazo e observações."
+      description="Defina título, responsável, prazo e observalues."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}

@@ -36,7 +36,7 @@ export default async function EditActivityPage({ params }: Props) {
   return (
     <AppShell
       title="Editar atividade"
-      description="Atualize responsável, prazo, status e observações."
+      description="Atualize responsável, prazo, status e observalues."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -57,7 +57,7 @@ export default async function EditActivityPage({ params }: Props) {
           action={action}
           submitLabel="Salvar alterações"
           teamMembers={teamMembers}
-          defaultVações={{
+          defaultValues={{
             title: activity.title,
             description: activity.description ?? "",
             assigneeMemberId: activity.assigneeMemberId,

@@ -53,7 +53,7 @@ export default async function EditTeamMemberPage({ params }: Props) {
             <TeamMemberForm
               action={action}
               submitLabel="Salvar alterações"
-              defaultVações={{ name: member.name, roleTitle: member.roleTitle, status: member.status }}
+              defaultValues={{ name: member.name, roleTitle: member.roleTitle, status: member.status }}
             />
           </CardContent>
         </Card>

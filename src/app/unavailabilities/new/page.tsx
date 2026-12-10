@@ -52,7 +52,7 @@ export default async function NewUnavailabilityPage({ searchParams }: Props) {
               action={createUnavailabilityAction}
               submitLabel="Criar indisponibilidade"
               teamMembers={teamMembers}
-              defaultVações={preselectedMemberId ? { teamMemberId: preselectedMemberId, type: "DAY_OFF", startDate: "", endDate: "", note: "" } : undefined}
+              defaultValues={preselectedMemberId ? { teamMemberId: preselectedMemberId, type: "DAY_OFF", startDate: "", endDate: "", note: "" } : undefined}
             />
           </CardContent>
         </Card>

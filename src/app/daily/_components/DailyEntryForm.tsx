@@ -20,7 +20,7 @@ type Props = {
   submitLabel: string;
   teamMembers: TeamMemberOption[];
   isEdit?: boolean;
-  defaultVações?: {
+  defaultValues?: {
     teamMemberId: string;
     date: string;
     yesterday: string;
@@ -137,16 +137,16 @@ function ItemListEditor({
   );
 }
 
-export function DailyEntryForm({ action, submitLabel, teamMembers, defaultVações, isEdit = false }: Props) {
+export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues, isEdit = false }: Props) {
   const [state, formAction] = useActionState(action, initialState);
-  const [yesterdayItems, setYesterdayItems] = useState<string[]>(() => parseItems(defaultVações?.yesterday));
-  const [todayItems, setTodayItems] = useState<string[]>(() => parseItems(defaultVações?.today));
-  const [impedimentItems, setImpedimentItems] = useState<string[]>(() => parseItems(defaultVações?.impediments));
-  const [notesItems, setNotesItems] = useState<string[]>(() => parseItems(defaultVações?.notes));
+  const [yesterdayItems, setYesterdayItems] = useState<string[]>(() => parseItems(defaultValues?.yesterday));
+  const [todayItems, setTodayItems] = useState<string[]>(() => parseItems(defaultValues?.today));
+  const [impedimentItems, setImpedimentItems] = useState<string[]>(() => parseItems(defaultValues?.impediments));
+  const [notesItems, setNotesItems] = useState<string[]>(() => parseItems(defaultValues?.notes));
 
   const selectedMember = useMemo(
-    () => teamMembers.find((m) => m.id === (defaultVações?.teamMemberId ?? "")),
-    [teamMembers, defaultVações?.teamMemberId],
+    () => teamMembers.find((m) => m.id === (defaultValues?.teamMemberId ?? "")),
+    [teamMembers, defaultValues?.teamMemberId],
   );
 
   return (
@@ -163,7 +163,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultVaçõ
             <div className="grid gap-5 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="teamMemberId">Membro do time *</Label>
-                <Select id="teamMemberId" name="teamMemberId" defaultValue={defaultVações?.teamMemberId ?? ""} required>
+                <Select id="teamMemberId" name="teamMemberId" defaultValue={defaultValues?.teamMemberId ?? ""} required>
                   <option value="">Selecione...</option>
                   {teamMembers.map((m) => (
                     <option key={m.id} value={m.id}>{m.name} ({m.roleTitle}){m.status === "INACTIVE" ? " - Inativo" : ""}</option>
@@ -174,7 +174,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultVaçõ
 
               <div className="space-y-2">
                 <Label htmlFor="date">Data da daily *</Label>
-                <Input id="date" name="date" type="date" defaultValue={defaultVações?.date ?? ""} required />
+                <Input id="date" name="date" type="date" defaultValue={defaultValues?.date ?? ""} required />
                 <p className="text-[12px] text-on-surface-variant">Somente dias úteis (segunda a sexta).</p>
                 {state.fieldErrors?.date ? <p className="text-[13px] text-error">{state.fieldErrors.date}</p> : null}
               </div>
@@ -214,10 +214,10 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultVaçõ
             />
 
             <ItemListEditor
-              label="Observações"
+              label="Observalues"
               name="notes"
               placeholder="Digite uma observação e pressione Enter..."
-              hint="Opcional. Registre observações rápidas da reunião como itens."
+              hint="Opcional. Registre observalues rápidas da reunião como itens."
               error={state.fieldErrors?.notes}
               value={notesItems}
               onChange={setNotesItems}

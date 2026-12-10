@@ -14,7 +14,7 @@ import { Select } from "@/components/ui/select";
 type Props = {
   action: (state: UserActionState, formData: FormData) => Promise<UserActionState>;
   submitLabel: string;
-  defaultVações?: {
+  defaultValues?: {
     name: string;
     email: string;
     role: "TECH_LEAD" | "DEVELOPER";
@@ -30,7 +30,7 @@ function SubmitButton({ label }: { label: string }) {
   return <Button type="submit" disabled={pending}>{pending ? "Salvando..." : label}</Button>;
 }
 
-export function UserForm({ action, submitLabel, defaultVações, isEdit = false }: Props) {
+export function UserForm({ action, submitLabel, defaultValues, isEdit = false }: Props) {
   const [state, formAction] = useActionState(action, initialState);
 
   return (
@@ -45,20 +45,20 @@ export function UserForm({ action, submitLabel, defaultVações, isEdit = false 
         <CardContent className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="name">Nome</Label>
-            <Input id="name" name="name" defaultValue={defaultVações?.name ?? ""} required maxLength={120} autoComplete="name" />
+            <Input id="name" name="name" defaultValue={defaultValues?.name ?? ""} required maxLength={120} autoComplete="name" />
             {state.fieldErrors?.name ? <p className="text-[13px] text-error" role="status">{state.fieldErrors.name}</p> : null}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="email">E-mail</Label>
-            <Input id="email" name="email" type="email" defaultValue={defaultVações?.email ?? ""} required autoComplete="email" spellCheck={false} />
+            <Input id="email" name="email" type="email" defaultValue={defaultValues?.email ?? ""} required autoComplete="email" spellCheck={false} />
             {state.fieldErrors?.email ? <p className="text-[13px] text-error" role="status">{state.fieldErrors.email}</p> : null}
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="role">Perfil</Label>
-              <Select id="role" name="role" defaultValue={defaultVações?.role ?? "DEVELOPER"} required>
+              <Select id="role" name="role" defaultValue={defaultValues?.role ?? "DEVELOPER"} required>
                 <option value="DEVELOPER">Desenvolvedor</option>
                 <option value="TECH_LEAD">Tech Lead</option>
               </Select>
@@ -67,7 +67,7 @@ export function UserForm({ action, submitLabel, defaultVações, isEdit = false 
 
             <div className="space-y-2">
               <Label htmlFor="isActive">Status</Label>
-              <Select id="isActive" name="isActive" defaultValue={(defaultVações?.isActive ?? true) ? "true" : "false"}>
+              <Select id="isActive" name="isActive" defaultValue={(defaultValues?.isActive ?? true) ? "true" : "false"}>
                 <option value="true">Ativo</option>
                 <option value="false">Inativo</option>
               </Select>

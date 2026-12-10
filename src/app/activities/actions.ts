@@ -19,7 +19,7 @@ export type ActivityActionState = {
   >;
   warnings?: AvailabilityWarning[];
   riskDays?: number;
-  submittedVações?: {
+  submittedValues?: {
     title: string;
     description: string;
     assigneeMemberId: string;
@@ -59,7 +59,7 @@ async function requireTechLead() {
   return session;
 }
 
-function getSubmittedVações(data: ReturnType<typeof parseActivityInput>) {
+function getSubmittedValues(data: ReturnType<typeof parseActivityInput>) {
   return {
     title: data.title,
     description: data.description ?? "",
@@ -92,7 +92,7 @@ async function maybeReturnConflictWarnings(
       "Foram encontrados alertas de indisponibilidade. Revise os avisos ou confirme para salvar mesmo assim.",
     warnings: result.warnings,
     riskDays: result.riskDays,
-    submittedVações: getSubmittedVações(data),
+    submittedValues: getSubmittedValues(data),
   };
 }
 

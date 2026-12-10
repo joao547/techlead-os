@@ -288,8 +288,8 @@ export default async function DailyPage({ searchParams }: Props) {
                             <BulletText text={entry.impediments} empty="Nenhum impedimenão informado." />
                           </div>
                           <div>
-                            <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observações</p>
-                            <BulletText text={entry.notes} empty="Sem observações." />
+                            <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observalues</p>
+                            <BulletText text={entry.notes} empty="Sem observalues." />
                           </div>
                         </CardContent>
                       </Card>

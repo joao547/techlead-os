@@ -32,7 +32,7 @@ export default async function NewDailyEntryPage() {
         action={createDailyEntryAction}
         submitLabel="Salvar daily"
         teamMembers={teamMembers}
-        defaultVações={{ teamMemberId: "", date: today, yesterday: "", today: "", impediments: "", notes: "" }}
+        defaultValues={{ teamMemberId: "", date: today, yesterday: "", today: "", impediments: "", notes: "" }}
       />
     </AppShell>
   );

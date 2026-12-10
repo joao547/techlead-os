@@ -62,7 +62,7 @@ export default async function EditUnavailabilityPage({ params }: Props) {
               action={action}
               submitLabel="Salvar alterações"
               teamMembers={teamMembers}
-              defaultVações={{
+              defaultValues={{
                 teamMemberId: item.teamMemberId,
                 type: item.type,
                 startDate: toDateInputValue(item.startDate),

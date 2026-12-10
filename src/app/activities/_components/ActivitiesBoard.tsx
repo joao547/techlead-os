@@ -104,14 +104,14 @@ function AssignmentModal({ activity, members, onClose, onSaved }: AssignmentModa
       if (e.key === "Tab") {
         const root = dialogRef.current;
         if (!root) return;
-        const focusações = Array.from(
+        const focusables = Array.from(
           root.querySelectorAll<HTMLElement>(
             'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
           ),
         ).filter((el) => !el.hasAttribute("disabled"));
-        if (focusações.length === 0) return;
-        const first = focusações[0];
-        const last = focusações[focusações.length - 1];
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();

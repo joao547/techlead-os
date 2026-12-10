@@ -114,16 +114,16 @@ export default async function ActivityDetailPage({ params }: Props) {
                 <div>
                   <p className="font-mono text-[12px] font-medium text-on-surface-variant">{formatActivityCode(activity.activityNumber)}</p>
                   <CardTitle className="mt-1 font-display text-[24px] leading-8 tracking-[-0.25px]">{activity.title}</CardTitle>
-                  <CardDescription className="mt-1">Detações e observações da atividade.</CardDescription>
+                  <CardDescription className="mt-1">Detações e observalues da atividade.</CardDescription>
                 </div>
                 <Badge variant={statusBadgeVariant(activity.status)}>{formatActivityStatus(activity.status)}</Badge>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-5">
               <div>
-                <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observações</p>
+                <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observalues</p>
                 <div className="mt-2 rounded-md border border-outline-variant bg-surface-container-low p-4 text-[14px] leading-6 text-on-surface whitespace-pre-wrap">
-                  {activity.description?.trim() || "Sem observações registradas."}
+                  {activity.description?.trim() || "Sem observalues registradas."}
                 </div>
               </div>
             </CardContent>

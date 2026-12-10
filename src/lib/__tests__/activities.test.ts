@@ -41,7 +41,7 @@ describe("activity validation", () => {
   it("formats statuses and converts date-only to UTC Date", () => {
     expect(formatActivityStatus("PLANNED")).toBe("A fazer");
     expect(formatActivityStatus("IN_PROGRESS")).toBe("Em progresso");
-    expect(formatActivityStatus("BLOCKED")).toBe("Em revisão");
+    expect(formatActivityStatus("BLOCKED")).toBe("Bloqueado");
     expect(formatActivityStatus("DONE")).toBe("Concluído");
     expect(toDateOnlyUtc("2026-12-10").toISOString()).toBe("2026-12-10T00:00:00.000Z");
   });

@@ -41,7 +41,7 @@ export type BoardMemberOption = {
 const COLUMNS: Array<{ status: ActivityStatusValue; title: string }> = [
   { status: "PLANNED", title: "A fazer" },
   { status: "IN_PROGRESS", title: "Em progresso" },
-  { status: "BLOCKED", title: "Em revisão" },
+  { status: "BLOCKED", title: "Bloqueado" },
   { status: "DONE", title: "Concluído" },
 ];
 
@@ -66,6 +66,21 @@ function formatDateBrFromIso(isoDate: string) {
   const [y, m, d] = isoDate.split("-");
   if (!y || !m || !d) return isoDate;
   return `${d}/${m}/${y}`;
+}
+
+function toUtcDayFromIso(iso: string): number {
+  const d = new Date(iso);
+  return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 86_400_000);
+}
+
+function relativeDueLabelFromIso(iso: string): string {
+  const today = toUtcDayFromIso(new Date().toISOString());
+  const due = toUtcDayFromIso(iso);
+  const diff = due - today;
+  if (diff < 0) return `Atrasada há ${Math.abs(diff)} dia(s)`;
+  if (diff === 0) return "Vence hoje";
+  if (diff === 1) return "Vence amanhã";
+  return `Em ${diff} dia(s)`;
 }
 
 type AssignmentModalProps = {
@@ -570,9 +585,14 @@ export function ActivitiesBoard({
                           </div>
                         ) : null}
 
-                        <Link href={`/activities/${activity.id}`} className="mt-3 flex items-center gap-2 border-t border-outline-variant pt-3 text-[12px] text-on-surface-variant hover:text-on-surface">
-                          <CalendarDays className="h-3.5 w-3.5" />
-                          <span className="font-mono text-[11px]">{formatDateBr(new Date(activity.startDate))} - {formatDateBr(new Date(activity.endDate))}</span>
+                        <Link href={`/activities/${activity.id}`} className="mt-3 flex items-center justify-between gap-2 border-t border-outline-variant pt-3 text-[12px] text-on-surface-variant hover:text-on-surface">
+                          <span className="flex items-center gap-2 min-w-0">
+                            <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                            <span className="font-mono text-[11px] truncate">{formatDateBr(new Date(activity.startDate))} - {formatDateBr(new Date(activity.endDate))}</span>
+                          </span>
+                          <span className={`shrink-0 text-[11px] font-semibold ${activity.status !== "DONE" && toUtcDayFromIso(activity.endDate) - toUtcDayFromIso(new Date().toISOString()) <= 1 ? "text-warning" : "text-on-surface-variant"}`}>
+                            {activity.status === "DONE" ? "Concluída" : relativeDueLabelFromIso(activity.endDate)}
+                          </span>
                         </Link>
                       </article>
                     );

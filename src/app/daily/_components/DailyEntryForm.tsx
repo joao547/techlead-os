@@ -214,7 +214,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues
             />
 
             <ItemListEditor
-              label="Observalues"
+              label="Observações"
               name="notes"
               placeholder="Digite uma observação e pressione Enter..."
               hint="Opcional. Registre observalues rápidas da reunião como itens."

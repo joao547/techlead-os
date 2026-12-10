@@ -304,7 +304,7 @@ export function TeamAvailabilityView({
             <aside className="flex flex-col gap-4">
               <Card className="border-outline-variant bg-surface-container-lowest">
                 <CardHeader className="pb-3">
-                  <p className="text-[11px] font-semibold tracking-[0.3px] text-on-surface-variant">Detações do dia</p>
+                  <p className="text-[11px] font-semibold tracking-[0.3px] text-on-surface-variant">Detalhes do dia</p>
                   <CardTitle className="font-display text-[22px] leading-7">{formatBr(selectedDay)}</CardTitle>
                   <CardDescription>{selectedItems.length} registro(s) neste dia</CardDescription>
                 </CardHeader>

@@ -54,7 +54,7 @@ export function formatActivityStatus(status: ActivityStatusValue): string {
     case "IN_PROGRESS":
       return "Em progresso";
     case "BLOCKED":
-      return "Em revisão";
+      return "Bloqueado";
     case "DONE":
       return "Concluído";
   }

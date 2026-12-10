@@ -93,8 +93,8 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="description">Observalues</Label>
-                <Textarea id="description" name="description" defaultValue={values?.description ?? ""} maxLength={2000} rows={6} placeholder="Contexto, links, critérios ou observalues da atividade..." />
+                <Label htmlFor="description">Observações</Label>
+                <Textarea id="description" name="description" defaultValue={values?.description ?? ""} maxLength={2000} rows={6} placeholder="Contexto, links, critérios ou observações da atividade..." />
                 <p className="text-[12px] leading-4 text-on-surface-variant">Opcional. Use para registrar critérios, links ou contexto.</p>
                 {state.fieldErrors?.description ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.description}</p> : null}
               </div>
@@ -141,7 +141,7 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
                 <Select id="status" name="status" defaultValue={values?.status ?? "PLANNED"} required>
                   <option value="PLANNED">A fazer</option>
                   <option value="IN_PROGRESS">Em progresso</option>
-                  <option value="BLOCKED">Em revisão</option>
+                  <option value="BLOCKED">Bloqueado</option>
                   <option value="DONE">Concluído</option>
                 </Select>
                 {state.fieldErrors?.status ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.status}</p> : null}

@@ -17,13 +17,13 @@ describe("validators", () => {
     expect(parseAvailabilityRiskDays(7)).toBe(7);
   });
 
-  it("rejects inválid risk days vações", () => {
+  it("rejects invalid risk days values", () => {
     expect(() => parseAvailabilityRiskDays(-1)).toThrow();
     expect(() => parseAvailabilityRiskDays(1.5)).toThrow();
     expect(() => parseAvailabilityRiskDays("3")).toThrow();
   });
 
-  it("pações risk days input from form vações", () => {
+  it("parses risk days input from form values", () => {
     expect(parseAvailabilityRiskDaysInput("0")).toBe(0);
     expect(parseAvailabilityRiskDaysInput(" 4 ")).toBe(4);
     expect(() => parseAvailabilityRiskDaysInput("")).toThrow();

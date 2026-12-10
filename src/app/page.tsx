@@ -46,6 +46,7 @@ type PendingReason = "DIRECT_CONFLICT" | "NEAR_END_RISK" | "BLOCKED";
 interface PendingItem {
   activity: {
     id: string;
+    activityNumber: number;
     title: string;
     endDate: Date;
     assignee: { name: string };
@@ -62,7 +63,7 @@ function reasonLabel(reason: PendingReason): string {
     case "NEAR_END_RISK":
       return "Risco próximo";
     case "BLOCKED":
-      return "Em revisão";
+      return "Bloqueado";
   }
 }
 
@@ -163,7 +164,7 @@ export default async function DashboardPage() {
         activity,
         reason: "BLOCKED",
         reasonLabel: reasonLabel("BLOCKED"),
-        detail: `${activity.assignee.name} · Atividade marcada como em revisão.`,
+        detail: `${activity.assignee.name} · Atividade marcada como bloqueada.`,
       });
     }
   }
@@ -268,7 +269,7 @@ export default async function DashboardPage() {
             </div>
             <span className="rounded-full bg-warning-container px-2 py-0.5 text-[11px] font-semibold text-on-warning-container">{pending.length} itens</span>
           </header>
-          <p className="text-[12px] text-on-surface-variant">Critério: conflito direto, risco próximo de indisponibilidade ou atividade em revisão.</p>
+          <p className="text-[12px] text-on-surface-variant">Critério: conflito direto, risco próximo de indisponibilidade ou atividade bloqueada.</p>
           <div className="flex flex-col gap-3">
             {pending.length === 0 ? (
               <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
@@ -276,16 +277,23 @@ export default async function DashboardPage() {
                 <p className="mt-1 text-[12px] text-on-surface-variant">Conflitos e riscos de agenda aparecerão aqui quando existirem.</p>
               </div>
             ) : pending.slice(0, 5).map((item) => (
-              <Link key={`${item.activity.id}-${item.reason}`} href={`/activities/${item.activity.id}`} className="rounded-md border border-warning/50 bg-warning-container/30 p-4 hover:bg-warning-container/40 transition-colors">
+              <Link key={`${item.activity.id}-${item.reason}`} href={`/activities/${item.activity.id}`} className={`rounded-md border p-4 transition-colors ${item.reason === "DIRECT_CONFLICT" ? "border-error/40 bg-error-container/20 hover:bg-error-container/30" : "border-warning/50 bg-warning-container/30 hover:bg-warning-container/40"}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[14px] font-semibold text-on-surface">{item.activity.title}</p>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">{formatActivityCode(item.activity.activityNumber)}</span>
+                      <p className="truncate text-[14px] font-semibold text-on-surface">{item.activity.title}</p>
+                    </div>
                     <p className="mt-1 text-[13px] text-on-surface-variant">{item.detail}</p>
+                    <p className="mt-1 text-[12px] text-on-surface-variant">Prazo: {formatDateBr(item.activity.endDate)}</p>
                   </div>
                   <span className={`shrink-0 rounded px-2 py-1 text-[11px] font-semibold ${item.reason === "DIRECT_CONFLICT" ? "bg-error-container text-on-error-container" : "bg-warning-container text-on-warning-container"}`}>{item.reasonLabel}</span>
                 </div>
               </Link>
             ))}
+            {pending.length > 5 ? (
+              <Link href="/activities?conflicts=1" className="text-[12px] font-semibold text-primary hover:underline">Ver todos os alertas ({pending.length})</Link>
+            ) : null}
           </div>
         </article>
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -24,8 +24,8 @@ export default async function AdminSettingsPage() {
 
   return (
     <AppShell
-      title="Configurações"
-      description="Ajuste parâmetros do MVP. Apenas Tech Lead pode alterar."
+      title="ConfiguraÃ§Ãµes"
+      description="Ajuste parÃ¢metros do MVP. Apenas Tech Lead pode alterar."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -33,11 +33,11 @@ export default async function AdminSettingsPage() {
       <div className="grid gap-6">
         <Card className="max-w-2xl">
           <CardHeader>
-            <CardTitle>Usuários de acesso</CardTitle>
+            <CardTitle>UsuÃ¡rios de acesso</CardTitle>
             <CardDescription>Crie e gerencie contas de acesso (Tech Lead / Desenvolvedor).</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button asChild><Link href="/admin/users">Gerenciar usuários</Link></Button>
+            <Button asChild><Link href="/admin/users">Gerenciar usuÃ¡rios</Link></Button>
           </CardContent>
         </Card>
 
@@ -45,7 +45,7 @@ export default async function AdminSettingsPage() {
           <CardHeader>
             <CardTitle>Alerta de indisponibilidade</CardTitle>
             <CardDescription>
-              Configure quantos dias ações de uma folga/fériasão sistema deve emitir aviso de risco.
+              Configure quantos dias aÃ§Ãµes de uma folga/fÃ©riasÃ£o sistema deve emitir aviso de risco.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -62,3 +62,4 @@ export default async function AdminSettingsPage() {
     </AppShell>
   );
 }
+

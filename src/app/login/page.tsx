@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import { CalendarClock, KanbanSquare, ShieldCheck, Users } from "lucide-react";
 import { getServerAuthSession } from "@/lib/auth";
 import { LoginForm } from "./login-form";
@@ -25,7 +25,7 @@ export default async function LoginPage() {
               Visão clara de agenda, time e entregas.
             </h1>
             <p className="mt-4 max-w-lg text-sm leading-6 text-on-surface-variant">
-              Cadastre membros, acompanhe o quadro de atividades e identifique conflitos com folgas e férias ações que virem problema.
+              Cadastre membros, acompanhe o quadro de atividades e identifique conflitos com folgas e férias antes que virem problema.
             </p>
 
             <div className="mt-10 grid gap-3 sm:grid-cols-3">
@@ -42,7 +42,7 @@ export default async function LoginPage() {
               <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
                 <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-on-surface">Alertas</p>
-                <p className="mt-1 text-[13px] leading-5 text-on-surface-variant">Conflitos sinalizados ações de salvar.</p>
+                <p className="mt-1 text-[13px] leading-5 text-on-surface-variant">Conflitos sinalizados antes de salvar.</p>
               </div>
             </div>
 

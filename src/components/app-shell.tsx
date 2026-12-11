@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -141,7 +141,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
 
       <nav
         aria-label="Navegação mobile"
-        className="fixed inset-x-0 botãom-0 z-30 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur supports-[backdrop-filter]:bg-surface-container-lowest/90 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur supports-[backdrop-filter]:bg-surface-container-lowest/90 md:hidden"
       >
         <div className="mx-auto grid max-w-7xl" style={{ gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))` }}>
           {mobileNavItems.map((item) => {

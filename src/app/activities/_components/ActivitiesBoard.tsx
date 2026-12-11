@@ -83,6 +83,12 @@ function relativeDueLabelFromIso(iso: string): string {
   return `Em ${diff} dia(s)`;
 }
 
+function isActivityOverdue(activity: BoardActivity): boolean {
+  if (activity.status === "DONE") return false;
+  const today = toUtcDayFromIso(new Date().toISOString());
+  return toUtcDayFromIso(activity.endDate) < today;
+}
+
 type AssignmentModalProps = {
   activity: BoardActivity;
   members: BoardMemberOption[];
@@ -358,12 +364,14 @@ export function ActivitiesBoard({
   canManage,
   alertsOnly = false,
   alertsToggleHref,
+  hasActiveFilters = false,
   members = [],
 }: {
   activities: BoardActivity[];
   canManage: boolean;
   alertsOnly?: boolean;
   alertsToggleHref?: string;
+  hasActiveFilters?: boolean;
   members?: BoardMemberOption[];
 }) {
   const router = useRouter();
@@ -470,6 +478,21 @@ export function ActivitiesBoard({
         <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 text-[13px] text-on-surface-variant">
           Nenhuma atividade com alerta de agenda no filtro atual.{" "}
           {alertsToggleHref ? <Link href={alertsToggleHref.replace(/([?&])conflicts=1(&?)/, (m, p1, p2) => (p2 ? p1 : "")).replace(/[?&]$/, "")} className="font-semibold text-primary underline-offset-2 hover:underline">Mostrar todas</Link> : null}
+          {hasActiveFilters ? (
+            <>
+              {" "}·{" "}
+              <Link href="/activities" className="font-semibold text-primary underline-offset-2 hover:underline">Limpar filtros</Link>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
+      {items.length === 0 && hasActiveFilters && !alertsOnly ? (
+        <div className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface-container-low px-4 py-4 text-[13px] text-on-surface-variant md:flex-row md:items-center md:justify-between">
+          <p>Nenhuma atividade encontrada com os filtros atuais. Ajuste a busca ou limpe os filtros para ver o quadro completo.</p>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/activities">Limpar filtros</Link>
+          </Button>
         </div>
       ) : null}
 
@@ -550,6 +573,9 @@ export function ActivitiesBoard({
 
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           <Badge variant={statusBadgeVariant(activity.status)}>{formatActivityStatus(activity.status)}</Badge>
+                          {isActivityOverdue(activity) ? (
+                            <Badge variant="danger" aria-label="Atividade atrasada">Atrasada</Badge>
+                          ) : null}
                           {activity.hasDirectConflict ? (
                             <Badge variant="warning" aria-label="Conflito direto de agenda">
                               <TriangleAlert className="mr-1 h-3 w-3" aria-hidden="true" />

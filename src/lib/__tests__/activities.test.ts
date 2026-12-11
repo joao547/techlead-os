@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatActivityCode, formatActivityStatus, parseActivityInput, toDateOnlyUtc } from "@/lib/activities";
+import {
+  formatActivityCode,
+  formatActivityStatus,
+  parseActivityCodeQuery,
+  parseActivityInput,
+  toDateOnlyUtc,
+} from "@/lib/activities";
 
 const valid = {
   title: "  Revisar   PR  ",
@@ -50,4 +56,18 @@ describe("activity validation", () => {
     expect(formatActivityCode(1)).toBe("TL-1");
     expect(formatActivityCode(108)).toBe("TL-108");
   });
+
+  it.each(["TL-12", "tl12", "TL0012", "0012", "12", "tl-12", "  TL-12  "])(
+    "parses activity code query %j as 12",
+    (value) => {
+      expect(parseActivityCodeQuery(value)).toBe(12);
+    },
+  );
+
+  it.each(["abc", "TL-", "0", "", "   ", "abc12", "TL-12x", "TL 12"])(
+    "rejects %j as an activity code query",
+    (value) => {
+      expect(parseActivityCodeQuery(value)).toBeUndefined();
+    },
+  );
 });

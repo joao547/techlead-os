@@ -22,6 +22,8 @@ type Props = {
     status?: string;
     from?: string;
     to?: string;
+    q?: string;
+    overdue?: string;
     conflicts?: string;
   }>;
 };
@@ -37,13 +39,24 @@ export default async function ActivitiesPage({ searchParams }: Props) {
     status: resolvedSearchParams.status,
     from: resolvedSearchParams.from,
     to: resolvedSearchParams.to,
+    q: resolvedSearchParams.q,
+    overdue: resolvedSearchParams.overdue,
   });
   const alertsOnly = resolvedSearchParams.conflicts === "1";
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const hasActiveFilters = Boolean(
+    filters.assigneeMemberId ||
+      filters.status ||
+      filters.from ||
+      filters.to ||
+      filters.q ||
+      filters.overdue,
+  );
 
   const [members, activities, unavailabilities, riskDays] = await Promise.all([
     prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
     prisma.activity.findMany({
-      where: buildActivityWhere(filters),
+      where: buildActivityWhere(filters, { todayIso }),
       include: { assignee: true },
       orderBy: [{ startDate: "asc" }, { createdAt: "desc" }],
     }),
@@ -105,6 +118,8 @@ export default async function ActivitiesPage({ searchParams }: Props) {
   if (filters.status) baseParams.set("status", filters.status);
   if (filters.from) baseParams.set("from", filters.from);
   if (filters.to) baseParams.set("to", filters.to);
+  if (filters.q) baseParams.set("q", filters.q);
+  if (filters.overdue) baseParams.set("overdue", "1");
   const alertsParams = new URLSearchParams(baseParams);
   if (!alertsOnly) alertsParams.set("conflicts", "1");
   const alertsToggleHref = `/activities${alertsParams.toString() ? `?${alertsParams.toString()}` : ""}`;
@@ -123,43 +138,66 @@ export default async function ActivitiesPage({ searchParams }: Props) {
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
               <CardTitle>Filtros</CardTitle>
-              <CardDescription>Refine o quadro por responsável, status e período.</CardDescription>
+              <CardDescription>Refine o quadro por busca, responsável, status e período.</CardDescription>
             </div>
             {!canManage ? <Badge variant="warning">Somente leitura</Badge> : null}
           </div>
 
-          <form className="grid gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto] xl:items-end" method="get">
+          <form className="space-y-3 rounded-lg border border-outline-variant bg-surface-container-low p-4" method="get">
             {alertsOnly ? <input type="hidden" name="conflicts" value="1" /> : null}
-            <div className="space-y-2">
-              <Label htmlFor="memberId">Responsável</Label>
-              <Select id="memberId" name="memberId" defaultValue={filters.assigneeMemberId ?? ""}>
-                <option value="">Todos</option>
-                {members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.name}{member.status === "INACTIVE" ? " (Inativo)" : ""}
-                  </option>
-                ))}
-              </Select>
+            <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+              <div className="space-y-2">
+                <Label htmlFor="q">Busca</Label>
+                <Input
+                  id="q"
+                  name="q"
+                  defaultValue={filters.q ?? ""}
+                  placeholder="Título ou código (TL-001)"
+                />
+              </div>
+              <label className="flex h-10 items-center gap-2 rounded-md border border-outline-variant bg-surface-container-lowest px-3 text-[13px] text-on-surface">
+                <input
+                  type="checkbox"
+                  name="overdue"
+                  value="1"
+                  defaultChecked={Boolean(filters.overdue)}
+                  className="h-4 w-4 rounded border-outline-variant accent-primary"
+                />
+                Apenas atrasadas
+              </label>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="status">Status</Label>
-              <Select id="status" name="status" defaultValue={filters.status ?? ""}>
-                <option value="">Todos</option>
-                {ACTIVITY_STATUSES.map((status) => (
-                  <option key={status} value={status}>{formatActivityStatus(status)}</option>
-                ))}
-              </Select>
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto] xl:items-end">
+              <div className="space-y-2">
+                <Label htmlFor="memberId">Responsável</Label>
+                <Select id="memberId" name="memberId" defaultValue={filters.assigneeMemberId ?? ""}>
+                  <option value="">Todos</option>
+                  {members.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}{member.status === "INACTIVE" ? " (Inativo)" : ""}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="status">Status</Label>
+                <Select id="status" name="status" defaultValue={filters.status ?? ""}>
+                  <option value="">Todos</option>
+                  {ACTIVITY_STATUSES.map((status) => (
+                    <option key={status} value={status}>{formatActivityStatus(status)}</option>
+                  ))}
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="from">De</Label>
+                <Input id="from" type="date" name="from" defaultValue={filters.from ?? ""} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="to">Até</Label>
+                <Input id="to" type="date" name="to" defaultValue={filters.to ?? ""} />
+              </div>
+              <Button type="submit" variant="secondary">Filtrar</Button>
+              <Button asChild variant="ghost"><Link href="/activities">Limpar</Link></Button>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="from">De</Label>
-              <Input id="from" type="date" name="from" defaultValue={filters.from ?? ""} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="to">Até</Label>
-              <Input id="to" type="date" name="to" defaultValue={filters.to ?? ""} />
-            </div>
-            <Button type="submit" variant="secondary">Filtrar</Button>
-            <Button asChild variant="ghost"><Link href="/activities">Limpar</Link></Button>
           </form>
         </CardHeader>
         <CardContent className="pt-0">
@@ -168,6 +206,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
             canManage={canManage}
             alertsOnly={alertsOnly}
             alertsToggleHref={alertsToggleHref}
+            hasActiveFilters={hasActiveFilters}
             members={members.map((m) => ({ id: m.id, name: m.name, status: m.status }))}
           />
         </CardContent>

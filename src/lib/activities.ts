@@ -8,6 +8,16 @@ export function formatActivityCode(activityNumber: number): string {
   return `TL-${activityNumber}`;
 }
 
+const ACTIVITY_CODE_QUERY_PATTERN = /^(?:tl-?)?(\d+)$/i;
+
+export function parseActivityCodeQuery(value: string): number | undefined {
+  if (typeof value !== "string") return undefined;
+  const match = ACTIVITY_CODE_QUERY_PATTERN.exec(value.trim());
+  if (!match) return undefined;
+  const activityNumber = Number(match[1]);
+  return Number.isSafeInteger(activityNumber) && activityNumber > 0 ? activityNumber : undefined;
+}
+
 export const activityInputSchema = z
   .object({
     title: z.string().trim().min(1, "Título é obrigatório.").max(160, "Título muito longo."),

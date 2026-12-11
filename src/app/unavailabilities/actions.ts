@@ -1,10 +1,11 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ZodError } from "zod";
 import { getServerAuthSession } from "@/lib/auth";
 import { AuthError, requireRole } from "@/lib/auth-guards";
+import { computeHourBalanceAdjustments } from "@/lib/hour-bank";
 import { prisma } from "@/lib/prisma";
 import { parseUnavailabilityInput, toDateOnlyUtc } from "@/lib/unavailabilities";
 
@@ -104,18 +105,47 @@ export async function updateUnavailabilityAction(
       hoursDeducted: formData.get("hoursDeducted"),
     });
 
-    await prisma.memberUnavailability.update({
-      where: { id: unavailabilityId },
-      data: {
-        teamMemberId: data.teamMemberId,
-        type: data.type,
-        startDate: toDateOnlyUtc(data.startDate),
-        endDate: toDateOnlyUtc(data.endDate),
-        note: data.note || null,
-        // hoursDeducted não é alterado na edição para evitar inconsistência de saldo (modelo mínimo).
-      },
+    await prisma.$transaction(async (tx) => {
+      const current = await tx.memberUnavailability.findUnique({
+        where: { id: unavailabilityId },
+        select: { id: true, teamMemberId: true, hoursDeducted: true },
+      });
+
+      if (!current) {
+        throw new Error("UNAVAILABILITY_NOT_FOUND");
+      }
+
+      const adjustments = computeHourBalanceAdjustments({
+        oldMemberId: current.teamMemberId,
+        oldHoursDeducted: current.hoursDeducted == null ? null : Number(current.hoursDeducted),
+        newMemberId: data.teamMemberId,
+        newHoursDeducted: data.hoursDeducted,
+      });
+
+      await tx.memberUnavailability.update({
+        where: { id: unavailabilityId },
+        data: {
+          teamMemberId: data.teamMemberId,
+          type: data.type,
+          startDate: toDateOnlyUtc(data.startDate),
+          endDate: toDateOnlyUtc(data.endDate),
+          note: data.note || null,
+          hoursDeducted: data.hoursDeducted,
+        },
+      });
+
+      for (const adjustment of adjustments) {
+        if (adjustment.amountHours === 0) continue;
+        await tx.teamMember.update({
+          where: { id: adjustment.teamMemberId },
+          data: { hourBalance: { increment: adjustment.amountHours } },
+        });
+      }
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "UNAVAILABILITY_NOT_FOUND") {
+      return { ok: false, message: "Indisponibilidade não encontrada." };
+    }
     return toActionError(error);
   }
 

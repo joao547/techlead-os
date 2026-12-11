@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
@@ -90,13 +90,11 @@ export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVa
             inputMode="decimal"
             defaultValue={defaultValues?.hoursDeducted ?? ""}
             placeholder="Ex.: 8"
-            readOnly={isEdit}
-            className={isEdit ? "bg-surface-container-low text-on-surface-variant" : ""}
           />
           <p className="text-[12px] leading-4 text-on-surface-variant">
             {isEdit
-              ? "O desconto registrado na criação não é alterado na edição (ajuste o saldo do membro manualmente, se necessário)."
-              : "Ao salvar, esse valor será descontado do saldo de horas da pessoa. Deixe em branco para não descontar."}
+              ? "Ao salvar, o saldo será ajustado automaticamente pela diferença (inclusive ao limpar ou trocar a pessoa). Deixe em branco para não descontar."
+              : "Ao salvar, esse valor será descontado do saldo de horas do membro. Deixe em branco para não descontar."}
           </p>
           {state.fieldErrors?.hoursDeducted ? <p className="text-[13px] leading-5 text-error">{state.fieldErrors.hoursDeducted}</p> : null}
         </div>

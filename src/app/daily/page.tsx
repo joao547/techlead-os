@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getServerAuthSession } from "@/lib/auth";
 import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
-import { countBusinessDaysUpTo, formatDateBr, getBusinessWeekRange, hasImpedimentText, isBusinessDay, toDateOnlyUtc } from "@/lib/daily";
+import { classifyDailyDay, countBusinessDaysUpTo, formatDateBr, getBusinessWeekRange, hasImpedimentText, isBusinessDay, toDateOnlyUtc, type DailyMemberRef } from "@/lib/daily";
 import { isIsoDate } from "@/lib/validators";
 
 type Props = {
@@ -117,7 +117,18 @@ export default async function DailyPage({ searchParams }: Props) {
     ? { teamMemberId: selectedMemberId, ...(!canManage && ownMember ? { teamMemberId: ownMember.id } : {}) }
     : { teamMemberId: "__none__" };
 
-  const [dayEntries, personEntries, todayEntries, weekEntries, activeMembersCount] = await Promise.all([
+  const needsDayClassification = view === "day";
+
+  const [
+    dayEntries,
+    personEntries,
+    todayEntries,
+    weekEntries,
+    activeMembersCount,
+    activeMembersForDaily,
+    registeredDayEntries,
+    ownDayAbsence,
+  ] = await Promise.all([
     prisma.dailyEntry.findMany({
       where: dayWhere,
       include: { teamMember: true },
@@ -150,7 +161,65 @@ export default async function DailyPage({ searchParams }: Props) {
       });
     })(),
     canManage ? prisma.teamMember.count({ where: { status: "ACTIVE" } }) : (ownMember ? 1 : 0),
+    canManage && needsDayClassification
+      ? prisma.teamMember.findMany({
+          where: { status: "ACTIVE" },
+          select: { id: true, name: true },
+          orderBy: { name: "asc" },
+        })
+      : Promise.resolve([] as DailyMemberRef[]),
+    canManage && needsDayClassification
+      ? prisma.dailyEntry.findMany({
+          where: { date: toDateOnlyUtc(selectedDate) },
+          select: { teamMemberId: true },
+        })
+      : Promise.resolve([] as { teamMemberId: string }[]),
+    !canManage && ownMember && needsDayClassification
+      ? prisma.memberUnavailability.findFirst({
+          where: {
+            teamMemberId: ownMember.id,
+            startDate: { lte: toDateOnlyUtc(selectedDate) },
+            endDate: { gte: toDateOnlyUtc(selectedDate) },
+            type: { in: ["DAY_OFF", "VACATION"] },
+          },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
   ]);
+
+  const dayAbsences =
+    canManage && needsDayClassification && activeMembersForDaily.length > 0
+      ? await prisma.memberUnavailability.findMany({
+          where: {
+            teamMemberId: { in: activeMembersForDaily.map((m) => m.id) },
+            startDate: { lte: toDateOnlyUtc(selectedDate) },
+            endDate: { gte: toDateOnlyUtc(selectedDate) },
+            type: { in: ["DAY_OFF", "VACATION"] },
+          },
+          select: { teamMemberId: true },
+        })
+      : [];
+
+  const dayClassification =
+    canManage && needsDayClassification
+      ? classifyDailyDay({
+          dateIso: selectedDate,
+          activeMembers: activeMembersForDaily,
+          registeredMemberIds: registeredDayEntries.map((e) => e.teamMemberId),
+          absentMemberIds: dayAbsences.map((a) => a.teamMemberId),
+        })
+      : null;
+
+  const ownDayStatus =
+    !canManage && needsDayClassification && ownMember
+      ? !isBusinessDay(selectedDate)
+        ? { label: "Dia não útil", variant: "secondary" as const }
+        : ownDayAbsence
+          ? { label: "Ausente (folga/férias)", variant: "muted" as const }
+          : dayEntries.length > 0
+            ? { label: "Registrado", variant: "success" as const }
+            : { label: "Pendente", variant: "warning" as const }
+      : null;
 
   const todayImpediments = todayEntries.filter((e) => hasImpedimentText(e.impediments));
   const selectedDayImpediments = dayEntries.filter((e) => hasImpedimentText(e.impediments));
@@ -233,6 +302,70 @@ export default async function DailyPage({ searchParams }: Props) {
 
           {view === "day" ? (
             <div className="space-y-4">
+              {canManage && dayClassification ? (
+                <div className="rounded-md border border-outline-variant bg-surface-container-lowest px-4 py-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-on-surface">Pendentes da daily</p>
+                      <p className="mt-0.5 text-[12px] text-on-surface-variant">Visão geral do time no dia.</p>
+                    </div>
+                    {dayClassification.isBusinessDay ? (
+                      <Badge variant={dayClassification.pending.length > 0 ? "warning" : "success"}>
+                        Registraram {dayClassification.registered.length} de {dayClassification.expected.length} esperado(s)
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">Dia não útil</Badge>
+                    )}
+                  </div>
+
+                  {!dayClassification.isBusinessDay ? (
+                    <p className="mt-3 text-sm text-on-surface-variant">Dia não útil (sem daily obrigatória).</p>
+                  ) : (
+                    <>
+                      <p className="mt-2 text-[12px] text-on-surface-variant">(esperados = ativos não ausentes por folga/férias)</p>
+                      {dayClassification.pending.length === 0 ? (
+                        dayClassification.expected.length > 0 ? (
+                          <p className="mt-3 text-sm font-medium text-on-surface">Todos registraram.</p>
+                        ) : (
+                          <p className="mt-3 text-sm text-on-surface-variant">Nenhum membro ativo esperado para este dia.</p>
+                        )
+                      ) : (
+                        <div className="mt-3">
+                          <p className="text-[12px] font-semibold text-on-warning-container">Pendentes ({dayClassification.pending.length})</p>
+                          <ul className="mt-1 flex flex-wrap gap-2">
+                            {dayClassification.pending.map((member) => (
+                              <li key={member.id}><Badge variant="warning">{member.name}</Badge></li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {dayClassification.absent.length > 0 ? (
+                        <div className="mt-3">
+                          <p className="text-[12px] font-semibold text-on-surface-variant">Ausentes — folga/férias ({dayClassification.absent.length})</p>
+                          <ul className="mt-1 flex flex-wrap gap-2">
+                            {dayClassification.absent.map((member) => (
+                              <li key={member.id}><Badge variant="muted">{member.name}</Badge></li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+              ) : null}
+
+              {!canManage && ownDayStatus ? (
+                <div className="rounded-md border border-outline-variant bg-surface-container-lowest px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-on-surface">Seu status na daily</p>
+                      <p className="mt-0.5 text-[12px] text-on-surface-variant">Somente o seu status é exibido.</p>
+                    </div>
+                    <Badge variant={ownDayStatus.variant}>{ownDayStatus.label}</Badge>
+                  </div>
+                </div>
+              ) : null}
+
               <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3">
                 <p className="text-sm font-medium text-on-surface">Resumo de impedimentos — {formatDateBr(toDateOnlyUtc(selectedDate))}</p>
                 {selectedDayImpediments.length === 0 ? (

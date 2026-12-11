@@ -58,6 +58,38 @@ export function countBusinessDaysUpTo(dateIso: string): number {
   return 5;
 }
 
+export type DailyMemberRef = { id: string; name: string };
+
+export type DailyDayClassification = {
+  isBusinessDay: boolean;
+  expected: DailyMemberRef[];
+  registered: DailyMemberRef[];
+  pending: DailyMemberRef[];
+  absent: DailyMemberRef[];
+};
+
+export function classifyDailyDay(input: {
+  dateIso: string;
+  activeMembers: DailyMemberRef[];
+  registeredMemberIds: string[];
+  absentMemberIds: string[];
+}): DailyDayClassification {
+  const isWorkday = isBusinessDay(input.dateIso);
+  if (!isWorkday) {
+    return { isBusinessDay: false, expected: [], registered: [], pending: [], absent: [] };
+  }
+
+  const registeredSet = new Set(input.registeredMemberIds);
+  const absentSet = new Set(input.absentMemberIds);
+
+  const absent = input.activeMembers.filter((member) => absentSet.has(member.id));
+  const expected = input.activeMembers.filter((member) => !absentSet.has(member.id));
+  const registered = expected.filter((member) => registeredSet.has(member.id));
+  const pending = expected.filter((member) => !registeredSet.has(member.id));
+
+  return { isBusinessDay: true, expected, registered, pending, absent };
+}
+
 export const dailyEntryInputSchema = z.object({
   teamMemberId: z.string().uuid("Pessoa inválida."),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida.").refine((v) => isIsoDate(v), "Data inválida.").refine((v) => isBusinessDay(v), "A daily só pode ser registrada em dia útil (segunda a sexta)."),

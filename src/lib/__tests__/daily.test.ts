@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getBusinessWeekRange, isBusinessDay, parseDailyEntryInput } from "@/lib/daily";
+import { classifyDailyDay, getBusinessWeekRange, isBusinessDay, parseDailyEntryInput, type DailyMemberRef } from "@/lib/daily";
 
 describe("daily validation (TECH-004)", () => {
   it("aceita registro em dia útil", () => {
@@ -41,5 +41,104 @@ describe("daily validation (TECH-004)", () => {
     expect(range.start).toBe("2026-12-07");
     expect(range.end).toBe("2026-12-11");
     expect(range.businessDays).toHaveLength(5);
+  });
+});
+
+describe("classifyDailyDay (FEAT-003)", () => {
+  const members: DailyMemberRef[] = [
+    { id: "m-ana", name: "Ana" },
+    { id: "m-bruno", name: "Bruno" },
+    { id: "m-carla", name: "Carla" },
+  ];
+
+  it("classifica pendentes em dia útil", () => {
+    const result = classifyDailyDay({
+      dateIso: "2026-12-09", // Wednesday
+      activeMembers: members,
+      registeredMemberIds: ["m-ana"],
+      absentMemberIds: [],
+    });
+
+    expect(result.isBusinessDay).toBe(true);
+    expect(result.expected.map((m) => m.id)).toEqual(["m-ana", "m-bruno", "m-carla"]);
+    expect(result.registered.map((m) => m.id)).toEqual(["m-ana"]);
+    expect(result.pending.map((m) => m.id)).toEqual(["m-bruno", "m-carla"]);
+    expect(result.absent).toEqual([]);
+  });
+
+  it("não cobra membro ausente e o separa dos esperados", () => {
+    const result = classifyDailyDay({
+      dateIso: "2026-12-09",
+      activeMembers: members,
+      registeredMemberIds: ["m-ana"],
+      absentMemberIds: ["m-bruno"],
+    });
+
+    expect(result.absent.map((m) => m.id)).toEqual(["m-bruno"]);
+    expect(result.expected.map((m) => m.id)).toEqual(["m-ana", "m-carla"]);
+    expect(result.registered.map((m) => m.id)).toEqual(["m-ana"]);
+    expect(result.pending.map((m) => m.id)).toEqual(["m-carla"]);
+  });
+
+  it("retorna pending vazio quando todos os esperados registraram", () => {
+    const result = classifyDailyDay({
+      dateIso: "2026-12-09",
+      activeMembers: members,
+      registeredMemberIds: ["m-ana", "m-bruno", "m-carla"],
+      absentMemberIds: ["m-bruno"],
+    });
+
+    expect(result.expected.map((m) => m.id)).toEqual(["m-ana", "m-carla"]);
+    expect(result.registered.map((m) => m.id)).toEqual(["m-ana", "m-carla"]);
+    expect(result.pending).toEqual([]);
+  });
+
+  it("não cobra pendência em dia não útil", () => {
+    const result = classifyDailyDay({
+      dateIso: "2026-12-12", // Saturday
+      activeMembers: members,
+      registeredMemberIds: [],
+      absentMemberIds: ["m-bruno"],
+    });
+
+    expect(result).toEqual({
+      isBusinessDay: false,
+      expected: [],
+      registered: [],
+      pending: [],
+      absent: [],
+    });
+  });
+
+  it("conta registrado entre os esperados corretamente", () => {
+    const result = classifyDailyDay({
+      dateIso: "2026-12-09",
+      activeMembers: members,
+      registeredMemberIds: ["m-ana", "m-bruno", "m-carla"],
+      absentMemberIds: ["m-carla"],
+    });
+
+    expect(result.registered.map((m) => m.id)).toEqual(["m-ana", "m-bruno"]);
+    expect(result.pending).toEqual([]);
+    expect(result.expected).toHaveLength(2);
+  });
+
+  it("preserva ordem estável dos membros ativos", () => {
+    const shuffled: DailyMemberRef[] = [
+      { id: "m-carla", name: "Carla" },
+      { id: "m-ana", name: "Ana" },
+      { id: "m-bruno", name: "Bruno" },
+    ];
+    const result = classifyDailyDay({
+      dateIso: "2026-12-09",
+      activeMembers: shuffled,
+      registeredMemberIds: ["m-bruno"],
+      absentMemberIds: ["m-ana"],
+    });
+
+    expect(result.expected.map((m) => m.id)).toEqual(["m-carla", "m-bruno"]);
+    expect(result.registered.map((m) => m.id)).toEqual(["m-bruno"]);
+    expect(result.pending.map((m) => m.id)).toEqual(["m-carla"]);
+    expect(result.absent.map((m) => m.id)).toEqual(["m-ana"]);
   });
 });

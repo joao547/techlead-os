@@ -63,7 +63,7 @@ function reasonLabel(reason: PendingReason): string {
     case "NEAR_END_RISK":
       return "Risco próximo";
     case "BLOCKED":
-      return "Bloqueado";
+      return "Bloqueada";
   }
 }
 
@@ -143,7 +143,7 @@ export default async function DashboardPage() {
         activity,
         reason: "DIRECT_CONFLICT",
         reasonLabel: reasonLabel("DIRECT_CONFLICT"),
-        detail: `${activity.assignee.name} · ${direct.message}`,
+        detail: `${activity.assignee.name} — ${direct.message}`,
       });
       continue;
     }
@@ -154,7 +154,7 @@ export default async function DashboardPage() {
         activity,
         reason: "NEAR_END_RISK",
         reasonLabel: reasonLabel("NEAR_END_RISK"),
-        detail: `${activity.assignee.name} · ${near.message}`,
+        detail: `${activity.assignee.name} — ${near.message}`,
       });
       continue;
     }
@@ -164,7 +164,7 @@ export default async function DashboardPage() {
         activity,
         reason: "BLOCKED",
         reasonLabel: reasonLabel("BLOCKED"),
-        detail: `${activity.assignee.name} · Atividade marcada como bloqueada.`,
+        detail: `${activity.assignee.name} — Atividade marcada como bloqueada.`,
       });
     }
   }
@@ -269,7 +269,7 @@ export default async function DashboardPage() {
             </div>
             <span className="rounded-full bg-warning-container px-2 py-0.5 text-[11px] font-semibold text-on-warning-container">{pending.length} itens</span>
           </header>
-          <p className="text-[12px] text-on-surface-variant">Critério: conflito direto, risco próximo de indisponibilidade ou atividade bloqueada.</p>
+          <p className="text-[12px] text-on-surface-variant">Critério: conflito direto de agenda, risco próximo de indisponibilidade ou atividade bloqueada.</p>
           <div className="flex flex-col gap-3">
             {pending.length === 0 ? (
               <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">

@@ -1,35 +1,34 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function TeamMembersError({
-  error,
+export default function Error({
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    // Erro capturado pelo boundary da rota; detalhes sensíveis não são exibidos.
+  }, []);
 
   return (
-    <div className="px-6 py-8">
-      <Card className="max-w-lg">
-        <CardHeader>
-          <CardTitle>Não foi possível carregar Time e férias</CardTitle>
-          <CardDescription>Ocorreu um erro ao carregar os dados do time. Tente novamente.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <Button onClick={reset}>Tentar novamente</Button>
-          <Button asChild variant="outline">
-            <Link href="/">Voltar ao início</Link>
-          </Button>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-[60vh] items-center justify-center px-6 py-16">
+      <div className="w-full max-w-lg rounded-md border border-outline-variant bg-surface-container-lowest p-8 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-error-container text-on-error-container">
+          <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">Time</p>
+        <h2 className="mt-2 font-display text-[24px] font-semibold tracking-[-0.2px] text-on-surface">Não foi possível carregar o time</h2>
+        <p className="mt-3 text-sm leading-6 text-on-surface-variant">
+          Ocorreu um problema ao carregar os membros. Tente novamente.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button type="button" onClick={reset}>Tentar novamente</Button>
+        </div>
+      </div>
     </div>
   );
 }

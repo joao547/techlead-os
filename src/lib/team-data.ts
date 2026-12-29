@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { parseTeamContext } from "@/lib/team-context";
 
 export type TeamOption = { id: string; name: string };

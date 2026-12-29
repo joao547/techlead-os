@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { buildTeamContextHref, parseTeamContext, withTeamContext } from "../team-context";
 
 describe("team context", () => {

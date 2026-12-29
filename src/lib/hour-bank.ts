@@ -1,4 +1,4 @@
-﻿export type HourBalanceAdjustment = {
+export type HourBalanceAdjustment = {
   teamMemberId: string;
   amountHours: number;
 };

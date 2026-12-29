@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { normalizeRequiredText } from "@/lib/validators";
 
 export const TEAM_STATUSES = ["ACTIVE", "INACTIVE"] as const;

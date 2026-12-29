@@ -1,4 +1,4 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { CalendarClock, KanbanSquare, ShieldCheck, Users } from "lucide-react";
 import { getServerAuthSession } from "@/lib/auth";
 import { LoginForm } from "./login-form";

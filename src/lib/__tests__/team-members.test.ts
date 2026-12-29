@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { formatHourBalance, formatTeamMemberStatus, parseTeamMemberInput } from "@/lib/team-members";
 
 describe("team member validation", () => {

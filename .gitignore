@@ -1,6 +1,7 @@
 ﻿# Existing local folders
 .opencode/
 docs/product/tasks
+.playwright-mcp/
 
 # Dependencies / build
 node_modules/

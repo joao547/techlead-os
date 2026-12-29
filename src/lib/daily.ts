@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isIsoDate, normalizeRequiredText } from "@/lib/validators";
+import { isIsoDate } from "@/lib/validators";
 
 export const DAILY_VIEWS = ["day", "person"] as const;
 export type DailyViewValue = (typeof DAILY_VIEWS)[number];
@@ -101,15 +101,25 @@ export const dailyEntryInputSchema = z.object({
 
 export type DailyEntryInput = z.infer<typeof dailyEntryInputSchema>;
 
+// Normaliza texto preservando quebras de linha (os itens da daily são linhas separadas).
+export function normalizeDailyLines(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
 export function parseDailyEntryInput(input: unknown): DailyEntryInput {
   const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   return dailyEntryInputSchema.parse({
     teamMemberId: typeof raw.teamMemberId === "string" ? raw.teamMemberId.trim() : raw.teamMemberId,
     date: typeof raw.date === "string" ? raw.date.trim() : raw.date,
-    yesterday: normalizeRequiredText(raw.yesterday),
-    today: normalizeRequiredText(raw.today),
-    impediments: normalizeRequiredText(raw.impediments),
-    notes: normalizeRequiredText(raw.notes),
+    yesterday: normalizeDailyLines(raw.yesterday),
+    today: normalizeDailyLines(raw.today),
+    impediments: normalizeDailyLines(raw.impediments),
+    notes: normalizeDailyLines(raw.notes),
   });
 }
 

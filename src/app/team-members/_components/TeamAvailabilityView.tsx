@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatHourBalance, formatTeamMemberStatus } from "@/lib/team-members";
+import { withTeamContext } from "@/lib/team-context";
 
 type Member = {
   id: string;
@@ -61,6 +62,7 @@ export function TeamAvailabilityView({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const teamId = searchParams.get("teamId");
   const view = (searchParams.get("view") === "calendar" ? "calendar" : "list") as "list" | "calendar";
   const [memberFilter, setMemberFilter] = useState<"ALL" | "WITH_UPCOMING" | "AVAILABLE" | "ACTIVE" | "INACTIVE">("ALL");
 
@@ -84,7 +86,6 @@ export function TeamAvailabilityView({
     [unavailabilities, monthStart, monthEnd]
   );
 
-  // Qualidade de cadastro: sobreposição de indisponibilidades da mesma pessoa (semântica separada).
   const cadastroOverlapById = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of monthItems) map.set(item.id, 0);
@@ -124,7 +125,7 @@ export function TeamAvailabilityView({
     const params = new URLSearchParams(searchParams.toString());
     params.set("view", next);
     if (!params.get("month")) params.set("month", `${year}-${String(monthIndex + 1).padStart(2, "0")}`);
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(withTeamContext(`${pathname}?${params.toString()}`, teamId));
   }
 
   function navigateMonth(delta: number) {
@@ -134,7 +135,7 @@ export function TeamAvailabilityView({
     params.set("month", `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
     params.delete("day");
     setLocalSelected(null);
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(withTeamContext(`${pathname}?${params.toString()}`, teamId));
   }
 
   function pickDay(iso: string) {
@@ -143,7 +144,7 @@ export function TeamAvailabilityView({
     params.set("view", "calendar");
     params.set("month", `${year}-${String(monthIndex + 1).padStart(2, "0")}`);
     params.set("day", iso);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    router.replace(withTeamContext(`${pathname}?${params.toString()}`, teamId), { scroll: false });
   }
 
   const firstDay = new Date(Date.UTC(year, monthIndex, 1));
@@ -238,8 +239,8 @@ export function TeamAvailabilityView({
                       {canManage ? (
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <Button asChild variant="ghost" size="sm"><Link href={`/unavailabilities/new?teamMemberId=${member.id}`} aria-label={`Registrar indisponibilidade de ${member.name}`}><CalendarPlus className="h-3.5 w-3.5" />Indisponibilidade</Link></Button>
-                            <Button asChild variant="outline" size="sm"><Link href={`/team-members/${member.id}/edit`} aria-label={`Editar ${member.name}`}><Pencil className="h-3.5 w-3.5" />Editar</Link></Button>
+                            <Button asChild variant="ghost" size="sm"><Link href={withTeamContext(`/unavailabilities/new?teamMemberId=${member.id}`, teamId)} aria-label={`Registrar indisponibilidade de ${member.name}`}><CalendarPlus className="h-3.5 w-3.5" />Indisponibilidade</Link></Button>
+                            <Button asChild variant="outline" size="sm"><Link href={withTeamContext(`/team-members/${member.id}/edit`, teamId)} aria-label={`Editar ${member.name}`}><Pencil className="h-3.5 w-3.5" />Editar</Link></Button>
                           </div>
                         </TableCell>
                       ) : null}
@@ -332,18 +333,18 @@ export function TeamAvailabilityView({
                             </div>
                           </div>
                           {canManage ? (
-                            <Link href={`/unavailabilities/${item.id}/edit`} className="inline-flex h-7 w-7 items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-lowest" aria-label="Editar indisponibilidade">
+                            <Link href={withTeamContext(`/unavailabilities/${item.id}/edit`, teamId)} className="inline-flex h-7 w-7 items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-lowest" aria-label="Editar indisponibilidade">
                               <Pencil className="h-3.5 w-3.5" />
                             </Link>
                           ) : null}
                         </div>
-                        <p className="mt-2 text-[12px] text-on-surface-variant">{item.type === "VACATION" ? "Férias" : "Folga"} · {formatBr(item.startDate)} a {formatBr(item.endDate)}</p>
+                        <p className="mt-2 text-[12px] text-on-surface-variant">{item.type === "VACATION" ? "Férias" : "Folga"} • {formatBr(item.startDate)} a {formatBr(item.endDate)}</p>
                         {conflicts.length > 0 ? (
                           <div className="mt-2 space-y-1">
                             <p className="text-[11px] font-semibold text-on-warning-container">Conflito com atividade:</p>
                             {conflicts.map((a) => (
                               <p key={a.id} className="text-[11px] text-on-warning-container">
-                                <Link href={`/activities/${a.id}`} className="underline-offset-2 hover:underline">{a.title}</Link>
+                                <Link href={withTeamContext(`/activities/${a.id}`, teamId)} className="underline-offset-2 hover:underline">{a.title}</Link>
                                 <span className="text-on-warning-container/80"> ({formatBr(a.startDate)} a {formatBr(a.endDate)})</span>
                               </p>
                             ))}

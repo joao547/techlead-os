@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import type { UnavailabilityActionState } from "@/app/unavailabilities/actions";
+import { withTeamContext } from "@/lib/team-context";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ type Props = {
   action: (state: UnavailabilityActionState, formData: FormData) => Promise<UnavailabilityActionState>;
   submitLabel: string;
   teamMembers: TeamMemberOption[];
+  teamId?: string | null;
   mode?: "create" | "edit";
   defaultValues?: {
     teamMemberId: string;
@@ -35,12 +37,14 @@ function SubmitButton({ label }: { label: string }) {
   return <Button type="submit" disabled={pending}>{pending ? "Salvando..." : label}</Button>;
 }
 
-export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultValues, mode = "create" }: Props) {
+export function UnavailabilityForm({ action, submitLabel, teamMembers, teamId, defaultValues, mode = "create" }: Props) {
   const [state, formAction] = useActionState(action, initialState);
   const isEdit = mode === "edit";
 
+  const cancelHref = withTeamContext("/unavailabilities", teamId);
   return (
     <form action={formAction} className="flex flex-col gap-5">
+      <input type="hidden" name="teamId" value={teamId ?? ""} />
       <div className="grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="teamMemberId">Pessoa</Label>
@@ -112,7 +116,7 @@ export function UnavailabilityForm({ action, submitLabel, teamMembers, defaultVa
 
       <div className="flex items-center justify-end gap-3 border-t border-outline-variant pt-5">
         <Button asChild variant="outline" type="button">
-          <Link href="/unavailabilities">Cancelar</Link>
+          <Link href={cancelHref}>Cancelar</Link>
         </Button>
         <SubmitButton label={submitLabel} />
       </div>

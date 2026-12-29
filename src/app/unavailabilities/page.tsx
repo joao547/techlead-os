@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +11,10 @@ import { getServerAuthSession } from "@/lib/auth";
 import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { formatDateBr, formatUnavailabilityType } from "@/lib/unavailabilities";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 
-type Props = { searchParams?: Promise<{ memberId?: string }> };
+type Props = { searchParams?: Promise<{ memberId?: string; teamId?: string }> };
 
 export default async function UnavailabilitiesPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
@@ -20,12 +22,13 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
 
   const canManage = hasRole(session, ["TECH_LEAD"]);
   const resolvedSearchParams = (await searchParams) ?? {};
+  const { teamId, teams } = await resolveTeamContext(resolvedSearchParams);
   const memberId = typeof resolvedSearchParams.memberId === "string" ? resolvedSearchParams.memberId : undefined;
 
   const [members, unavailabilities] = await Promise.all([
-    prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
+    prisma.teamMember.findMany({ where: teamId ? { teamId } : undefined, orderBy: [{ status: "asc" }, { name: "asc" }] }),
     prisma.memberUnavailability.findMany({
-      where: memberId ? { teamMemberId: memberId } : undefined,
+      where: { ...(memberId ? { teamMemberId: memberId } : {}), ...(teamId ? { teamMember: { teamId } } : {}) },
       include: { teamMember: true },
       orderBy: [{ startDate: "desc" }, { endDate: "desc" }],
     }),
@@ -33,12 +36,14 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
 
   return (
     <AppShell
-      title="Time e férias"
+      title="Indisponibilidades"
       description="Registre folgas e férias para evitar conflitos no planejamento."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={canManage ? <Button asChild><Link href="/unavailabilities/new">Registrar indisponibilidade</Link></Button> : undefined}
+      teams={teams}
+      selectedTeamId={teamId}
+      actions={canManage ? <Button asChild><Link href={withTeamContext("/unavailabilities/new", teamId)}>Registrar indisponibilidade</Link></Button> : undefined}
     >
       <Card>
         <CardHeader className="space-y-4">
@@ -51,6 +56,7 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
           </div>
 
           <form className="grid gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-4 md:grid-cols-[minmax(0,320px)_auto_auto] md:items-end" method="get">
+            {teamId ? <input type="hidden" name="teamId" value={teamId} /> : null}
             <div className="space-y-2">
               <Label htmlFor="memberId">Filtrar por pessoa</Label>
               <Select id="memberId" name="memberId" defaultValue={memberId ?? ""}>
@@ -61,7 +67,7 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
               </Select>
             </div>
             <Button type="submit" variant="secondary">Filtrar</Button>
-            {memberId ? <Button asChild variant="ghost"><Link href="/unavailabilities">Limpar</Link></Button> : <div />}
+            {memberId ? <Button asChild variant="ghost"><Link href={withTeamContext("/unavailabilities", teamId)}>Limpar</Link></Button> : <div />}
           </form>
         </CardHeader>
         <CardContent>
@@ -96,7 +102,7 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
                     <TableCell className="max-w-[280px] truncate text-on-surface-variant">{item.note || "-"}</TableCell>
                     {canManage ? (
                       <TableCell className="text-right">
-                        <Button asChild variant="outline" size="sm"><Link href={`/unavailabilities/${item.id}/edit`}>Editar</Link></Button>
+                        <Button asChild variant="outline" size="sm"><Link href={withTeamContext(`/unavailabilities/${item.id}/edit`, teamId)}>Editar</Link></Button>
                       </TableCell>
                     ) : null}
                   </TableRow>
@@ -109,4 +115,3 @@ export default async function UnavailabilitiesPage({ searchParams }: Props) {
     </AppShell>
   );
 }
-

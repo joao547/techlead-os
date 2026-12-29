@@ -10,10 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { withTeamContext } from "@/lib/team-context";
 
 type Props = {
   action: (state: UserActionState, formData: FormData) => Promise<UserActionState>;
   submitLabel: string;
+  teamId?: string | null;
   defaultValues?: {
     name: string;
     email: string;
@@ -30,11 +32,13 @@ function SubmitButton({ label }: { label: string }) {
   return <Button type="submit" disabled={pending}>{pending ? "Salvando..." : label}</Button>;
 }
 
-export function UserForm({ action, submitLabel, defaultValues, isEdit = false }: Props) {
+export function UserForm({ action, submitLabel, teamId, defaultValues, isEdit = false }: Props) {
   const [state, formAction] = useActionState(action, initialState);
+  const cancelHref = withTeamContext("/admin/users", teamId);
 
   return (
     <form action={formAction}>
+      <input type="hidden" name="teamId" value={teamId ?? ""} />
       <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle>{isEdit ? "Dados do usuário" : "Novo usuário de acesso"}</CardTitle>
@@ -76,7 +80,7 @@ export function UserForm({ action, submitLabel, defaultValues, isEdit = false }:
 
           <div className="space-y-2">
             <Label htmlFor="password">{isEdit ? "Nova senha (opcional)" : "Senha inicial"}</Label>
-            <Input id="password" name="password" type="password" required={!isEdit} minLength={8} placeholder={isEdit ? "Deixe em branco para manter" : "Mínimo 8 caracteres"} autoComplete={isEdit ? "new-password" : "new-password"} />
+            <Input id="password" name="password" type="password" required={!isEdit} minLength={8} placeholder={isEdit ? "Deixe em branco para manter" : "Mínimo 8 caracteres"} autoComplete="new-password" />
             <p className="text-[12px] text-on-surface-variant">{isEdit ? "Preencha apenas se quiser redefinir a senha." : "Mínimo de 8 caracteres."}</p>
             {state.fieldErrors?.password ? <p className="text-[13px] text-error" role="status">{state.fieldErrors.password}</p> : null}
           </div>
@@ -86,7 +90,7 @@ export function UserForm({ action, submitLabel, defaultValues, isEdit = false }:
           ) : null}
 
           <div className="flex items-center justify-end gap-3 border-t border-outline-variant pt-4">
-            <Button asChild variant="outline" type="button"><Link href="/admin/users">Cancelar</Link></Button>
+            <Button asChild variant="outline" type="button"><Link href={cancelHref}>Cancelar</Link></Button>
             <SubmitButton label={submitLabel} />
           </div>
         </CardContent>

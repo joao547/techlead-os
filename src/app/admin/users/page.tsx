@@ -9,8 +9,12 @@ import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { formatUserRole } from "@/lib/users";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 
-export default async function AdminUsersPage() {
+type Props = { searchParams?: Promise<{ teamId?: string }> };
+
+export default async function AdminUsersPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
   try {
@@ -19,6 +23,7 @@ export default async function AdminUsersPage() {
     redirect("/forbidden");
   }
 
+  const { teamId, teams } = await resolveTeamContext((await searchParams) ?? {});
   const users = await prisma.user.findMany({
     orderBy: [{ role: "asc" }, { name: "asc" }],
     select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true },
@@ -31,20 +36,23 @@ export default async function AdminUsersPage() {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild><Link href="/admin/users/new">Novo usuário</Link></Button>}
+      teams={teams}
+      selectedTeamId={teamId}
+      actions={<Button asChild><Link href={withTeamContext("/admin/users/new", teamId)}>Novo usuário</Link></Button>}
     >
-      <Card>
-        <CardHeader>
-          <CardTitle>Usuários cadastrados</CardTitle>
-          <CardDescription>Somente Tech Lead pode criar ou alterar acessos.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {users.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low/40 p-8 text-center">
-              <p className="text-sm font-medium text-on-surface">Nenhum usuário cadastrado.</p>
-              <p className="mt-1 text-sm text-on-surface-variant">Crie o primeiro acesso para começar.</p>
+      <div className="space-y-4">
+        <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 text-[13px] leading-5 text-on-surface-variant">
+          O seletor de time no topo afeta as telas operacionais. Cadastros administrativos (usuários, times e configurações) são globais.
+        </div>
+        <Card>
+          <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
+            <div>
+              <CardTitle>Usuários cadastrados</CardTitle>
+              <CardDescription>Perfis: Tech Lead (gestão) e Desenvolvedor (somente leitura).</CardDescription>
             </div>
-          ) : (
+            <Button asChild variant="outline"><Link href={withTeamContext("/admin/settings", teamId)}>Configurações</Link></Button>
+          </CardHeader>
+          <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -52,30 +60,26 @@ export default async function AdminUsersPage() {
                   <TableHead>E-mail</TableHead>
                   <TableHead>Perfil</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  <TableHead className="w-[1%] text-right">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {users.map((user) => (
                   <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell className="text-on-surface-variant">{user.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={user.role === "TECH_LEAD" ? "default" : "secondary"}>{formatUserRole(user.role)}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={user.isActive ? "success" : "muted"}>{user.isActive ? "Ativo" : "Inativo"}</Badge>
-                    </TableCell>
+                    <TableCell className="font-medium text-on-surface">{user.name}</TableCell>
+                    <TableCell className="font-mono text-[12px] text-on-surface-variant">{user.email}</TableCell>
+                    <TableCell><Badge variant={user.role === "TECH_LEAD" ? "default" : "secondary"}>{formatUserRole(user.role)}</Badge></TableCell>
+                    <TableCell><Badge variant={user.isActive ? "success" : "muted"}>{user.isActive ? "Ativo" : "Inativo"}</Badge></TableCell>
                     <TableCell className="text-right">
-                      <Button asChild variant="outline" size="sm"><Link href={`/admin/users/${user.id}/edit`}>Editar</Link></Button>
+                      <Button asChild variant="ghost" size="sm"><Link href={withTeamContext(`/admin/users/${user.id}/edit`, teamId)}>Editar</Link></Button>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </AppShell>
   );
 }

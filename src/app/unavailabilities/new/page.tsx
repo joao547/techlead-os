@@ -7,10 +7,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 import { UnavailabilityForm } from "../_components/UnavailabilityForm";
 import { createUnavailabilityAction } from "../actions";
 
-type Props = { searchParams?: Promise<{ teamMemberId?: string }> };
+type Props = { searchParams?: Promise<{ teamMemberId?: string; teamId?: string }> };
 
 export default async function NewUnavailabilityPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
@@ -22,7 +24,11 @@ export default async function NewUnavailabilityPage({ searchParams }: Props) {
   }
 
   const sp = (await searchParams) ?? {};
-  const teamMembers = await prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] });
+  const { teamId, teams } = await resolveTeamContext(sp);
+  const teamMembers = await prisma.teamMember.findMany({
+    where: teamId ? { teamId } : undefined,
+    orderBy: [{ status: "asc" }, { name: "asc" }],
+  });
   const preselectedMemberId = teamMembers.some((m) => m.id === sp.teamMemberId) ? sp.teamMemberId : undefined;
 
   return (
@@ -32,7 +38,9 @@ export default async function NewUnavailabilityPage({ searchParams }: Props) {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild variant="outline"><Link href="/unavailabilities"><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
+      teams={teams}
+      selectedTeamId={teamId}
+      actions={<Button asChild variant="outline"><Link href={withTeamContext("/unavailabilities", teamId)}><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
     >
       <div className="mx-auto w-full max-w-3xl">
         <Card className="border-outline-variant bg-surface-container-lowest">
@@ -52,6 +60,7 @@ export default async function NewUnavailabilityPage({ searchParams }: Props) {
               action={createUnavailabilityAction}
               submitLabel="Criar indisponibilidade"
               teamMembers={teamMembers}
+              teamId={teamId}
               defaultValues={preselectedMemberId ? { teamMemberId: preselectedMemberId, type: "DAY_OFF", startDate: "", endDate: "", note: "", hoursDeducted: "" } : undefined}
             />
           </CardContent>
@@ -60,4 +69,3 @@ export default async function NewUnavailabilityPage({ searchParams }: Props) {
     </AppShell>
   );
 }
-

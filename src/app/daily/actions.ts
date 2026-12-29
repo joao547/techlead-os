@@ -7,6 +7,7 @@ import { getServerAuthSession } from "@/lib/auth";
 import { AuthError, requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { parseDailyEntryInput, toDateOnlyUtc } from "@/lib/daily";
+import { parseTeamContext, withTeamContext } from "@/lib/team-context";
 
 export type DailyActionState = {
   ok: boolean;
@@ -91,8 +92,9 @@ export async function createDailyEntryAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidateDailyPaths();
-  redirect("/daily");
+  redirect(withTeamContext("/daily", teamContext));
 }
 
 export async function updateDailyEntryAction(
@@ -130,6 +132,7 @@ export async function updateDailyEntryAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidateDailyPaths();
-  redirect("/daily");
+  redirect(withTeamContext("/daily", teamContext));
 }

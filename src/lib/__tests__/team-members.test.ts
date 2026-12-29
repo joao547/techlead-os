@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { formatHourBalance, formatTeamMemberStatus, parseTeamMemberInput } from "@/lib/team-members";
 
 describe("team member validation", () => {
@@ -8,6 +8,7 @@ describe("team member validation", () => {
       roleTitle: "  Desenvolvedora   Backend ",
       status: "ACTIVE",
       hourBalance: "8",
+      teamId: "11111111-1111-4111-8111-111111111111",
     });
 
     expect(parsed).toEqual({
@@ -15,6 +16,7 @@ describe("team member validation", () => {
       roleTitle: "Desenvolvedora Backend",
       status: "ACTIVE",
       hourBalance: 8,
+      teamId: "11111111-1111-4111-8111-111111111111",
     });
   });
 
@@ -22,6 +24,7 @@ describe("team member validation", () => {
     const parsed = parseTeamMemberInput({ name: "João", roleTitle: "QA" });
     expect(parsed.status).toBe("ACTIVE");
     expect(parsed.hourBalance).toBe(0);
+    expect(parsed.teamId ?? null).toBeNull();
   });
 
   it("rejects missing name", () => {

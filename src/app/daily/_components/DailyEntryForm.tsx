@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { Plus, X } from "lucide-react";
 import type { DailyActionState } from "@/app/daily/actions";
@@ -138,6 +139,9 @@ function ItemListEditor({
 }
 
 export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues, isEdit = false }: Props) {
+  const sp = useSearchParams();
+  const teamId = sp.get("teamId");
+  const cancelHref = teamId ? `/daily?teamId=${encodeURIComponent(teamId)}` : "/daily";
   const [state, formAction] = useActionState(action, initialState);
   const [yesterdayItems, setYesterdayItems] = useState<string[]>(() => parseItems(defaultValues?.yesterday));
   const [todayItems, setTodayItems] = useState<string[]>(() => parseItems(defaultValues?.today));
@@ -151,6 +155,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues
 
   return (
     <form action={formAction}>
+      <input type="hidden" name="teamId" value={teamId ?? ""} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] items-start">
         <Card className="max-w-none border-outline-variant bg-surface-container-lowest">
           <CardHeader>
@@ -226,7 +231,7 @@ export function DailyEntryForm({ action, submitLabel, teamMembers, defaultValues
             {!state.ok && state.message ? <Alert variant="destructive"><AlertDescription>{state.message}</AlertDescription></Alert> : null}
 
             <div className="flex items-center justify-end gap-3 border-t border-outline-variant pt-4">
-              <Button asChild variant="outline" type="button"><Link href="/daily">Cancelar</Link></Button>
+              <Button asChild variant="outline" type="button"><Link href={cancelHref}>Cancelar</Link></Button>
               <SubmitButton label={submitLabel} />
             </div>
           </CardContent>

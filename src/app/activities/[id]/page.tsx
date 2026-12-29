@@ -10,10 +10,12 @@ import { hasRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { formatActivityCode, formatActivityStatus, formatDateBr } from "@/lib/activities";
 import { evaluateActivityAssignmentConflicts } from "@/lib/availability-service";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 import { ActivityImpediments } from "../_components/ActivityImpediments";
 import { createImpedimentAction, resolveImpedimentAction } from "../impediment-actions";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ teamId?: string }> };
 
 function statusBadgeVariant(status: "PLANNED" | "IN_PROGRESS" | "BLOCKED" | "DONE") {
   switch (status) {
@@ -35,21 +37,24 @@ function formatDateTimeBr(date: Date): string {
   }).format(date);
 }
 
-export default async function ActivityDetailPage({ params }: Props) {
+export default async function ActivityDetailPage({ params, searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
   const canManage = hasRole(session, ["TECH_LEAD"]);
   const { id } = await params;
-  const activity = await prisma.activity.findUnique({
-    where: { id },
-    include: {
-      assignee: true,
-      impediments: {
-        include: { createdByUser: { select: { name: true } }, resolvedByUser: { select: { name: true } } },
-        orderBy: [{ isResolved: "asc" }, { createdAt: "desc" }],
+  const [{ teamId, teams }, activity] = await Promise.all([
+    resolveTeamContext((await searchParams) ?? {}),
+    prisma.activity.findUnique({
+      where: { id },
+      include: {
+        assignee: true,
+        impediments: {
+          include: { createdByUser: { select: { name: true } }, resolvedByUser: { select: { name: true } } },
+          orderBy: [{ isResolved: "asc" }, { createdAt: "desc" }],
+        },
       },
-    },
-  });
+    }),
+  ]);
   if (!activity) notFound();
 
   const start = activity.startDate.toISOString().slice(0, 10);
@@ -80,10 +85,12 @@ export default async function ActivityDetailPage({ params }: Props) {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
+      teams={teams}
+      selectedTeamId={teamId}
       actions={
         <div className="flex items-center gap-2">
-          <Button asChild variant="outline"><Link href="/activities"><ArrowLeft className="h-4 w-4" />Voltar ao quadro</Link></Button>
-          {canManage ? <Button asChild><Link href={`/activities/${activity.id}/edit`}><Pencil className="h-4 w-4" />Editar</Link></Button> : null}
+          <Button asChild variant="outline"><Link href={withTeamContext("/activities", teamId)}><ArrowLeft className="h-4 w-4" />Voltar ao quadro</Link></Button>
+          {canManage ? <Button asChild><Link href={withTeamContext(`/activities/${activity.id}/edit`, teamId)}><Pencil className="h-4 w-4" />Editar</Link></Button> : null}
         </div>
       }
     >
@@ -123,7 +130,7 @@ export default async function ActivityDetailPage({ params }: Props) {
               <div>
                 <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Observações</p>
                 <div className="mt-2 rounded-md border border-outline-variant bg-surface-container-low p-4 text-[14px] leading-6 text-on-surface whitespace-pre-wrap">
-                  {activity.description?.trim() || "Sem observalues registradas."}
+                  {activity.description?.trim() || "Sem observações registradas."}
                 </div>
               </div>
             </CardContent>

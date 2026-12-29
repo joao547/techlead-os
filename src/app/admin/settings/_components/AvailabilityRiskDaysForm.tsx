@@ -38,7 +38,7 @@ export function AvailabilityRiskDaysForm({ action, defaultValue }: Props) {
           required
         />
         <p className="text-sm text-on-surface-variant">
-          O sistema avisará quando uma atividade terminar até esse número de dias ações do início de uma folga/férias.
+          O sistema avisará quando uma atividade terminar até esse número de dias antes do início de uma folga/férias.
         </p>
       </div>
 

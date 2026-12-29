@@ -17,6 +17,21 @@ describe("daily validation (TECH-004)", () => {
     expect(parsed.impediments).toBe("");
   });
 
+  it("preserva itens em linhas separadas", () => {
+    const parsed = parseDailyEntryInput({
+      teamMemberId: "11111111-1111-4111-8111-111111111111",
+      date: "2026-12-07",
+      yesterday: "- Feito item 1\n-   Feito   item 2 \n\n",
+      today: "  - Fazer A\n  - Fazer B",
+      impediments: "- Bloqueio",
+      notes: "- Nota 1\n- Nota 2",
+    });
+    expect(parsed.yesterday).toBe("- Feito item 1\n- Feito item 2");
+    expect(parsed.today).toBe("- Fazer A\n- Fazer B");
+    expect(parsed.impediments).toBe("- Bloqueio");
+    expect(parsed.notes).toBe("- Nota 1\n- Nota 2");
+  });
+
   it("rejeita fim de semana", () => {
     expect(isBusinessDay("2026-12-12")).toBe(false); // Saturday
     expect(() => parseDailyEntryInput({

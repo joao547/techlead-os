@@ -1,12 +1,15 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { KanbanSquare, LayoutDashboard, Settings, Users, MessageSquareText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SignOutButton } from "@/components/sign-out-button";
 import { cn } from "@/lib/utils";
+import { buildTeamContextHref, withTeamContext } from "@/lib/team-context";
+
+type TeamOption = { id: string; name: string };
 
 type Props = {
   title: string;
@@ -16,6 +19,8 @@ type Props = {
   userEmail?: string | null;
   actions?: ReactNode;
   children: ReactNode;
+  teams?: TeamOption[];
+  selectedTeamId?: string | null;
 };
 
 const navItems = [
@@ -30,8 +35,10 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AppShell({ title, description, role, userName, userEmail, actions, children }: Props) {
+export function AppShell({ title, description, role, userName, userEmail, actions, children, teams = [], selectedTeamId = null }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const roleLabel = role === "TECH_LEAD" ? "Tech Lead" : "Desenvolvedor";
   const initials = (userName || userEmail || "U")
     .split(/[\s@._-]+/)
@@ -48,6 +55,12 @@ export function AppShell({ title, description, role, userName, userEmail, action
     ...(role === "TECH_LEAD" ? [{ href: "/admin/settings", label: "Config.", icon: Settings }] : []),
   ];
 
+  function onTeamChange(next: string) {
+    const nextTeamId = next || null;
+    const href = buildTeamContextHref(pathname, searchParams.toString(), nextTeamId);
+    router.push(href);
+  }
+
   return (
     <div className="min-h-screen bg-surface text-on-surface">
       <a
@@ -60,7 +73,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
       <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur supports-[backdrop-filter]:bg-surface-container-lowest/90">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-6">
-            <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30" aria-label="Ir para o início">
+            <Link href={withTeamContext("/", selectedTeamId)} className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30" aria-label="Ir para o início">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]">
                 <KanbanSquare className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -74,7 +87,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={withTeamContext(item.href, selectedTeamId)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25",
@@ -90,7 +103,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
               })}
               {role === "TECH_LEAD" ? (
                 <Link
-                  href="/admin/settings"
+                  href={withTeamContext("/admin/settings", selectedTeamId)}
                   aria-current={isActive(pathname, "/admin/settings") ? "page" : undefined}
                   className={cn(
                     "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25",
@@ -107,6 +120,22 @@ export function AppShell({ title, description, role, userName, userEmail, action
           </div>
 
           <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2">
+              <label htmlFor="team-context" className="text-[11px] font-semibold text-on-surface-variant">Time</label>
+              <select
+                id="team-context"
+                value={selectedTeamId ?? ""}
+                onChange={(e) => onTeamChange(e.target.value)}
+                className="h-9 max-w-[220px] rounded-md border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-medium text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                aria-label="Selecionar time"
+              >
+                <option value="">Todos os times</option>
+                {teams.map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+
             <div className="hidden items-center gap-3 border-r border-outline-variant pr-3 lg:flex">
               <div className="text-right">
                 <p className="text-sm font-semibold leading-5 text-on-surface">{userName || userEmail}</p>
@@ -121,6 +150,22 @@ export function AppShell({ title, description, role, userName, userEmail, action
             </div>
             <SignOutButton />
           </div>
+        </div>
+
+        <div className="border-t border-outline-variant px-4 py-2 md:hidden">
+          <label htmlFor="team-context-mobile" className="mb-1 block text-[11px] font-semibold text-on-surface-variant">Time</label>
+          <select
+            id="team-context-mobile"
+            value={selectedTeamId ?? ""}
+            onChange={(e) => onTeamChange(e.target.value)}
+            className="h-9 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-2 text-[13px] font-medium text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+            aria-label="Selecionar time"
+          >
+            <option value="">Todos os times</option>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
         </div>
       </header>
 
@@ -150,7 +195,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={withTeamContext(item.href, selectedTeamId)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/30",

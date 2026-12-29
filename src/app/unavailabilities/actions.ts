@@ -8,6 +8,7 @@ import { AuthError, requireRole } from "@/lib/auth-guards";
 import { computeHourBalanceAdjustments } from "@/lib/hour-bank";
 import { prisma } from "@/lib/prisma";
 import { parseUnavailabilityInput, toDateOnlyUtc } from "@/lib/unavailabilities";
+import { parseTeamContext, withTeamContext } from "@/lib/team-context";
 
 export type UnavailabilityActionState = {
   ok: boolean;
@@ -84,9 +85,10 @@ export async function createUnavailabilityAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidatePath("/unavailabilities");
   revalidatePath("/team-members");
-  redirect("/unavailabilities");
+  redirect(withTeamContext("/unavailabilities", teamContext));
 }
 
 export async function updateUnavailabilityAction(
@@ -149,7 +151,8 @@ export async function updateUnavailabilityAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidatePath("/unavailabilities");
   revalidatePath("/team-members");
-  redirect("/unavailabilities");
+  redirect(withTeamContext("/unavailabilities", teamContext));
 }

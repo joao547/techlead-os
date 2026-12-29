@@ -7,16 +7,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 import { UnavailabilityForm } from "../../_components/UnavailabilityForm";
 import { updateUnavailabilityAction } from "../../actions";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ teamId?: string }> };
 
 function toDateInputValue(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-export default async function EditUnavailabilityPage({ params }: Props) {
+export default async function EditUnavailabilityPage({ params, searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
   try {
@@ -26,11 +28,16 @@ export default async function EditUnavailabilityPage({ params }: Props) {
   }
 
   const { id } = await params;
-  const [item, teamMembers] = await Promise.all([
+  const [{ teamId, teams }, item] = await Promise.all([
+    resolveTeamContext((await searchParams) ?? {}),
     prisma.memberUnavailability.findUnique({ where: { id }, include: { teamMember: true } }),
-    prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
   ]);
   if (!item) notFound();
+
+  const teamMembers = await prisma.teamMember.findMany({
+    where: teamId ? { OR: [{ teamId }, { id: item.teamMemberId }] } : undefined,
+    orderBy: [{ status: "asc" }, { name: "asc" }],
+  });
 
   const action = updateUnavailabilityAction.bind(null, item.id);
 
@@ -41,7 +48,9 @@ export default async function EditUnavailabilityPage({ params }: Props) {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Button asChild variant="outline"><Link href="/unavailabilities"><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
+      teams={teams}
+      selectedTeamId={teamId}
+      actions={<Button asChild variant="outline"><Link href={withTeamContext("/unavailabilities", teamId)}><ArrowLeft className="h-4 w-4" />Voltar</Link></Button>}
     >
       <div className="mx-auto w-full max-w-3xl">
         <Card className="border-outline-variant bg-surface-container-lowest">
@@ -62,6 +71,7 @@ export default async function EditUnavailabilityPage({ params }: Props) {
               action={action}
               submitLabel="Salvar alterações"
               teamMembers={teamMembers}
+              teamId={teamId}
               mode="edit"
               defaultValues={{
                 teamMemberId: item.teamMemberId,

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -6,11 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { getAvailabilityRiskDays } from "@/lib/availability-service";
-import { AVAILABILITY_RISK_DAYS_KEY } from "@/lib/validators";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 import { AvailabilityRiskDaysForm } from "./_components/AvailabilityRiskDaysForm";
 import { updateAvailabilityRiskDaysAction } from "./actions";
 
-export default async function AdminSettingsPage() {
+type Props = { searchParams?: Promise<{ teamId?: string }> };
+
+export default async function AdminSettingsPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
 
@@ -20,46 +23,59 @@ export default async function AdminSettingsPage() {
     redirect("/forbidden");
   }
 
+  const { teamId, teams } = await resolveTeamContext((await searchParams) ?? {});
   const riskDays = await getAvailabilityRiskDays();
 
   return (
     <AppShell
-      title="ConfiguraÃ§Ãµes"
-      description="Ajuste parÃ¢metros do MVP. Apenas Tech Lead pode alterar."
+      title="Configurações"
+      description="Ajuste parâmetros do MVP. Apenas Tech Lead pode alterar."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
+      teams={teams}
+      selectedTeamId={teamId}
     >
       <div className="grid gap-6">
+        <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 text-[13px] leading-5 text-on-surface-variant">
+          O seletor de time no topo afeta as telas operacionais. Cadastros administrativos (usuários, times e configurações) são globais.
+        </div>
+
         <Card className="max-w-2xl">
           <CardHeader>
-            <CardTitle>UsuÃ¡rios de acesso</CardTitle>
-            <CardDescription>Crie e gerencie contas de acesso (Tech Lead / Desenvolvedor).</CardDescription>
+            <CardTitle>Alertas de disponibilidade</CardTitle>
+            <CardDescription>
+              Configure a janela de risco usada nos alertas não bloqueantes de conflito com folgas/férias.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button asChild><Link href="/admin/users">Gerenciar usuÃ¡rios</Link></Button>
+            <AvailabilityRiskDaysForm
+              action={updateAvailabilityRiskDaysAction}
+              defaultValue={riskDays}
+            />
           </CardContent>
         </Card>
 
         <Card className="max-w-2xl">
           <CardHeader>
-            <CardTitle>Alerta de indisponibilidade</CardTitle>
-            <CardDescription>
-              Configure quantos dias aÃ§Ãµes de uma folga/fÃ©riasÃ£o sistema deve emitir aviso de risco.
-            </CardDescription>
+            <CardTitle>Times</CardTitle>
+            <CardDescription>Cadastre times e use o seletor global no topo para filtrar as telas.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 text-sm">
-              <span className="font-medium text-on-surface">Chave:</span>{" "}
-              <code className="rounded border border-outline-variant bg-surface-container-lowest px-1.5 py-0.5 font-mono text-[12px] text-on-surface">
-                {AVAILABILITY_RISK_DAYS_KEY}
-              </code>
-            </div>
-            <AvailabilityRiskDaysForm action={updateAvailabilityRiskDaysAction} defaultValue={riskDays} />
+          <CardContent>
+            <Button asChild variant="outline"><Link href={withTeamContext("/admin/teams", teamId)}>Gerenciar times</Link></Button>
+          </CardContent>
+        </Card>
+
+        <Card className="max-w-2xl">
+          <CardHeader>
+            <CardTitle>Usuários e perfis</CardTitle>
+            <CardDescription>Gerencie quem acessa o TechLead OS e defina papéis (Tech Lead / Desenvolvedor).</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline"><Link href={withTeamContext("/admin/users", teamId)}>Gerenciar usuários</Link></Button>
           </CardContent>
         </Card>
       </div>
     </AppShell>
   );
 }
-

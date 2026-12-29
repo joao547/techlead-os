@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,8 @@ import { ACTIVITY_STATUSES, formatActivityStatus } from "@/lib/activities";
 import { buildActivityWhere, parseActivityFilters } from "@/lib/activity-filters";
 import { evaluateAvailabilityConflicts } from "@/lib/availability-conflicts";
 import { getAvailabilityRiskDays } from "@/lib/availability-service";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 import { ActivitiesBoard, type BoardActivity } from "./_components/ActivitiesBoard";
 
 type Props = {
@@ -25,6 +27,7 @@ type Props = {
     q?: string;
     overdue?: string;
     conflicts?: string;
+    teamId?: string;
   }>;
 };
 
@@ -34,6 +37,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
 
   const canManage = hasRole(session, ["TECH_LEAD"]);
   const resolvedSearchParams = (await searchParams) ?? {};
+  const { teamId, teams } = await resolveTeamContext(resolvedSearchParams);
   const filters = parseActivityFilters({
     memberId: resolvedSearchParams.memberId,
     status: resolvedSearchParams.status,
@@ -41,6 +45,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
     to: resolvedSearchParams.to,
     q: resolvedSearchParams.q,
     overdue: resolvedSearchParams.overdue,
+    teamId,
   });
   const alertsOnly = resolvedSearchParams.conflicts === "1";
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -54,13 +59,17 @@ export default async function ActivitiesPage({ searchParams }: Props) {
   );
 
   const [members, activities, unavailabilities, riskDays] = await Promise.all([
-    prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] }),
+    prisma.teamMember.findMany({
+      where: teamId ? { teamId } : undefined,
+      orderBy: [{ status: "asc" }, { name: "asc" }],
+    }),
     prisma.activity.findMany({
       where: buildActivityWhere(filters, { todayIso }),
       include: { assignee: true },
       orderBy: [{ startDate: "asc" }, { createdAt: "desc" }],
     }),
     prisma.memberUnavailability.findMany({
+      where: teamId ? { teamMember: { teamId } } : undefined,
       orderBy: [{ startDate: "asc" }, { endDate: "asc" }],
       select: { id: true, teamMemberId: true, type: true, startDate: true, endDate: true },
     }),
@@ -114,6 +123,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
     : boardItems;
 
   const baseParams = new URLSearchParams();
+  if (teamId) baseParams.set("teamId", teamId);
   if (filters.assigneeMemberId) baseParams.set("memberId", filters.assigneeMemberId);
   if (filters.status) baseParams.set("status", filters.status);
   if (filters.from) baseParams.set("from", filters.from);
@@ -123,6 +133,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
   const alertsParams = new URLSearchParams(baseParams);
   if (!alertsOnly) alertsParams.set("conflicts", "1");
   const alertsToggleHref = `/activities${alertsParams.toString() ? `?${alertsParams.toString()}` : ""}`;
+  const clearHref = withTeamContext("/activities", teamId);
 
   return (
     <AppShell
@@ -131,7 +142,9 @@ export default async function ActivitiesPage({ searchParams }: Props) {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={canManage ? <Button asChild><Link href="/activities/new">Nova atividade</Link></Button> : undefined}
+      teams={teams}
+      selectedTeamId={teamId}
+      actions={canManage ? <Button asChild><Link href={withTeamContext("/activities/new", teamId)}>Nova atividade</Link></Button> : undefined}
     >
       <Card>
         <CardHeader className="space-y-4">
@@ -144,6 +157,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
           </div>
 
           <form className="space-y-3 rounded-lg border border-outline-variant bg-surface-container-low p-4" method="get">
+            {teamId ? <input type="hidden" name="teamId" value={teamId} /> : null}
             {alertsOnly ? <input type="hidden" name="conflicts" value="1" /> : null}
             <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
               <div className="space-y-2">
@@ -196,7 +210,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
                 <Input id="to" type="date" name="to" defaultValue={filters.to ?? ""} />
               </div>
               <Button type="submit" variant="secondary">Filtrar</Button>
-              <Button asChild variant="ghost"><Link href="/activities">Limpar</Link></Button>
+              <Button asChild variant="ghost"><Link href={clearHref}>Limpar</Link></Button>
             </div>
           </form>
         </CardHeader>
@@ -207,6 +221,8 @@ export default async function ActivitiesPage({ searchParams }: Props) {
             alertsOnly={alertsOnly}
             alertsToggleHref={alertsToggleHref}
             hasActiveFilters={hasActiveFilters}
+            clearFiltersHref={clearHref}
+            teamId={teamId}
             members={members.map((m) => ({ id: m.id, name: m.name, status: m.status }))}
           />
         </CardContent>
@@ -214,3 +230,4 @@ export default async function ActivitiesPage({ searchParams }: Props) {
     </AppShell>
   );
 }
+

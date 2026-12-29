@@ -4,10 +4,14 @@ import { AppShell } from "@/components/app-shell";
 import { getServerAuthSession } from "@/lib/auth";
 import { requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
 import { createDailyEntryAction } from "../actions";
 import { DailyEntryForm } from "../_components/DailyEntryForm";
 
-export default async function NewDailyEntryPage() {
+type Props = { searchParams?: Promise<{ teamId?: string; teamMemberId?: string; date?: string }> };
+
+export default async function NewDailyEntryPage({ searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
   try {
@@ -16,8 +20,15 @@ export default async function NewDailyEntryPage() {
     redirect("/forbidden");
   }
 
-  const teamMembers = await prisma.teamMember.findMany({ orderBy: [{ status: "asc" }, { name: "asc" }] });
+  const sp = (await searchParams) ?? {};
+  const { teamId, teams } = await resolveTeamContext(sp);
+  const teamMembers = await prisma.teamMember.findMany({
+    where: teamId ? { teamId } : undefined,
+    orderBy: [{ status: "asc" }, { name: "asc" }],
+  });
   const today = new Date().toISOString().slice(0, 10);
+  const preselectedMemberId = teamMembers.some((m) => m.id === sp.teamMemberId) ? (sp.teamMemberId as string) : "";
+  const preselectedDate = typeof sp.date === "string" ? sp.date : today;
 
   return (
     <AppShell
@@ -26,13 +37,15 @@ export default async function NewDailyEntryPage() {
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
-      actions={<Link href="/daily" className="text-sm font-medium text-primary hover:underline">Voltar para daily</Link>}
+      teams={teams}
+      selectedTeamId={teamId}
+      actions={<Link href={withTeamContext("/daily", teamId)} className="text-sm font-medium text-primary hover:underline">Voltar para daily</Link>}
     >
       <DailyEntryForm
         action={createDailyEntryAction}
         submitLabel="Salvar daily"
         teamMembers={teamMembers}
-        defaultValues={{ teamMemberId: "", date: today, yesterday: "", today: "", impediments: "", notes: "" }}
+        defaultValues={{ teamMemberId: preselectedMemberId, date: preselectedDate, yesterday: "", today: "", impediments: "", notes: "" }}
       />
     </AppShell>
   );

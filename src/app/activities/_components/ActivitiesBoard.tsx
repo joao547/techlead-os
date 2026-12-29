@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { formatActivityCode, formatActivityStatus, formatDateBr, type ActivityStatusValue } from "@/lib/activities";
+import { withTeamContext } from "@/lib/team-context";
 import {
   assignActivityAction,
   previewActivityAssignmentConflictsAction,
@@ -365,6 +366,8 @@ export function ActivitiesBoard({
   alertsOnly = false,
   alertsToggleHref,
   hasActiveFilters = false,
+  clearFiltersHref = "/activities",
+  teamId = null,
   members = [],
 }: {
   activities: BoardActivity[];
@@ -372,6 +375,8 @@ export function ActivitiesBoard({
   alertsOnly?: boolean;
   alertsToggleHref?: string;
   hasActiveFilters?: boolean;
+  clearFiltersHref?: string;
+  teamId?: string | null;
   members?: BoardMemberOption[];
 }) {
   const router = useRouter();
@@ -491,7 +496,7 @@ export function ActivitiesBoard({
         <div className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface-container-low px-4 py-4 text-[13px] text-on-surface-variant md:flex-row md:items-center md:justify-between">
           <p>Nenhuma atividade encontrada com os filtros atuais. Ajuste a busca ou limpe os filtros para ver o quadro completo.</p>
           <Button asChild variant="outline" size="sm">
-            <Link href="/activities">Limpar filtros</Link>
+            <Link href={clearFiltersHref}>Limpar filtros</Link>
           </Button>
         </div>
       ) : null}
@@ -542,7 +547,7 @@ export function ActivitiesBoard({
                         className={`rounded-md border bg-surface-container-lowest p-4 shadow-none ${hasAlert ? "border-warning/60" : "border-outline-variant"} ${draggingId === activity.id ? "opacity-60" : ""} ${canManage ? "cursor-grab active:cursor-grabbing" : ""}`}
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <Link href={`/activities/${activity.id}`} className="min-w-0 flex-1 group">
+                          <Link href={withTeamContext(`/activities/${activity.id}`, teamId)} className="min-w-0 flex-1 group">
                             <div className="min-w-0 flex-1">
                               <p className="font-mono text-[11px] text-on-surface-variant tabular-nums">{formatActivityCode(activity.activityNumber)}</p>
                               <p className="mt-0.5 text-[14px] font-semibold leading-5 text-on-surface group-hover:text-primary transition-colors">{activity.title}</p>
@@ -564,7 +569,7 @@ export function ActivitiesBoard({
                                 <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
                                 Atribuir
                               </button>
-                              <Link href={`/activities/${activity.id}/edit`} className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label={`Editar ${activity.title}`}>
+                              <Link href={withTeamContext(`/activities/${activity.id}/edit`, teamId)} className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label={`Editar ${activity.title}`}>
                                 <Pencil className="h-3.5 w-3.5" />
                               </Link>
                             </div>
@@ -611,7 +616,7 @@ export function ActivitiesBoard({
                           </div>
                         ) : null}
 
-                        <Link href={`/activities/${activity.id}`} className="mt-3 flex items-center justify-between gap-2 border-t border-outline-variant pt-3 text-[12px] text-on-surface-variant hover:text-on-surface">
+                        <Link href={withTeamContext(`/activities/${activity.id}`, teamId)} className="mt-3 flex items-center justify-between gap-2 border-t border-outline-variant pt-3 text-[12px] text-on-surface-variant hover:text-on-surface">
                           <span className="flex items-center gap-2 min-w-0">
                             <CalendarDays className="h-3.5 w-3.5 shrink-0" />
                             <span className="font-mono text-[11px] truncate">{formatDateBr(new Date(activity.startDate))} - {formatDateBr(new Date(activity.endDate))}</span>

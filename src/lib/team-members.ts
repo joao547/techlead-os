@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { normalizeRequiredText, TEAM_MEMBER_STATUSES } from "@/lib/validators";
 
+const optionalTeamIdSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+  z.string().uuid("Time inválido.").nullable().optional(),
+);
+
 export const teamMemberInputSchema = z.object({
   name: z.string().trim().min(1, "Nome é obrigatório.").max(120, "Nome muito longo."),
   roleTitle: z
@@ -10,6 +15,7 @@ export const teamMemberInputSchema = z.object({
     .max(120, "Função muito longa."),
   status: z.enum(TEAM_MEMBER_STATUSES).default("ACTIVE"),
   hourBalance: z.number().finite().min(-9999.99).max(9999.99),
+  teamId: optionalTeamIdSchema,
 });
 
 export type TeamMemberInput = z.infer<typeof teamMemberInputSchema>;
@@ -31,6 +37,7 @@ export function parseTeamMemberInput(input: unknown): TeamMemberInput {
     name: normalizeRequiredText(raw.name),
     roleTitle: normalizeRequiredText(raw.roleTitle),
     hourBalance: parseHourBalance(raw.hourBalance),
+    teamId: typeof raw.teamId === "string" ? raw.teamId.trim() : raw.teamId,
   };
 
   return teamMemberInputSchema.parse(normalized);

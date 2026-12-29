@@ -10,6 +10,7 @@ import { parseActivityInput, toDateOnlyUtc, ACTIVITY_STATUSES, type ActivityStat
 import { evaluateActivityAssignmentConflicts } from "@/lib/availability-service";
 import type { AvailabilityWarning } from "@/lib/availability-conflicts";
 import { shouldReturnAvailabilityWarnings } from "@/lib/activity-warning-flow";
+import { parseTeamContext, withTeamContext } from "@/lib/team-context";
 
 export type ActivityActionState = {
   ok: boolean;
@@ -129,8 +130,9 @@ export async function createActivityAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidatePath("/activities");
-  redirect("/activities");
+  redirect(withTeamContext("/activities", teamContext));
 }
 
 export async function updateActivityAction(
@@ -167,8 +169,9 @@ export async function updateActivityAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidatePath("/activities");
-  redirect("/activities");
+  redirect(withTeamContext("/activities", teamContext));
 }
 
 export async function updateActivityStatusAction(input: {

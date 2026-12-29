@@ -8,6 +8,7 @@ import { getServerAuthSession } from "@/lib/auth";
 import { AuthError, requireRole } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { parseCreateUserInput, parseUpdateUserInput } from "@/lib/users";
+import { parseTeamContext, withTeamContext } from "@/lib/team-context";
 
 export type UserActionState = {
   ok: boolean;
@@ -86,8 +87,9 @@ export async function createUserAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidatePath("/admin/users");
-  redirect("/admin/users");
+  redirect(withTeamContext("/admin/users", teamContext));
 }
 
 export async function updateUserAction(
@@ -131,6 +133,7 @@ export async function updateUserAction(
     return toActionError(error);
   }
 
+  const teamContext = parseTeamContext(formData.get("teamId"));
   revalidatePath("/admin/users");
-  redirect("/admin/users");
+  redirect(withTeamContext("/admin/users", teamContext));
 }

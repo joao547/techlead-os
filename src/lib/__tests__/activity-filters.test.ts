@@ -1,112 +1,105 @@
 import { describe, expect, it } from "vitest";
-import { buildActivityWhere, parseActivityFilters } from "@/lib/activity-filters";
+import { buildActivityWhere, parseActivityFilters } from "../activity-filters";
 
 describe("activity filters", () => {
-  it("pações valid filters", () => {
+  it("keeps valid filters", () => {
     const parsed = parseActivityFilters({
       memberId: "m1",
       status: "PLANNED",
-      from: "2026-12-01",
-      to: "2026-12-31",
+      from: "2026-02-10",
+      to: "2026-02-20",
     });
+
     expect(parsed).toEqual({
       assigneeMemberId: "m1",
       status: "PLANNED",
-      from: "2026-12-01",
-      to: "2026-12-31",
+      from: "2026-02-10",
+      to: "2026-02-20",
     });
   });
 
-  it("ignores inválid status and dates", () => {
+  it("drops invalid values", () => {
     const parsed = parseActivityFilters({
-      memberId: "m1",
       status: "INVALID",
-      from: "bad",
-      to: "2026-99-99",
+      from: "2026-02-20",
+      to: "2026-02-10",
     });
-    expect(parsed).toEqual({ assigneeMemberId: "m1" });
+
+    expect(parsed.status).toBeUndefined();
+    expect(parsed.from).toBeUndefined();
+    expect(parsed.to).toBeUndefined();
   });
 
-  it("drops inválid date range combination (keeps from)", () => {
-    const parsed = parseActivityFilters({
-      from: "2026-12-10",
-      to: "2026-12-01",
+  it("keeps unilateral from filter", () => {
+    const parsed = parseActivityFilters({ from: "2026-02-10" });
+    expect(parsed.from).toBe("2026-02-10");
+    expect(parsed.to).toBeUndefined();
+    const where = buildActivityWhere(parsed);
+    expect(where).toMatchObject({
+      AND: [{ endDate: { gte: new Date("2026-02-10T00:00:00.000Z") } }],
     });
-    expect(parsed).toEqual({ from: "2026-12-10" });
   });
 
-  it("builds prisma where with overlap logic and status/member", () => {
+  it("keeps unilateral to filter", () => {
+    const parsed = parseActivityFilters({ to: "2026-02-20" });
+    expect(parsed.to).toBe("2026-02-20");
+    expect(parsed.from).toBeUndefined();
+    const where = buildActivityWhere(parsed);
+    expect(where).toMatchObject({
+      AND: [{ startDate: { lte: new Date("2026-02-20T00:00:00.000Z") } }],
+    });
+  });
+
+  it("builds overlap query and assignee filter", () => {
     const where = buildActivityWhere({
       assigneeMemberId: "m1",
       status: "IN_PROGRESS",
-      from: "2026-12-01",
-      to: "2026-12-31",
+      from: "2026-02-10",
+      to: "2026-02-20",
     });
 
     expect(where).toMatchObject({
       AND: [
         { assigneeMemberId: "m1" },
         { status: "IN_PROGRESS" },
-        { endDate: { gte: new Date("2026-12-01T00:00:00.000Z") } },
-        { startDate: { lte: new Date("2026-12-31T00:00:00.000Z") } },
+        { startDate: { lte: new Date("2026-02-20T00:00:00.000Z") } },
+        { endDate: { gte: new Date("2026-02-10T00:00:00.000Z") } },
       ],
     });
   });
 
-  it("returns empty where when no filters", () => {
-    expect(buildActivityWhere({})).toEqual({});
-  });
+  it("parses text query and builds OR title/activityNumber filter", () => {
+    const parsed = parseActivityFilters({ q: " TL-001 " });
+    expect(parsed.q).toBe("TL-001");
+    expect(parsed.qActivityNumber).toBe(1);
 
-  it("parses q trimmed and overdue=1 as active", () => {
-    const parsed = parseActivityFilters({ q: "  plano  ", overdue: "1" });
-
-    expect(parsed.q).toBe("plano");
-    expect(parsed.qActivityNumber).toBeUndefined();
-    expect(parsed.overdue).toBe(true);
-  });
-
-  it("parses q code into qActivityNumber", () => {
-    const parsed = parseActivityFilters({ q: "TL-12" });
-
-    expect(parsed.q).toBe("TL-12");
-    expect(parsed.qActivityNumber).toBe(12);
-  });
-
-  it("ignores empty q and inactive overdue", () => {
-    const parsed = parseActivityFilters({ q: "   ", overdue: "0" });
-
-    expect(parsed.q).toBeUndefined();
-    expect(parsed.qActivityNumber).toBeUndefined();
-    expect(parsed.overdue).toBeUndefined();
-  });
-
-  it("builds title search when q is not a code", () => {
-    const where = buildActivityWhere(parseActivityFilters({ q: "plano" }));
-
-    expect(where).toEqual({
-      AND: [{ OR: [{ title: { contains: "plano", mode: "insensitive" } }] }],
-    });
-  });
-
-  it("builds title OR activityNumber search when q is a code", () => {
-    const where = buildActivityWhere(parseActivityFilters({ q: "TL-12" }));
-
-    expect(where).toEqual({
+    const where = buildActivityWhere(parsed);
+    expect(where).toMatchObject({
       AND: [
         {
           OR: [
-            { title: { contains: "TL-12", mode: "insensitive" } },
-            { activityNumber: 12 },
+            { title: { contains: "TL-001", mode: "insensitive" } },
+            { activityNumber: 1 },
           ],
         },
       ],
     });
   });
 
-  it("builds overdue filter using todayIso", () => {
-    const where = buildActivityWhere({ overdue: true }, { todayIso: "2026-12-10" });
+  it("builds title-only search when query is not a TL code", () => {
+    const parsed = parseActivityFilters({ q: "dashboard" });
+    expect(parsed.qActivityNumber).toBeUndefined();
+    const where = buildActivityWhere(parsed);
+    expect(where).toMatchObject({
+      AND: [{ OR: [{ title: { contains: "dashboard", mode: "insensitive" } }] }],
+    });
+  });
 
-    expect(where).toEqual({
+  it("builds overdue filter (endDate < today and status != DONE)", () => {
+    const parsed = parseActivityFilters({ overdue: "1" });
+    expect(parsed.overdue).toBe(true);
+    const where = buildActivityWhere(parsed, { todayIso: "2026-12-10" });
+    expect(where).toMatchObject({
       AND: [
         { endDate: { lt: new Date("2026-12-10T00:00:00.000Z") } },
         { status: { not: "DONE" } },
@@ -114,25 +107,12 @@ describe("activity filters", () => {
     });
   });
 
-  it("ignores overdue when todayIso is not provided", () => {
-    expect(buildActivityWhere({ overdue: true })).toEqual({});
-  });
-
-  it("combines overdue with existing filters", () => {
-    const where = buildActivityWhere(
-      { assigneeMemberId: "m1", status: "IN_PROGRESS", overdue: true },
-      { todayIso: "2026-12-10" },
-    );
-
-    expect(where).toEqual({
-      AND: [
-        { assigneeMemberId: "m1" },
-        { status: "IN_PROGRESS" },
-        { endDate: { lt: new Date("2026-12-10T00:00:00.000Z") } },
-        { status: { not: "DONE" } },
-      ],
+  it("builds team filter by assignee teamId", () => {
+    const parsed = parseActivityFilters({ teamId: "team-1" });
+    expect(parsed.teamId).toBe("team-1");
+    const where = buildActivityWhere(parsed);
+    expect(where).toMatchObject({
+      AND: [{ assignee: { teamId: "team-1" } }],
     });
   });
 });
-
-

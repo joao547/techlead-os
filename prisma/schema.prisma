@@ -17,6 +17,11 @@ enum TeamMemberStatus {
   INACTIVE
 }
 
+enum TeamStatus {
+  ACTIVE
+  INACTIVE
+}
+
 enum UnavailabilityType {
   DAY_OFF
   VACATION
@@ -46,8 +51,23 @@ model User {
   resolvedImpediments     ActivityImpediment[]   @relation("ImpedimentResolvedBy")
   createdDailyEntries     DailyEntry[]           @relation("DailyEntryCreatedBy")
   updatedDailyEntries     DailyEntry[]           @relation("DailyEntryUpdatedBy")
+  createdTeams            Team[]                 @relation("TeamCreatedBy")
 
   @@map("users")
+}
+
+model Team {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  status          TeamStatus   @default(ACTIVE)
+  createdByUserId String?      @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdByUser   User?        @relation("TeamCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  members         TeamMember[]
+
+  @@index([status], map: "idx_teams_status")
+  @@map("teams")
 }
 
 model TeamMember {
@@ -57,13 +77,16 @@ model TeamMember {
   status           TeamMemberStatus       @default(ACTIVE)
   hourBalance      Decimal                @default(0) @map("hour_balance") @db.Decimal(7, 2)
   userId           String?                @unique @map("user_id") @db.Uuid
+  teamId           String?                @map("team_id") @db.Uuid
   createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   user             User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  team             Team?                  @relation(fields: [teamId], references: [id], onDelete: SetNull)
   unavailabilities MemberUnavailability[]
   activities       Activity[]             @relation("ActivityAssignee")
   dailyEntries     DailyEntry[]
 
+  @@index([teamId], map: "idx_team_members_team_id")
   @@map("team_members")
 }
 

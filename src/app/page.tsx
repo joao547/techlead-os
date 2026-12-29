@@ -7,6 +7,9 @@ import { prisma } from "@/lib/prisma";
 import { getAvailabilityRiskDays } from "@/lib/availability-service";
 import { evaluateAvailabilityConflicts } from "@/lib/availability-conflicts";
 import { formatActivityCode, formatDateBr } from "@/lib/activities";
+import { resolveTeamContext } from "@/lib/team-data";
+import { withTeamContext } from "@/lib/team-context";
+import { Button } from "@/components/ui/button";
 
 function toUtcDay(date: Date): number {
   return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86_400_000);
@@ -34,357 +37,394 @@ function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number) {
   return aStart <= bEnd && aEnd >= bStart;
 }
 
-function relativeDueLabel(daysUntil: number): string {
-  if (daysUntil < 0) return `Atrasada há ${Math.abs(daysUntil)} dia(s)`;
-  if (daysUntil === 0) return "Vence hoje";
-  if (daysUntil === 1) return "Vence amanhã";
-  return `Em ${daysUntil} dia(s)`;
-}
+type Props = { searchParams?: Promise<{ teamId?: string }> };
 
-type PendingReason = "DIRECT_CONFLICT" | "NEAR_END_RISK" | "BLOCKED";
-
-interface PendingItem {
-  activity: {
-    id: string;
-    activityNumber: number;
-    title: string;
-    endDate: Date;
-    assignee: { name: string };
-  };
-  reason: PendingReason;
-  reasonLabel: string;
-  detail: string;
-}
-
-function reasonLabel(reason: PendingReason): string {
-  switch (reason) {
-    case "DIRECT_CONFLICT":
-      return "Conflito de agenda";
-    case "NEAR_END_RISK":
-      return "Risco próximo";
-    case "BLOCKED":
-      return "Bloqueada";
-  }
-}
-
-export default async function DashboardPage() {
+export default async function Home({ searchParams }: Props) {
   const session = await getServerAuthSession();
   if (!session?.user) redirect("/login");
 
-  const now = new Date();
-  const today = toUtcDay(now);
-  const in7 = addDaysUtc(today, 7);
-  const in10 = addDaysUtc(today, 10);
-  const monthStart = toUtcDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
-  const monthEnd = toUtcDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)));
+  const { teamId, teams } = await resolveTeamContext((await searchParams) ?? {});
+  const today = new Date();
+  const todayDay = toUtcDay(today);
+  const in7Days = addDaysUtc(todayDay, 7);
+  const monthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+  const monthEnd = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0));
+  const monthStartDay = toUtcDay(monthStart);
+  const monthEndDay = toUtcDay(monthEnd);
+  const todayIso = toIsoDateUtc(today);
+  const ownMember = await prisma.teamMember.findFirst({ where: { userId: session.user.id }, select: { id: true, name: true } });
+  const canManage = session.user.role === "TECH_LEAD";
+  const canSeeAllDailies = canManage;
 
-  const todayIso = toIsoDateUtc(now);
-  const ownMember = await prisma.teamMember.findFirst({ where: { userId: session.user.id }, select: { id: true } });
-  const canSeeAllDailies = session.user.role === "TECH_LEAD";
+  const memberWhere = { status: "ACTIVE" as const, ...(teamId ? { teamId } : {}) };
+  // UUID vazio válido para escopar um usuário sem vínculo a nenhum membro (retorna lista vazia sem erro de tipo).
+  const NO_MEMBER_ID = "00000000-0000-0000-0000-000000000000";
+  const ownDailyScope = canSeeAllDailies ? {} : { teamMemberId: ownMember?.id ?? NO_MEMBER_ID };
+  const hasDailyScope = canSeeAllDailies || Boolean(ownMember);
 
-  const [riskDays, activities, unavailabilities, membersCount, dailyImpediments] = await Promise.all([
-    getAvailabilityRiskDays(),
-    prisma.activity.findMany({
-      include: { assignee: true },
-      orderBy: [{ endDate: "asc" }, { startDate: "asc" }],
+  const [activeMembers, vacationMonth, allUnavailabilities, openActivities, riskDays, dailyEntriesToday, dailyImpedimentsRecent] = await Promise.all([
+    prisma.teamMember.findMany({
+      where: memberWhere,
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, roleTitle: true },
     }),
     prisma.memberUnavailability.findMany({
-      include: { teamMember: true },
-      orderBy: [{ startDate: "asc" }],
+      where: {
+        type: "VACATION",
+        teamMember: memberWhere,
+        startDate: { lte: monthEnd },
+        endDate: { gte: monthStart },
+      },
+      include: { teamMember: { select: { name: true, roleTitle: true } } },
+      orderBy: [{ startDate: "asc" }, { teamMember: { name: "asc" } }],
     }),
-    prisma.teamMember.count(),
+    prisma.memberUnavailability.findMany({
+      where: { teamMember: memberWhere },
+      select: { id: true, teamMemberId: true, type: true, startDate: true, endDate: true },
+    }),
+    prisma.activity.findMany({
+      where: { status: { not: "DONE" }, assignee: memberWhere },
+      include: { assignee: { select: { id: true, name: true } } },
+      orderBy: [{ endDate: "asc" }, { startDate: "asc" }],
+    }),
+    getAvailabilityRiskDays(),
+    prisma.dailyEntry.findMany({
+      where: { date: new Date(`${todayIso}T00:00:00.000Z`), teamMember: { status: "ACTIVE", ...(teamId ? { teamId } : {}) }, ...ownDailyScope },
+      select: { teamMemberId: true },
+    }),
     prisma.dailyEntry.findMany({
       where: {
-        date: new Date(`${todayIso}T00:00:00.000Z`),
+        teamMember: { status: "ACTIVE", ...(teamId ? { teamId } : {}) },
+        date: { gte: new Date(`${toIsoDateUtc(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 6)))}T00:00:00.000Z`), lte: new Date(`${todayIso}T00:00:00.000Z`) },
         impediments: { not: null },
-        ...(!canSeeAllDailies ? { teamMemberId: ownMember?.id ?? "__none__" } : {}),
+        ...ownDailyScope,
       },
-      include: { teamMember: { select: { name: true } } },
-      orderBy: [{ teamMember: { name: "asc" } }],
+      include: { teamMember: { select: { id: true, name: true } } },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      take: 10,
     }),
   ]);
 
-  const unavailabilitiesByMember = new Map<string, typeof unavailabilities>();
-  for (const unavailability of unavailabilities) {
-    const list = unavailabilitiesByMember.get(unavailability.teamMemberId) ?? [];
-    list.push(unavailability);
-    unavailabilitiesByMember.set(unavailability.teamMemberId, list);
+  const doneTodayIds = new Set(dailyEntriesToday.map((e) => e.teamMemberId));
+  const dailyScopeMembers = canSeeAllDailies ? activeMembers : (ownMember ? activeMembers.filter((m) => m.id === ownMember.id) : []);
+  const dailyPendingMembers = dailyScopeMembers.filter((m) => !doneTodayIds.has(m.id));
+  const dailyDoneCount = dailyScopeMembers.length - dailyPendingMembers.length;
+  const dailyImpediments = dailyImpedimentsRecent.filter((e) => (e.impediments ?? "").trim().length > 0).slice(0, 5);
+
+  const unavailabilitiesByMember = new Map<string, typeof allUnavailabilities>();
+  for (const item of allUnavailabilities) {
+    const list = unavailabilitiesByMember.get(item.teamMemberId) ?? [];
+    list.push(item);
+    unavailabilitiesByMember.set(item.teamMemberId, list);
   }
 
-  const activeActivities = activities.filter((a) => a.status !== "DONE");
+  const awayTodayMemberIds = new Set<string>();
+  for (const item of allUnavailabilities) {
+    const start = toUtcDay(item.startDate);
+    const end = toUtcDay(item.endDate);
+    if (todayDay >= start && todayDay <= end) awayTodayMemberIds.add(item.teamMemberId);
+  }
 
-  const dueSoon = activeActivities
-    .filter((a) => {
-      const end = toUtcDay(a.endDate);
-      return end >= today && end <= in7;
+  const availableToday = activeMembers.filter((m) => !awayTodayMemberIds.has(m.id));
+
+  const onVacationNow = vacationMonth
+    .filter((v) => {
+      const start = toUtcDay(v.startDate);
+      const end = toUtcDay(v.endDate);
+      return todayDay >= start && todayDay <= end;
     })
-    .sort((a, b) => toUtcDay(a.endDate) - toUtcDay(b.endDate));
+    .map((v) => ({ name: v.teamMember.name, role: v.teamMember.roleTitle, endDate: v.endDate }));
 
-  const pending: PendingItem[] = [];
-  for (const activity of activeActivities) {
-    const memberUnavs = unavailabilitiesByMember.get(activity.assigneeMemberId) ?? [];
-    const conflictResult = evaluateAvailabilityConflicts({
-      assigneeMemberId: activity.assigneeMemberId,
-      assigneeName: activity.assignee.name,
-      activityStartDate: toIsoDateUtc(activity.startDate),
-      activityEndDate: toIsoDateUtc(activity.endDate),
-      riskDays,
-      unavailabilities: memberUnavs.map((u) => ({
-        id: u.id,
-        type: u.type,
-        startDate: toIsoDateUtc(u.startDate),
-        endDate: toIsoDateUtc(u.endDate),
-      })),
+  const monthVacationPeople = new Map<string, { name: string; role: string; start: Date; end: Date }>();
+  for (const v of vacationMonth) {
+    const startDay = toUtcDay(v.startDate);
+    const endDay = toUtcDay(v.endDate);
+    if (!overlaps(startDay, endDay, monthStartDay, monthEndDay)) continue;
+    if (!monthVacationPeople.has(v.teamMemberId)) {
+      monthVacationPeople.set(v.teamMemberId, { name: v.teamMember.name, role: v.teamMember.roleTitle, start: v.startDate, end: v.endDate });
+    }
+  }
+
+  const dueSoonActivities = openActivities.filter((a) => {
+    const end = toUtcDay(a.endDate);
+    return end >= todayDay && end <= in7Days;
+  });
+
+  const conflictItems = openActivities
+    .map((activity) => {
+      const result = evaluateAvailabilityConflicts({
+        assigneeMemberId: activity.assigneeMemberId,
+        assigneeName: activity.assignee.name,
+        activityStartDate: activity.startDate.toISOString().slice(0, 10),
+        activityEndDate: activity.endDate.toISOString().slice(0, 10),
+        riskDays,
+        unavailabilities: (unavailabilitiesByMember.get(activity.assigneeMemberId) ?? []).map((u) => ({
+          id: u.id,
+          type: u.type,
+          startDate: u.startDate.toISOString().slice(0, 10),
+          endDate: u.endDate.toISOString().slice(0, 10),
+        })),
+      });
+
+      const direct = result.warnings.find((w) => w.type === "DIRECT_CONFLICT");
+      const near = result.warnings.find((w) => w.type === "NEAR_END_RISK");
+      const top = direct ?? near;
+      if (!top) return null;
+      return { activity, warning: top, kind: direct ? ("DIRECT_CONFLICT" as const) : ("NEAR_END_RISK" as const) };
+    })
+    .filter((v): v is NonNullable<typeof v> => Boolean(v))
+    .sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === "DIRECT_CONFLICT" ? -1 : 1;
+      return toUtcDay(a.activity.endDate) - toUtcDay(b.activity.endDate);
     });
 
-    const direct = conflictResult.warnings.find((w) => w.type === "DIRECT_CONFLICT");
-    if (direct) {
-      pending.push({
-        activity,
-        reason: "DIRECT_CONFLICT",
-        reasonLabel: reasonLabel("DIRECT_CONFLICT"),
-        detail: `${activity.assignee.name} — ${direct.message}`,
-      });
-      continue;
-    }
+  const directCount = conflictItems.filter((i) => i.kind === "DIRECT_CONFLICT").length;
+  const riskCount = conflictItems.filter((i) => i.kind === "NEAR_END_RISK").length;
 
-    const near = conflictResult.warnings.find((w) => w.type === "NEAR_END_RISK");
-    if (near) {
-      pending.push({
-        activity,
-        reason: "NEAR_END_RISK",
-        reasonLabel: reasonLabel("NEAR_END_RISK"),
-        detail: `${activity.assignee.name} — ${near.message}`,
-      });
-      continue;
-    }
-
-    if (activity.status === "BLOCKED") {
-      pending.push({
-        activity,
-        reason: "BLOCKED",
-        reasonLabel: reasonLabel("BLOCKED"),
-        detail: `${activity.assignee.name} — Atividade marcada como bloqueada.`,
-      });
-    }
-  }
-
-  const agendaConflictCount = pending.filter((p) => p.reason === "DIRECT_CONFLICT" || p.reason === "NEAR_END_RISK").length;
-
-  const upcomingVacations = unavailabilities
-    .filter((u) => {
-      const start = toUtcDay(u.startDate);
-      return start >= today && start <= in10;
-    })
-    .sort((a, b) => toUtcDay(a.startDate) - toUtcDay(b.startDate));
-
-  const monthVacations = unavailabilities.filter((u) => overlaps(toUtcDay(u.startDate), toUtcDay(u.endDate), monthStart, monthEnd));
-
-  const uniqueMonthMembers = new Set(monthVacations.map((u) => u.teamMemberId)).size;
-  const monthName = monthLabel(now);
-  const monthNameCap = monthName.charAt(0).toUpperCase() + monthName.slice(1);
-  const dailyImpedimentsWithText = dailyImpediments.filter((d) => d.impediments && d.impediments.trim().length > 0);
+  const contextLabel = teamId ? (teams.find((t) => t.id === teamId)?.name ?? "Time selecionado") : "Todos os times";
 
   return (
     <AppShell
       title="Visão geral"
-      description="Acompanhe o que precisa de atenção agora: prazos, pendências e férias do time."
+      description="Acompanhe o time, disponibilidade e atividades críticas do dia."
       role={session.user.role}
       userName={session.user.name}
       userEmail={session.user.email}
+      teams={teams}
+      selectedTeamId={teamId}
+      actions={undefined}
     >
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Link href="/activities" className="group rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:border-primary/50 hover:bg-surface-container-low/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
-          <span className="text-[11px] font-semibold tracking-[0.4px] text-on-surface-variant">Perto do prazo</span>
-          <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{dueSoon.length}</span>
-          <span className="text-[13px] leading-5 text-on-surface-variant">Atividades com prazo nos próximos 7 dias</span>
-          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ver atividades →</span>
-        </Link>
-
-        <Link href="/activities?conflicts=1" className="group rounded-md border border-warning bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:bg-warning-container/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
-          <span className="text-[11px] font-semibold tracking-[0.4px] text-on-warning-container">Com pendências</span>
-          <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{pending.length}</span>
-          <span className="text-[13px] leading-5 text-on-warning-container">
-            {agendaConflictCount} com conflito/risco de agenda
-          </span>
-          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ver alertas →</span>
-        </Link>
-
-        <Link href="/unavailabilities" className="group rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:border-primary/50 hover:bg-surface-container-low/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
-          <span className="text-[11px] font-semibold tracking-[0.4px] text-on-surface-variant">Férias próximas</span>
-          <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{upcomingVacations.length}</span>
-          <span className="text-[13px] leading-5 text-on-surface-variant">Saídas nos próximos 10 dias</span>
-          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ver indisponibilidades →</span>
-        </Link>
-
-        <Link href="/team-members?view=calendar" className="group rounded-md border border-outline-variant bg-surface-container-lowest p-5 flex flex-col gap-1 transition-colors hover:border-primary/50 hover:bg-surface-container-low/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
-          <span className="text-[11px] font-semibold tracking-[0.4px] text-on-surface-variant">Férias no mês</span>
-          <span className="font-display text-[36px] leading-[44px] font-semibold tracking-[-0.5px] text-on-surface tabular-nums">{monthVacations.length}</span>
-          <span className="text-[13px] leading-5 text-on-surface-variant">De {uniqueMonthMembers} membro(s) em {monthNameCap}</span>
-          <span className="mt-2 text-[12px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Abrir calendário →</span>
-        </Link>
-      </section>
-
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-2 items-start">
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-4">
-          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
-            <div className="flex items-center gap-2">
-              <Clock3 className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.1px] text-on-surface">Perto do prazo</h2>
-            </div>
-            <Link href="/activities" className="text-[12px] font-semibold text-primary hover:underline">Ver quadro</Link>
-          </header>
-          <div className="flex flex-col gap-3">
-            {dueSoon.length === 0 ? (
-              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
-                <p className="text-sm text-on-surface-variant">Nenhuma atividade com prazo nos próximos 7 dias.</p>
-                <Link href="/activities" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Abrir quadro de atividades</Link>
-              </div>
-            ) : dueSoon.slice(0, 5).map((activity) => {
-              const daysUntil = toUtcDay(activity.endDate) - today;
-              return (
-                <Link key={activity.id} href={`/activities/${activity.id}`} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4 hover:border-primary transition-colors">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{formatActivityCode(activity.activityNumber)}</span>
-                      <span className="text-[14px] font-semibold text-on-surface truncate">{activity.title}</span>
-                    </div>
-                    <p className="mt-1 text-[13px] text-on-surface-variant truncate">{activity.assignee.name}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <span className="block rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface tabular-nums">Prazo {formatShortDate(activity.endDate)}</span>
-                    <span className={`mt-1 block text-[11px] font-semibold ${daysUntil <= 1 ? "text-warning" : "text-on-surface-variant"}`}>{relativeDueLabel(daysUntil)}</span>
-                  </div>
-                </Link>
-              );
-            })}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.6px] text-on-surface-variant">CONTEXTO</p>
+            <p className="mt-1 text-sm text-on-surface-variant">Exibindo: <span className="font-semibold text-on-surface">{contextLabel}</span></p>
           </div>
-        </article>
+        </div>
 
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-4">
-          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
-            <div className="flex items-center gap-2">
-              <CircleAlert className="h-5 w-5 text-warning" aria-hidden="true" />
-              <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.1px] text-on-surface">Com pendências</h2>
-            </div>
-            <span className="rounded-full bg-warning-container px-2 py-0.5 text-[11px] font-semibold text-on-warning-container">{pending.length} itens</span>
-          </header>
-          <p className="text-[12px] text-on-surface-variant">Critério: conflito direto de agenda, risco próximo de indisponibilidade ou atividade bloqueada.</p>
-          <div className="flex flex-col gap-3">
-            {pending.length === 0 ? (
-              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
-                <p className="text-sm text-on-surface-variant">Nenhuma pendência identificada.</p>
-                <p className="mt-1 text-[12px] text-on-surface-variant">Conflitos e riscos de agenda aparecerão aqui quando existirem.</p>
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-md border border-outline-variant bg-surface-container-lowest p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[13px] font-medium text-on-surface-variant">Pessoas disponíveis hoje</p>
+                <p className="mt-3 font-mono text-[32px] font-semibold leading-9 tracking-[-0.5px] text-on-surface">{availableToday.length}<span className="ml-1 text-base font-medium text-on-surface-variant">/{activeMembers.length}</span></p>
+                <p className="mt-2 text-[13px] text-on-surface-variant">Sem folga/férias hoje no contexto selecionado.</p>
               </div>
-            ) : pending.slice(0, 5).map((item) => (
-              <Link key={`${item.activity.id}-${item.reason}`} href={`/activities/${item.activity.id}`} className={`rounded-md border p-4 transition-colors ${item.reason === "DIRECT_CONFLICT" ? "border-error/40 bg-error-container/20 hover:bg-error-container/30" : "border-warning/50 bg-warning-container/30 hover:bg-warning-container/40"}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">{formatActivityCode(item.activity.activityNumber)}</span>
-                      <p className="truncate text-[14px] font-semibold text-on-surface">{item.activity.title}</p>
-                    </div>
-                    <p className="mt-1 text-[13px] text-on-surface-variant">{item.detail}</p>
-                    <p className="mt-1 text-[12px] text-on-surface-variant">Prazo: {formatDateBr(item.activity.endDate)}</p>
-                  </div>
-                  <span className={`shrink-0 rounded px-2 py-1 text-[11px] font-semibold ${item.reason === "DIRECT_CONFLICT" ? "bg-error-container text-on-error-container" : "bg-warning-container text-on-warning-container"}`}>{item.reasonLabel}</span>
+              <div className="rounded-md border border-outline-variant bg-surface-container-low p-2 text-primary"><span className="block h-5 w-5 rounded-full border-2 border-current" aria-hidden="true" /></div>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-outline-variant bg-surface-container-lowest p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[13px] font-medium text-on-surface-variant">Pessoas de férias no mês</p>
+                <p className="mt-3 font-mono text-[32px] font-semibold leading-9 tracking-[-0.5px] text-on-surface">{monthVacationPeople.size}</p>
+                <p className="mt-2 text-[13px] text-on-surface-variant capitalize">{monthLabel(today)} (sobreposição no mês)</p>
+              </div>
+              <div className="rounded-md border border-outline-variant bg-surface-container-low p-2 text-primary"><CalendarDays className="h-5 w-5" aria-hidden="true" /></div>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-outline-variant bg-surface-container-lowest p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[13px] font-medium text-on-surface-variant">Atividades próximas do prazo</p>
+                <p className="mt-3 font-mono text-[32px] font-semibold leading-9 tracking-[-0.5px] text-on-surface">{dueSoonActivities.length}</p>
+                <p className="mt-2 text-[13px] text-on-surface-variant">Vencem nos próximos 7 dias.</p>
+              </div>
+              <div className="rounded-md border border-outline-variant bg-surface-container-low p-2 text-warning"><Clock3 className="h-5 w-5" aria-hidden="true" /></div>
+            </div>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <section className="lg:col-span-2 rounded-md border border-outline-variant bg-surface-container-lowest">
+            <div className="flex items-center justify-between border-b border-outline-variant px-5 py-4">
+              <div>
+                <h2 className="font-display text-[20px] font-semibold leading-7 tracking-[-0.1px] text-on-surface">Disponibilidade do time</h2>
+                <p className="mt-1 text-[13px] text-on-surface-variant">Quem está de férias agora e visão rápida do mês.</p>
+              </div>
+              <Link href={withTeamContext("/team-members?view=calendar", teamId)} className="text-[13px] font-semibold text-primary hover:underline">Ver calendário</Link>
+            </div>
+
+            <div className="grid gap-0 md:grid-cols-2">
+              <div className="p-5 md:border-r md:border-outline-variant">
+                <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">De férias agora</p>
+                {onVacationNow.length === 0 ? (
+                  <p className="mt-3 text-sm text-on-surface-variant">Ninguém de férias hoje.</p>
+                ) : (
+                  <ul className="mt-4 space-y-4">
+                    {onVacationNow.slice(0, 4).map((person) => (
+                      <li key={`${person.name}-${person.endDate.toISOString()}`} className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-semibold text-on-surface-variant">
+                          {person.name.split(" ").slice(0, 2).map((p) => p[0]).join("").toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-[14px] font-medium text-on-surface">{person.name}</p>
+                          <p className="text-[12px] text-on-surface-variant">{person.role} • até {formatDateBr(person.endDate)}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="p-5">
+                <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Pessoas com férias no mês</p>
+                {monthVacationPeople.size === 0 ? (
+                  <p className="mt-3 text-sm text-on-surface-variant">Nenhuma férias registrada neste mês.</p>
+                ) : (
+                  <ul className="mt-4 space-y-3">
+                    {Array.from(monthVacationPeople.values()).slice(0, 5).map((p) => (
+                      <li key={`${p.name}-${p.start.toISOString()}`} className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-medium text-on-surface">{p.name}</p>
+                          <p className="truncate text-[12px] text-on-surface-variant">{p.role}</p>
+                        </div>
+                        <span className="shrink-0 font-mono text-[11px] text-on-surface-variant">
+                          {formatShortDate(p.start)} - {formatShortDate(p.end)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-md border border-outline-variant bg-surface-container-lowest">
+            <div className="border-b border-outline-variant px-5 py-4">
+              <h2 className="font-display text-[20px] font-semibold leading-7 tracking-[-0.1px] text-on-surface">Resumo do time</h2>
+              <p className="mt-1 text-[13px] text-on-surface-variant">Panorama rápido para o Tech Lead.</p>
+            </div>
+            <div className="space-y-4 p-5">
+              <div className="flex items-center justify-between gap-4 border-b border-outline-variant pb-3">
+                <span className="text-[13px] text-on-surface-variant">Membros ativos</span>
+                <span className="font-mono text-sm font-semibold text-on-surface">{activeMembers.length}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-b border-outline-variant pb-3">
+                <span className="text-[13px] text-on-surface-variant">Disponíveis hoje</span>
+                <span className="font-mono text-sm font-semibold text-on-surface">{availableToday.length}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-b border-outline-variant pb-3">
+                <span className="text-[13px] text-on-surface-variant">Atividades em aberto</span>
+                <span className="font-mono text-sm font-semibold text-on-surface">{openActivities.length}</span>
+              </div>
+              <div className="rounded-md border border-warning/40 bg-warning-container px-3 py-3">
+                <div className="flex items-start gap-2">
+                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-on-warning-container" aria-hidden="true" />
+                  <p className="text-[12px] leading-5 text-on-warning-container">
+                    <span className="font-semibold">{directCount} conflito(s)</span> direto(s) e{" "}
+                    <span className="font-semibold">{riskCount} risco(s)</span> próximo(s) em atividades abertas.
+                  </p>
                 </div>
-              </Link>
-            ))}
-            {pending.length > 5 ? (
-              <Link href="/activities?conflicts=1" className="text-[12px] font-semibold text-primary hover:underline">Ver todos os alertas ({pending.length})</Link>
-            ) : null}
-          </div>
-        </article>
-
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-4">
-          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.1px] text-on-surface">Férias próximas</h2>
-            </div>
-            <Link href="/unavailabilities" className="text-[12px] font-semibold text-primary hover:underline">Ver calendário</Link>
-          </header>
-          <div className="flex flex-col gap-3">
-            {upcomingVacations.length === 0 ? (
-              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
-                <p className="text-sm text-on-surface-variant">Nenhuma saída nos próximos 10 dias.</p>
-                <Link href="/unavailabilities/new" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Registrar indisponibilidade</Link>
               </div>
-            ) : upcomingVacations.slice(0, 5).map((u) => {
-              const start = toUtcDay(u.startDate);
-              const daysUntil = start - today;
-              return (
-                <div key={u.id} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4">
-                  <div>
-                    <p className="text-[14px] font-semibold text-on-surface">{u.teamMember.name}</p>
-                    <p className="mt-1 text-[13px] text-on-surface-variant">
-                      {u.type === "VACATION" ? "Férias" : "Folga"} — {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}
+            </div>
+          </section>
+        </div>
+
+        <section className="rounded-md border border-outline-variant bg-surface-container-lowest">
+          <div className="flex items-center justify-between border-b border-outline-variant px-5 py-4">
+            <div>
+              <h2 className="font-display text-[20px] font-semibold leading-7 tracking-[-0.1px] text-on-surface">Daily / Standup</h2>
+              <p className="mt-1 text-[13px] text-on-surface-variant">Registro diário do time (o que fez, o que fará e impedimentos).</p>
+            </div>
+            <Link href={withTeamContext("/daily", teamId)} className="text-[13px] font-semibold text-primary hover:underline">Abrir daily</Link>
+          </div>
+          <div className="grid gap-0 md:grid-cols-3">
+            <div className="p-5 md:border-r md:border-outline-variant">
+              <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Hoje</p>
+              {hasDailyScope ? (
+                <>
+              <p className="mt-2 font-mono text-[28px] font-semibold tracking-[-0.4px] text-on-surface">{dailyDoneCount}<span className="ml-1 text-base font-medium text-on-surface-variant">/{dailyScopeMembers.length}</span></p>
+              <p className="mt-1 text-[13px] text-on-surface-variant">registros enviados</p>
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-on-surface-variant">Sem vínculo com membro do time.</p>
+              )}
+                      {canManage ? (
+                <div className="mt-3">
+                  <Button asChild variant="outline" size="sm"><Link href={withTeamContext(`/daily/new?date=${todayIso}`, teamId)}>Registrar daily</Link></Button>
+                </div>
+              ) : null}
+            </div>
+            <div className="p-5 md:border-r md:border-outline-variant">
+              <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Pendentes hoje</p>
+              {!hasDailyScope ? (
+                <p className="mt-3 text-sm text-on-surface-variant">Sem vínculo com membro do time.</p>
+              ) : dailyPendingMembers.length === 0 ? (
+                <p className="mt-3 text-sm text-on-surface-variant">Todos registraram a daily.</p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {dailyPendingMembers.slice(0, 5).map((m) => (
+                    <li key={m.id} className="text-[13px] text-on-surface">
+                      <span className="font-medium">{m.name}</span>
+                      <span className="text-on-surface-variant"> • {m.roleTitle}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="p-5">
+              <p className="text-[12px] font-semibold tracking-[0.2px] text-on-surface-variant">Impedimentos recentes</p>
+              {!hasDailyScope ? (
+                <p className="mt-3 text-sm text-on-surface-variant">Sem vínculo com membro do time.</p>
+              ) : dailyImpediments.length === 0 ? (
+                <p className="mt-3 text-sm text-on-surface-variant">Sem impedimentos registrados nos últimos dias.</p>
+              ) : (
+                <ul className="mt-3 space-y-3">
+                  {dailyImpediments.map((entry) => (
+                    <li key={entry.id} className="min-w-0">
+                      <p className="truncate text-[13px] font-medium text-on-surface">{entry.teamMember.name}</p>
+                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-on-surface-variant">{entry.impediments}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-md border border-outline-variant bg-surface-container-lowest">
+          <div className="flex items-center justify-between border-b border-outline-variant px-5 py-4">
+            <div>
+              <h2 className="font-display text-[20px] font-semibold leading-7 tracking-[-0.1px] text-on-surface">Conflitos e riscos de agenda</h2>
+              <p className="mt-1 text-[13px] text-on-surface-variant">Alertas não bloqueantes para ajudar no planejamento.</p>
+            </div>
+            <Link href={withTeamContext("/activities?conflicts=1", teamId)} className="text-[13px] font-semibold text-primary hover:underline">Ver no quadro</Link>
+          </div>
+          {conflictItems.length === 0 ? (
+            <div className="p-5 text-sm text-on-surface-variant">Nenhum conflito ou risco próximo identificado nas atividades abertas.</div>
+          ) : (
+            <div className="divide-y divide-outline-variant">
+              {conflictItems.slice(0, 6).map(({ activity, warning, kind }) => (
+                <div key={activity.id} className="flex flex-col gap-2 px-5 py-4 md:flex-row md:items-center md:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${kind === "DIRECT_CONFLICT" ? "bg-warning-container text-on-warning-container" : "bg-surface-container-high text-on-surface-variant border border-outline-variant"}`}>
+                        {kind === "DIRECT_CONFLICT" ? "Conflito" : "Risco próximo"}
+                      </span>
+                      <p className="truncate text-[14px] font-medium text-on-surface">
+                        <span className="font-mono text-[12px] text-on-surface-variant mr-2">{formatActivityCode(activity.activityNumber)}</span>
+                        {activity.title}
+                      </p>
+                    </div>
+                    <p className="mt-1 text-[12px] text-on-surface-variant">
+                      {activity.assignee.name} • {formatDateBr(activity.startDate)} - {formatDateBr(activity.endDate)} • {warning.message}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface tabular-nums">
-                    {daysUntil === 0 ? "Hoje" : daysUntil === 1 ? "Amanhã" : `Em ${daysUntil} dia(s)`}
-                  </span>
+                  <Link href={withTeamContext(`/activities/${activity.id}`, teamId)} className="text-[13px] font-semibold text-primary hover:underline shrink-0">Abrir</Link>
                 </div>
-              );
-            })}
-          </div>
-        </article>
-
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-4">
-          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.1px] text-on-surface">Férias no mês</h2>
+              ))}
             </div>
-            <span className="text-[12px] font-semibold text-on-surface-variant">{monthNameCap}</span>
-          </header>
-          <div className="flex flex-col gap-3">
-            {monthVacations.length === 0 ? (
-              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
-                <p className="text-sm text-on-surface-variant">Nenhuma férias/folga registrada neste mês.</p>
-                <Link href="/team-members?view=calendar" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Abrir calendário do time</Link>
-              </div>
-            ) : monthVacations.slice(0, 6).map((u) => (
-              <div key={u.id} className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4">
-                <div>
-                  <p className="text-[14px] font-semibold text-on-surface">{u.teamMember.name}</p>
-                  <p className="mt-1 text-[13px] text-on-surface-variant">{u.type === "VACATION" ? "Férias" : "Folga"} — {formatDateBr(u.startDate)} a {formatDateBr(u.endDate)}</p>
-                </div>
-                <span className="shrink-0 rounded bg-surface-container-high px-2 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
-                  {formatShortDate(u.startDate)} - {formatShortDate(u.endDate)}
-                </span>
-              </div>
-            ))}
-            <p className="text-[12px] text-on-surface-variant">Total de membros no time: {membersCount}.</p>
-          </div>
-        </article>
-      </section>
-
-      <section className="grid grid-cols-1 gap-6 items-start">
-        <article className="rounded-md border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-4">
-          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
-            <div className="flex items-center gap-2">
-              <CircleAlert className="h-5 w-5 text-warning" aria-hidden="true" />
-              <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.1px] text-on-surface">Impedimentos do dia</h2>
-            </div>
-            <Link href="/daily" className="text-[12px] font-semibold text-primary hover:underline">Ver daily</Link>
-          </header>
-          <div className="flex flex-col gap-3">
-            {dailyImpedimentsWithText.length === 0 ? (
-              <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low/40 p-4">
-                <p className="text-sm text-on-surface-variant">Nenhum impedimento registrado na daily de hoje.</p>
-                <Link href="/daily" className="mt-2 inline-block text-[12px] font-semibold text-primary hover:underline">Abrir daily</Link>
-              </div>
-            ) : dailyImpedimentsWithText.map((entry) => (
-              <div key={entry.id} className="rounded-md border border-warning/40 bg-warning-container/20 p-4">
-                <p className="text-[14px] font-semibold text-on-surface">{entry.teamMember.name}</p>
-                <p className="mt-1 whitespace-pre-wrap text-[13px] leading-5 text-on-surface-variant">{entry.impediments}</p>
-              </div>
-            ))}
-          </div>
-        </article>
-      </section>
+          )}
+        </section>
+      </div>
     </AppShell>
   );
 }
+
+
+
+
+

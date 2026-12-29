@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import type { ActivityActionState } from "@/app/activities/actions";
+import { withTeamContext } from "@/lib/team-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ type Props = {
   action: (state: ActivityActionState, formData: FormData) => Promise<ActivityActionState>;
   submitLabel: string;
   teamMembers: TeamMemberOption[];
+  teamId?: string | null;
   defaultValues?: {
     title: string;
     description: string;
@@ -40,13 +42,15 @@ function formatDateBrFromIso(isoDate: string) {
   return `${d}/${m}/${y}`;
 }
 
-export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }: Props) {
+export function ActivityForm({ action, submitLabel, teamMembers, teamId, defaultValues }: Props) {
   const [state, formAction] = useActionState(action, initialState);
   const values = state.submittedValues ?? defaultValues;
   const hasWarnings = (state.warnings?.length ?? 0) > 0;
 
+  const cancelHref = withTeamContext("/activities", teamId);
   return (
     <form action={formAction} className="flex flex-col gap-6">
+      <input type="hidden" name="teamId" value={teamId ?? ""} />
       {hasWarnings ? (
         <Alert variant="warning" className="gap-3 border-warning/40 bg-warning-container px-5 py-4">
           <div className="flex items-start gap-3">
@@ -161,7 +165,7 @@ export function ActivityForm({ action, submitLabel, teamMembers, defaultValues }
 
       <div className="flex items-center justify-end gap-3 border-t border-outline-variant pt-5">
         <Button asChild variant="outline" type="button">
-          <Link href="/activities">Cancelar</Link>
+          <Link href={cancelHref}>Cancelar</Link>
         </Button>
         <SubmitButton label={hasWarnings ? "Salvar mesmo assim" : submitLabel} />
       </div>

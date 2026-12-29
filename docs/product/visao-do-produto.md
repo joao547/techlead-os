@@ -18,8 +18,8 @@ Permitir que um líder técnico (e usuários autorizados) cadastre membros do ti
 ## Usuários e perfis
 O sistema terá acesso por mais de uma pessoa, com perfis:
 
-- **Tech Lead**: acesso de gestão. Pode cadastrar/editar membros, folgas/férias, atividades e configurações do sistema.
-- **Desenvolvedor**: acesso de consulta e acompanhamento. Pode visualizar time, indisponibilidades e atividades; permissões de edição são limitadas (princípio de menor privilégio).
+- **Tech Lead**: acesso de gestão. Pode cadastrar/editar membros, folgas/férias, atividades, times e configurações do sistema.
+- **Desenvolvedor**: acesso **somente leitura** (princípio de menor privilégio). Não cria/edita daily, atividades, membros, times nem usuários; na daily e no dashboard vê somente os próprios dados, impedimentos e pendências (em “Pendentes hoje”, apenas o próprio status). Blocos de disponibilidade/conflitos do dashboard podem exibir nomes do time para o desenvolvedor autenticado (decisão explícita).
 
 ## Escopo do MVP (aprovado, alinhado ao design)
 1. **Time e férias (membros)**
@@ -42,6 +42,13 @@ O sistema terá acesso por mais de uma pessoa, com perfis:
    - O limite de proximidade é **configurável** (padrão inicial: 3 dias).
 5. **Configuração simples**
    - Parâmetro configurável para o limite de dias do alerta de risco próximo.
+6. **Times e seletor global (FEAT-004, aprovado em 28/12/2026)**
+   - Entidade **Time** (`ACTIVE`/`INACTIVE`), com nome único case-insensitive; cadastro/configuração apenas para Tech Lead em `/admin/teams`.
+   - Cada membro pertence a **0 ou 1 time**.
+   - **Seletor global** no topo: filtra as telas operacionais (Dashboard, Quadro de atividades, Time e férias, Indisponibilidades e Daily) pelo `teamId` selecionado; lista apenas times ativos.
+   - **“Todos os times”** (padrão) preserva a visão geral atual; `teamId` inválido ou de time inativo cai para “Todos os times”.
+   - O seletor é um **filtro de visualização**: não altera permissões. Trocar de time reseta os filtros da URL e preserva `teamId` na navegação e após salvar.
+   - **Cadastros administrativos são globais** (usuários, times e configurações), com aviso explícito na UI.
 
 ## Padrão de produto/UI (design)
 - Nome do produto: **TechLead OS**.

@@ -39,12 +39,14 @@ Representa pessoas gerenciadas no domínio (podem ou não ter login).
 | role_title | TEXT | não | função/cargo (ex.: "Desenvolvedor", "QA") |
 | status | TEXT/ENUM | não | `ACTIVE` ou `INACTIVE` |
 | user_id | UUID (FK `users.id`) | sim | opcional, vínculo com conta de acesso |
+| team_id | UUID (FK `teams.id`) | sim | 0 ou 1 time por membro; `ON DELETE SET NULL` |
 | created_at | TIMESTAMPTZ | não | default `now()` |
 | updated_at | TIMESTAMPTZ | não | default `now()` |
 
 **Índices/constraints**
 - `uq_team_members_user_id` (único quando não nulo) para evitar dois membros apontando para o mesmo usuário.
 - Check de `status`.
+- `idx_team_members_team_id` em `team_id`.
 
 **Observação MVP:** responsáveis de atividade referenciam `team_members` (domínio), não `users`.
 
@@ -104,11 +106,30 @@ Configurações simples do sistema.
 **Configuração MVP obrigatória**
 - `availability_risk_days` (inteiro, padrão `3`, mínimo `0`)
 
+### 6) `teams` (times — FEAT-004, aprovada em 28/12/2026)
+Representa os times do domínio; usada como filtro de visualização no seletor global.
+
+| Campo | Tipo | Nulo | Regras |
+|---|---|---:|---|
+| id | UUID (PK) | não | default `gen_random_uuid()` |
+| name | TEXT | não | obrigatório (trim); único case-insensitive |
+| status | ENUM `TeamStatus` | não | `ACTIVE` ou `INACTIVE`; default `ACTIVE` |
+| created_by_user_id | UUID (FK `users.id`) | sim | auditoria; `ON DELETE SET NULL` |
+| created_at | TIMESTAMPTZ | não | default `now()` |
+| updated_at | TIMESTAMPTZ | não | default `now()` |
+
+**Índices/constraints**
+- `uq_teams_name_lower` — índice único funcional `ON teams (LOWER(name))`.
+- `idx_teams_status` em `status`.
+- Validação de unicidade e mensagem de erro também na camada de aplicação (`src/app/admin/teams/actions.ts`).
+
 ## Relacionamentos (resumo)
 - `users 1..0/1 --- 0/1 team_members` (opcional)
+- `teams 1 --- 0/N team_members` (cada membro: 0 ou 1 time)
+- `teams 0/1 --- 0/N` criações por `users` (`created_by_user_id`)
 - `team_members 1 --- N member_unavailabilities`
 - `team_members 1 --- N activities` (como responsável)
-- `users 1 --- N activities/member_unavailabilities/app_settings` (auditoria opcional)
+- `users 1 --- N activities/member_unavailabilities/app_settings/teams` (auditoria opcional)
 
 ## Regras de integridade (MVP)
 - Não permitir período inválido em atividades e indisponibilidades (`start_date <= end_date`).
@@ -121,8 +142,8 @@ Configurações simples do sistema.
 - **Projetos:** criar `projects` e adicionar `project_id` nullable em `activities`.
 - **Recorrência de folgas:** nova entidade `member_unavailability_rules` (não no MVP).
 
-## Migrations (diretriz)
-- Usar migrations versionadas (ferramenta a definir na tarefa de implementação; compatível com Next.js/PostgreSQL).
+## Migrations (diretriz e aplicadas)
+- Usar migrations versionadas em `prisma/migrations/*` (compatível com Next.js/PostgreSQL); uma vez aplicada, não editar — criar nova migration.
 - Ordem sugerida:
   1. extensões/tipos (`pgcrypto`/`citext` se adotados, enums)
   2. `users`
@@ -130,4 +151,7 @@ Configurações simples do sistema.
   4. `member_unavailabilities`
   5. `activities`
   6. `app_settings` + seed da chave `availability_risk_days=3`
-- Toda migration deve ser idempotente no versionamento (uma vez aplicada, não editar; criar nova).
+- **FEAT-004 (times):**
+  - `prisma/migrations/20261210232542_add_teams/migration.sql`: enum `TeamStatus`, tabela `teams`, `team_id` nullable em `team_members` + FK (`ON DELETE SET NULL`) + `idx_teams_status` + `idx_team_members_team_id`; sem backfill destrutivo.
+  - `prisma/migrations/20261227232946_team_name_unique/migration.sql`: `CREATE UNIQUE INDEX IF NOT EXISTS uq_teams_name_lower ON teams (LOWER(name));`.
+  - Ambas aplicadas no banco local de desenvolvimento/teste; validação em banco limpo e aplicação em staging/produção dependem de autorização.

@@ -7,6 +7,8 @@
 
 ## P0 — MVP (escopo aprovado)
 
+> **Atualização (28/12/2026):** times e seletor global foram incorporados ao MVP via **FEAT-004** (mudança de escopo aprovada; ver `docs/product/tasks/FEAT-004-seletor-time-global.md`). Cada membro pode ter 0 ou 1 time; “Todos os times” preserva a visão geral e os cadastros administrativos permanecem globais.
+
 ### BL-001 — Base de documentação do produto
 - **Status:** done (nesta entrega de documentação)
 - **Descrição:** Registrar visão do produto, regras de negócio e critérios de aceite do MVP.
@@ -87,6 +89,15 @@
   - Filtros funcionam de forma combinada.
   - Exibição clara de responsável e prazo.
   - Teste de integração para filtros principais.
+
+### BL-011 — Times e seletor global (FEAT-004)
+- **Status:** done (código; aceite manual/QA visual pendente)
+- **Descrição:** Entidade `Time` (`ACTIVE`/`INACTIVE`, nome único case-insensitive), vínculo de 0 ou 1 time por membro e seletor global de contexto nas telas operacionais, preservando “Todos os times” e cadastros administrativos globais.
+- **Critérios de aceite:**
+  - Cadastro/edição de times restrito a `TECH_LEAD`; nome único case-insensitive e validação de vínculo a time ativo.
+  - Seletor filtra Dashboard, Quadro, Time e férias, Indisponibilidades e Daily; `teamId` preservado na navegação e pós-save, com reset de filtros ao trocar de time.
+  - Privacidade do `DEVELOPER` (somente leitura, próprios dados) preservada; aviso de escopo global no Admin.
+  - Migrations `20261210232542_add_teams` e `20261227232946_team_name_unique` aplicadas no banco local de desenvolvimento/teste; test/build/typecheck e reviews executados.
 
 ## P1 — Melhorias pós-MVP (próxima onda)
 

@@ -57,3 +57,33 @@ Resultado esperado: aviso de risco próximo com a quantidade de dias entre o fim
 - Sem recorrência de folgas no MVP.
 - A UI deve seguir o padrão da pasta `design/` (TechLead OS: navegação Início / Quadro de atividades / Time e férias).
 - Essas funcionalidades devem ser registradas como melhorias futuras no backlog.
+
+## RN-09 — Entidade Time e status (FEAT-004, aprovada em 28/12/2026)
+- Existe a entidade **Time**, gerenciada apenas por `TECH_LEAD` em `/admin/teams` (lista, `/admin/teams/new`, `/admin/teams/[id]/edit`).
+- Status do time: `ACTIVE` ou `INACTIVE`.
+- O seletor e a edição de vínculo listam apenas times `ACTIVE` (na edição de membro, também é exibido o time atual do membro mesmo se inativo).
+
+## RN-10 — Unicidade do nome do time
+- O nome do time é obrigatório (trim) e **único case-insensitive** (`LOWER(name)`), validado na action `src/app/admin/teams/actions.ts` e garantido pelo índice único `uq_teams_name_lower`.
+- Nome duplicado retorna erro de campo: `"Já existe um time com esse nome."`.
+
+## RN-11 — Vínculo membro ↔ time
+- Cada membro pode estar vinculado a **0 ou 1 time** (sem múltiplos times).
+- Vínculo novo ou troca para time `INACTIVE` ou inexistente é rejeitado no servidor com `"Time inválido ou inativo."`.
+- Na edição de membro, salvar outros campos mantendo o vínculo atual é permitido; a validação de time ativo só ocorre quando o vínculo muda.
+
+## RN-12 — Seletor global de time
+- O seletor no topo filtra as **telas operacionais** por `teamId` (Dashboard, Quadro de atividades, Time e férias, Indisponibilidades e Daily); em `/activities`, `teamId` filtra por `assignee.teamId`.
+- O seletor é **filtro de visualização**: não altera permissões nem o escopo de dados por perfil.
+- **“Todos os times”** (sem `teamId`, `teamId=all`, UUID inválido ou time não-`ACTIVE`) preserva a visão geral atual.
+- `teamId` de FormData/searchParams é validado por `parseTeamContext` (UUID ou `all`).
+- Ao trocar de time, **todos** os filtros/parâmetros da URL são resetados (mantém apenas `teamId`); `teamId` é preservado em links Voltar/Cancelar e redirects pós-save.
+- Parâmetros de período em `/activities`: `from` e `to` são independentes; `from > to` descarta ambos.
+
+## RN-13 — Cadastros administrativos globais
+- Em `/admin/users`, `/admin/settings`, `/admin/teams` e subpáginas, o seletor permanece visível no shell, mas os cadastros são **globais** (não filtrados por time), com aviso explícito na UI.
+
+## RN-14 — Privacidade e leitura do Desenvolvedor
+- `DEVELOPER` é **somente leitura**: não cria/edita daily, atividades, membros, times nem usuários; `TECH_LEAD` vê e gerencia tudo.
+- Na daily e no dashboard, `DEVELOPER` vê somente os próprios dados, impedimentos e pendências; “Pendentes hoje” exibe apenas o próprio status (sem nomes de terceiros).
+- Blocos de disponibilidade/conflitos do dashboard podem exibir nomes do time para `DEVELOPER` autenticado (decisão explícita).

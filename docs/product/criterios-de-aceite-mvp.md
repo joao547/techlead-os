@@ -51,3 +51,15 @@
 - [ ] Testes de UI/integração cobrem o fluxo de aviso não bloqueante.
 - [ ] Não há segredos expostos no repositório.
 - [ ] A UI segue o padrão visual da pasta `design/` (TechLead OS).
+
+## CA-10 — Times e seletor global (FEAT-004, aprovado em 28/12/2026)
+- [ ] `TECH_LEAD` consegue cadastrar e editar times em `/admin/teams`, `/admin/teams/new` e `/admin/teams/[id]/edit` (status `ACTIVE`/`INACTIVE`); `DEVELOPER` não consegue mutar times nem vínculos.
+- [ ] O nome do time é único case-insensitive (validação na action + índice `uq_teams_name_lower` em `LOWER(name)`), com erro `"Já existe um time com esse nome."`.
+- [ ] Cada membro pode ser vinculado a no máximo 1 time (ou nenhum); vínculo novo/troca para time inativo ou inexistente é rejeitado com `"Time inválido ou inativo."`, e salvar outros campos mantendo vínculo inativo atual é permitido.
+- [ ] O seletor global aparece no topo, lista apenas times `ACTIVE` + “Todos os times”, e filtra as telas operacionais (Dashboard, Quadro, Time e férias, Indisponibilidades e Daily).
+- [ ] “Todos os times” (inclusive `teamId` ausente/`all`/inválido/não-`ACTIVE`) restaura a visão geral atual.
+- [ ] `teamId` é preservado em links de navegação, Voltar/Cancelar e redirects pós-save; trocar de time reseta todos os demais filtros/parâmetros da URL.
+- [ ] Em `/admin/users`, `/admin/settings`, `/admin/teams` e subpáginas, o seletor é visível mas os cadastros são globais, com aviso explícito na UI.
+- [ ] `DEVELOPER` é somente leitura e vê somente os próprios dados/impedimentos/pendências na daily e no dashboard (“Pendentes hoje” = apenas próprio status); blocos de disponibilidade/conflitos do dashboard podem exibir nomes do time.
+- [ ] Em `/activities`, `from` e `to` funcionam de forma independente; `from > to` descarta ambos.
+- [ ] As migrations `20261210232542_add_teams` e `20261227232946_team_name_unique` foram aplicadas no banco local de desenvolvimento/teste (validação em banco limpo e aplicação em staging/produção pendentes de autorização).

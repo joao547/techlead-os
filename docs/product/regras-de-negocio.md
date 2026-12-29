@@ -79,6 +79,7 @@ Resultado esperado: aviso de risco próximo com a quantidade de dias entre o fim
 - `teamId` de FormData/searchParams é validado por `parseTeamContext` (UUID ou `all`).
 - Ao trocar de time, **todos** os filtros/parâmetros da URL são resetados (mantém apenas `teamId`); `teamId` é preservado em links Voltar/Cancelar e redirects pós-save.
 - Parâmetros de período em `/activities`: `from` e `to` são independentes; `from > to` descarta ambos.
+- A aba de **Anotações** (RN-15) **não é filtrada** pelo seletor (recurso pessoal); o seletor permanece visível no shell, sem efeito na listagem de anotações.
 
 ## RN-13 — Cadastros administrativos globais
 - Em `/admin/users`, `/admin/settings`, `/admin/teams` e subpáginas, o seletor permanece visível no shell, mas os cadastros são **globais** (não filtrados por time), com aviso explícito na UI.
@@ -87,3 +88,35 @@ Resultado esperado: aviso de risco próximo com a quantidade de dias entre o fim
 - `DEVELOPER` é **somente leitura**: não cria/edita daily, atividades, membros, times nem usuários; `TECH_LEAD` vê e gerencia tudo.
 - Na daily e no dashboard, `DEVELOPER` vê somente os próprios dados, impedimentos e pendências; “Pendentes hoje” exibe apenas o próprio status (sem nomes de terceiros).
 - Blocos de disponibilidade/conflitos do dashboard podem exibir nomes do time para `DEVELOPER` autenticado (decisão explícita).
+- **Exceção (RN-15 — Anotações):** no recurso de Anotações, `DEVELOPER` pode criar, editar e excluir **apenas as próprias** anotações e ler anotações públicas de terceiros (somente leitura para terceiros). Essa exceção é exclusiva de Anotações e não altera as demais restrições de somente leitura.
+
+## RN-15 — Anotações (FEAT-005, aprovada em 29/12/2026)
+
+### RN-15.1 — Campos e criação
+- `content` é obrigatório (trim não vazio; máximo 10.000 caracteres).
+- `title` é opcional (trim; se vazio, armazenar `null`; máximo 120 caracteres).
+- `isPublic` padrão `false` (checkbox desmarcado).
+- `authorUserId` é sempre o usuário autenticado da sessão; nunca aceito do formulário.
+- Criação/edição/exclusão exige sessão válida: páginas redirecionam para `/login`; Server Actions retornam `{ ok: false, message: "Não autenticado." }` sem executar mutação.
+
+### RN-15.2 — Título efetivo
+- Se `title` preenchido: exibir o título (trim).
+- Caso contrário: derivar do `content` — normalizar espaços em branco (incluindo quebras de linha) para espaço simples, aplicar trim e truncar em **60 caracteres**; se exceder, cortar em 59 e acrescentar `"…"` (total ≤ 60).
+- A derivação é feita por helper puro (`deriveNoteTitle`) na exibição (não persistida), evitando título obsoleto após edição do conteúdo.
+- Conteúdo vazio após trim é inválido (não há fallback vazio).
+
+### RN-15.3 — Visibilidade e permissões
+- Anotação privada (`isPublic=false`): visível e editável apenas pelo autor.
+- Anotação pública (`isPublic=true`): visível para todos os usuários autenticados; editável/excluível apenas pelo autor.
+- Filtro **Minhas** (padrão): anotações do usuário autenticado (privadas e públicas).
+- Filtro **Públicas**: todas as anotações públicas (inclusive as do próprio autor), exibindo nome do autor.
+- Acesso a anotação privada de terceiro (ou edição/exclusão de pública de terceiro) retorna **404** (erro sem vazar existência).
+- Server Actions rejeitam mutação de anotação de terceiro no servidor (não confiar apenas na UI).
+- `DEVELOPER` pode criar/editar/excluir somente as próprias anotações e ler públicas; `TECH_LEAD` vê públicas e edita apenas as próprias.
+- Anotações públicas NÃO podem ser editadas/excluídas por terceiros (nem por `TECH_LEAD`).
+
+### RN-15.4 — Listagem e ordenação
+- Ordenação: `updatedAt` descendente.
+- Exibir: título efetivo, **conteúdo completo** (não há rota de detalhe; a listagem é o único meio de leitura das anotações públicas de terceiros), data de atualização (`createdAt`/`updatedAt`), autor (nas públicas e/ou quando renderizado), indicador `Pública`/`Privada` nas "Minhas".
+- Estados vazios distintos para "Minhas" e "Públicas".
+- Exclusão exige confirmação explícita na UI.

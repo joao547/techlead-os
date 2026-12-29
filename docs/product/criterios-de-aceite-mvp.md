@@ -63,3 +63,16 @@
 - [ ] `DEVELOPER` é somente leitura e vê somente os próprios dados/impedimentos/pendências na daily e no dashboard (“Pendentes hoje” = apenas próprio status); blocos de disponibilidade/conflitos do dashboard podem exibir nomes do time.
 - [ ] Em `/activities`, `from` e `to` funcionam de forma independente; `from > to` descarta ambos.
 - [ ] As migrations `20261210232542_add_teams` e `20261227232946_team_name_unique` foram aplicadas no banco local de desenvolvimento/teste (validação em banco limpo e aplicação em staging/produção pendentes de autorização).
+
+## CA-11 — Anotações (FEAT-005, aprovado em 29/12/2026)
+- [ ] A aba "Anotações" aparece na navegação desktop e mobile para `TECH_LEAD` e `DEVELOPER`.
+- [ ] Usuário autenticado cria anotação com conteúdo obrigatório (trim, máx. 10.000 caracteres); título vazio é derivado do início do conteúdo normalizado (≤ 60 caracteres, com `"…"` quando truncado); título informado é opcional (trim, máx. 120 caracteres).
+- [ ] Anotação privada é visível, editável e excluível somente pelo autor; terceiros não acessam (`404`/erro sem vazar existência) nem enumeram.
+- [ ] Anotação pública é legível por todos os usuários autenticados (somente leitura) e apenas o autor edita/exclui.
+- [ ] Filtro "Minhas" (padrão) / "Públicas" funciona, com autor exibido nas públicas, ordenação por `updatedAt` descendente e estados vazios distintos.
+- [ ] Alternar pública/privada funciona na edição.
+- [ ] Excluir exige confirmação explícita e remove a anotação.
+- [ ] `DEVELOPER` pode gerenciar apenas as próprias anotações e ler públicas, sem afetar as demais restrições de somente leitura.
+- [ ] Seletor de time permanece visível no shell e não filtra a aba de anotações.
+- [ ] Server Actions validam sessão, autoria e inputs no servidor (autor nunca vem do formulário).
+- [ ] `npm run test`, `npm run build`, `npx tsc --noEmit` executados com saída real registrada e migration aplicada no banco local de desenvolvimento/teste.

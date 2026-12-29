@@ -21,8 +21,12 @@ Definir o fluxo mínimo de autenticação e autorização para suportar acesso m
 | Criar/editar atividade | Sim | Não (MVP) |
 | Ver alertas de conflito no cadastro/edição | Sim | N/A (se não editar) |
 | Configurar `availability_risk_days` | Sim | Não |
+| Ver anotações públicas | Sim | Sim |
+| Ver anotações privadas próprias | Sim | Sim |
+| Criar/editar/excluir anotações próprias | Sim | Sim |
+| Editar/excluir anotações de terceiros | Não | Não |
 
-> A matriz pode ser refinada na implementação, mas sem ampliar escopo. Padrão do MVP: Desenvolvedor = leitura.
+> A matriz pode ser refinada na implementação, mas sem ampliar escopo. Padrão do MVP: Desenvolvedor = leitura. **Exceção (FEAT-005, 29/12/2026):** em Anotações, ambos os perfis criam/editam/excluem apenas as próprias anotações e leem anotações públicas (somente leitura para terceiros); anotações privadas de terceiro e mutações de terceiros não são permitidas (`404`/erro sem vazar existência). Essa exceção é exclusiva do recurso de Anotações (RN-15) e não altera as demais restrições de perfil.
 
 ## Fluxo de autenticação (proposto)
 

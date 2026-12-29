@@ -54,3 +54,7 @@ As necessidades aprovadas para o MVP incluem cadastro de pessoas, folgas/férias
 A decisão original acima permanece registrada sem alteração. A **FEAT-004** foi aprovada como mudança de escopo e incorporou ao MVP a entidade **Time** (`ACTIVE`/`INACTIVE`, nome único case-insensitive, 1 time por membro) e o **seletor global de time** (filtro de visualização nas telas operacionais; “Todos os times” preserva a visão geral; cadastros administrativos permanecem globais). Detalhes em `docs/product/tasks/FEAT-004-seletor-time-global.md`.
 
 Permanecem fora do MVP: projetos, subtarefas, recorrência, múltiplos responsáveis e notificações.
+
+## Atualização (29/12/2026)
+
+A decisão original permanece registrada sem alteração. A **FEAT-005** foi aprovada como mudança de escopo e incorporou ao MVP a aba/entidade de **Anotações** (pessoais e públicas): cada usuário autenticado cria/edita/exclui apenas as próprias anotações, com título opcional derivado do conteúdo quando vazio; anotações marcadas como públicas são legíveis por todos os usuários autenticados, mas editáveis/excluíveis somente pelo autor; a aba não é filtrada pelo seletor de time. Detalhes em `docs/product/tasks/FEAT-005-anotacoes.md`.

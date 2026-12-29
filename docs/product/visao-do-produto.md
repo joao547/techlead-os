@@ -19,7 +19,7 @@ Permitir que um líder técnico (e usuários autorizados) cadastre membros do ti
 O sistema terá acesso por mais de uma pessoa, com perfis:
 
 - **Tech Lead**: acesso de gestão. Pode cadastrar/editar membros, folgas/férias, atividades, times e configurações do sistema.
-- **Desenvolvedor**: acesso **somente leitura** (princípio de menor privilégio). Não cria/edita daily, atividades, membros, times nem usuários; na daily e no dashboard vê somente os próprios dados, impedimentos e pendências (em “Pendentes hoje”, apenas o próprio status). Blocos de disponibilidade/conflitos do dashboard podem exibir nomes do time para o desenvolvedor autenticado (decisão explícita).
+- **Desenvolvedor**: acesso **somente leitura** (princípio de menor privilégio). Não cria/edita daily, atividades, membros, times nem usuários; na daily e no dashboard vê somente os próprios dados, impedimentos e pendências (em “Pendentes hoje”, apenas o próprio status). Blocos de disponibilidade/conflitos do dashboard podem exibir nomes do time para o desenvolvedor autenticado (decisão explícita). **Exceção (FEAT-005):** no recurso de Anotações, pode criar/editar/excluir apenas as próprias anotações e ler anotações públicas (somente leitura para terceiros).
 
 ## Escopo do MVP (aprovado, alinhado ao design)
 1. **Time e férias (membros)**
@@ -49,10 +49,14 @@ O sistema terá acesso por mais de uma pessoa, com perfis:
    - **“Todos os times”** (padrão) preserva a visão geral atual; `teamId` inválido ou de time inativo cai para “Todos os times”.
    - O seletor é um **filtro de visualização**: não altera permissões. Trocar de time reseta os filtros da URL e preserva `teamId` na navegação e após salvar.
    - **Cadastros administrativos são globais** (usuários, times e configurações), com aviso explícito na UI.
+7. **Anotações (FEAT-005, aprovado em 29/12/2026)**
+    - Anotações pessoais de cada usuário autenticado, com título opcional derivado do início do conteúdo.
+    - Marcação opcional como pública para leitura por todos os usuários autenticados; edição/exclusão apenas pelo autor.
+    - Não filtradas pelo seletor de time (recurso pessoal).
 
 ## Padrão de produto/UI (design)
 - Nome do produto: **TechLead OS**.
-- Navegação principal: **Início**, **Quadro de atividades**, **Time e férias**.
+- Navegação principal: **Início**, **Quadro de atividades**, **Time e férias**, **Anotações**.
 - Linguagem visual: design system da pasta `design/` (tokens, tipografia Sora/Manrope/JetBrains Mono, paleta teal/warning/success, componentes soft tactile).
 - Rótulos de status de atividade no padrão do design: **A fazer**, **Em progresso**, **Em revisão**, **Concluído**.
 

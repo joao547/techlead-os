@@ -8,6 +8,7 @@ import { getAvailabilityRiskDays } from "@/lib/availability-service";
 import { evaluateAvailabilityConflicts } from "@/lib/availability-conflicts";
 import { formatActivityCode, formatDateBr } from "@/lib/activities";
 import { resolveTeamContext } from "@/lib/team-data";
+import { dailyScopeWhere, filterMembersForScope } from "@/lib/read-scope";
 import { withTeamContext } from "@/lib/team-context";
 import { Button } from "@/components/ui/button";
 
@@ -57,9 +58,7 @@ export default async function Home({ searchParams }: Props) {
   const canSeeAllDailies = canManage;
 
   const memberWhere = { status: "ACTIVE" as const, ...(teamId ? { teamId } : {}) };
-  // UUID vazio válido para escopar um usuário sem vínculo a nenhum membro (retorna lista vazia sem erro de tipo).
-  const NO_MEMBER_ID = "00000000-0000-0000-0000-000000000000";
-  const ownDailyScope = canSeeAllDailies ? {} : { teamMemberId: ownMember?.id ?? NO_MEMBER_ID };
+  const ownDailyScope = dailyScopeWhere(canSeeAllDailies, ownMember?.id);
   const hasDailyScope = canSeeAllDailies || Boolean(ownMember);
 
   const [activeMembers, vacationMonth, allUnavailabilities, openActivities, riskDays, dailyEntriesToday, dailyImpedimentsRecent] = await Promise.all([
@@ -106,7 +105,7 @@ export default async function Home({ searchParams }: Props) {
   ]);
 
   const doneTodayIds = new Set(dailyEntriesToday.map((e) => e.teamMemberId));
-  const dailyScopeMembers = canSeeAllDailies ? activeMembers : (ownMember ? activeMembers.filter((m) => m.id === ownMember.id) : []);
+  const dailyScopeMembers = filterMembersForScope(activeMembers, canSeeAllDailies, ownMember?.id);
   const dailyPendingMembers = dailyScopeMembers.filter((m) => !doneTodayIds.has(m.id));
   const dailyDoneCount = dailyScopeMembers.length - dailyPendingMembers.length;
   const dailyImpediments = dailyImpedimentsRecent.filter((e) => (e.impediments ?? "").trim().length > 0).slice(0, 5);

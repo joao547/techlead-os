@@ -16,6 +16,7 @@ import { classifyDailyDay, countBusinessDaysUpTo, formatDateBr, getBusinessWeekR
 import { isIsoDate } from "@/lib/validators";
 import { resolveTeamContext } from "@/lib/team-data";
 import { withTeamContext } from "@/lib/team-context";
+import { dailyScopeWhere, memberScopeWhere, resolveSelectedMemberId } from "@/lib/read-scope";
 
 type Props = {
   searchParams?: Promise<{
@@ -109,11 +110,11 @@ export default async function DailyPage({ searchParams }: Props) {
   const selectedDateObj = toDateOnlyUtc(selectedDate);
   const selectedDateLabel = formatDateBr(selectedDateObj);
   const requestedMemberId = typeof sp.memberId === "string" && sp.memberId ? sp.memberId : undefined;
-  const selectedMemberId = canManage ? requestedMemberId : (ownMember?.id ?? undefined);
+  const selectedMemberId = resolveSelectedMemberId(canManage, requestedMemberId, ownMember?.id);
   const view = sp.view === "pending" ? "pending" : "all";
 
-  const ownScopeWhere = !canManage && ownMember ? { teamMemberId: ownMember.id } : {};
-  const ownTeamScopeWhere = !canManage && ownMember ? { id: ownMember.id } : {};
+  const ownScopeWhere = dailyScopeWhere(canManage, ownMember?.id);
+  const ownTeamScopeWhere = memberScopeWhere(canManage, ownMember?.id);
 
   const activeMembers = canManage
     ? await prisma.teamMember.findMany({

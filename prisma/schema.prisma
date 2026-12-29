@@ -52,6 +52,7 @@ model User {
   createdDailyEntries     DailyEntry[]           @relation("DailyEntryCreatedBy")
   updatedDailyEntries     DailyEntry[]           @relation("DailyEntryUpdatedBy")
   createdTeams            Team[]                 @relation("TeamCreatedBy")
+  notes                   Note[]                 @relation("NoteAuthor")
 
   @@map("users")
 }
@@ -179,4 +180,19 @@ model AppSetting {
   updatedByUser   User?    @relation("SettingUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
 
   @@map("app_settings")
+}
+
+model Note {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorUserId String   @map("author_user_id") @db.Uuid
+  title        String?
+  content      String
+  isPublic     Boolean  @default(false) @map("is_public")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  author       User     @relation("NoteAuthor", fields: [authorUserId], references: [id], onDelete: Cascade)
+
+  @@index([authorUserId, updatedAt], map: "idx_notes_author_updated")
+  @@index([isPublic, updatedAt], map: "idx_notes_public_updated")
+  @@map("notes")
 }

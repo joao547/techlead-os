@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { KanbanSquare, LayoutDashboard, Settings, Users, MessageSquareText } from "lucide-react";
+import { KanbanSquare, LayoutDashboard, Settings, Users, MessageSquareText, StickyNote } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SignOutButton } from "@/components/sign-out-button";
 import { cn } from "@/lib/utils";
@@ -28,6 +28,7 @@ const navItems = [
   { href: "/activities", label: "Quadro de atividades", icon: KanbanSquare },
   { href: "/daily", label: "Daily", icon: MessageSquareText },
   { href: "/team-members", label: "Time e férias", icon: Users },
+  { href: "/notes", label: "Anotações", icon: StickyNote },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -52,6 +53,7 @@ export function AppShell({ title, description, role, userName, userEmail, action
     { href: "/activities", label: "Quadro", icon: KanbanSquare },
     { href: "/daily", label: "Daily", icon: MessageSquareText },
     { href: "/team-members", label: "Time", icon: Users },
+    { href: "/notes", label: "Notas", icon: StickyNote },
     ...(role === "TECH_LEAD" ? [{ href: "/admin/settings", label: "Config.", icon: Settings }] : []),
   ];
 
